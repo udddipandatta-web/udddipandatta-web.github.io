@@ -127,3 +127,4 @@ body.op-app .tabs{visibility:visible!important}
   body.op-app .logo{height:38px;margin-right:auto}
   body.op-app .op-stage{padding-top:128px}
 }
+.live.off{color:var(--soft)}.live.off::before{background:var(--mist);animation:none}

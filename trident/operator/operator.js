@@ -1,6 +1,6 @@
 /* Operator app: kitchen display, floor team auto-assignment, payments, voice announcements */
 {
-const {$,$$,esc,byId,ALL,inr,bill,alNames,mk,now,load,save,subscribe,nextNo,heartbeat,payLabel}=window.T;
+const {$,$$,esc,byId,ALL,inr,bill,alNames,mk,now,load,save,subscribe,nextNo,heartbeat,payLabel,send,listen,validOrder,validUpd,STATUS_RANK}=window.T;
 heartbeat();
 
 let orders=load();
@@ -13,6 +13,8 @@ if(!orders.some(o=>Date.now()-o.t0<SIX_H)){
  save(orders);orders=load()}
 const seen=new Set(orders.map(o=>o.no));
 const commit=()=>{save(orders);orders=load();render()};
+/* tell the guest's phone what happened to their order */
+function pub(o){if(!o||o.src!=='guest')return;send({k:'upd',no:o.no,st:o.st,waiter:o.waiter,pay:{st:o.pay.st,ref:o.pay.ref,by:o.pay.m==='table'&&o.pay.st==='paid'?'Card at table':''}})}
 
 /* ---------- voice: calm recorded clips, device voice only as a fallback ---------- */
 const VOICE_OK='speechSynthesis' in window;let annOn=true,annVoice=null;
@@ -54,7 +56,7 @@ function renderKDS(){const g={new:[],cook:[],ready:[]};orders.filter(o=>o.st!=='
  $('#kdsCount').textContent=g.new.length+g.cook.length+g.ready.length;hot.clear()}
 $('.kds').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)advance(+b.dataset.act)});
 function advance(no){const o=orders.find(x=>x.no===no);if(!o)return;
- if(o.st==='new'){o.st='cook';o.tc=Date.now();log(`Chef started table ${o.table} (#${o.no})`);commit()}
+ if(o.st==='new'){o.st='cook';o.tc=Date.now();log(`Chef started table ${o.table} (#${o.no})`);commit();pub(o)}
  else if(o.st==='cook'){o.st='ready';log(`Table ${o.table} ready at the pass`);commit();setTimeout(()=>assign(no),700)}}
 setInterval(()=>{orders.forEach(o=>{const el=$(`.tk[data-o="${o.no}"]`);if(!el)return;
   if(o.st==='cook')el.style.setProperty('--p',Math.min(100,(Date.now()-o.tc)/90)+'%');
@@ -70,14 +72,14 @@ function renderWaiters(){$('#waiters').innerHTML=TEAM.map(w=>{const l=Math.min(4
 function assign(no){const o=orders.find(x=>x.no===no);if(!o||o.st!=='ready'||o.waiter)return;
  const zone=o.table<=8?'Tables 1–8':o.table<=16?'Tables 9–16':'Private dining';
  const pool=TEAM.filter(w=>w.z===zone);const w=(pool.length?pool:TEAM).slice().sort((a,b)=>loadOf(a)-loadOf(b))[0];
- o.waiter=w.n;pick=w.n;log(` auto-assigned to table ${o.table}: covers ${w.z.toLowerCase()}, least busy`,w.n);commit();
+ o.waiter=w.n;pick=w.n;log(` auto-assigned to table ${o.table}: covers ${w.z.toLowerCase()}, least busy`,w.n);commit();pub(orders.find(x=>x.no===no));
  const k=w.n.toLowerCase();playClip(CLIPS[k]?k:'',`Table ${o.table} is ready at the pass. ${w.n}, please collect.`);
  if(o.src==='seed')setTimeout(()=>served(no),6000)}
 function renderAlerts(){const list=orders.filter(o=>o.st==='ready'&&o.waiter&&o.src!=='seed');
  $('#alerts').innerHTML=list.map(o=>`<div class="alert"><p class="al-k">New pickup</p><p class="al-t">Table ${o.table} · #${o.no}</p><p class="al-s">${esc(o.waiter)}, please collect ${o.items.reduce((a,i)=>a+i.q,0)} items from the pass.${o.al.length?` Allergy: ${esc(alNames(o.al).join(', '))}.`:''}</p><button class="add-big" data-served="${o.no}">Mark served</button></div>`).join('')}
 $('#alerts').addEventListener('click',e=>{const b=e.target.closest('[data-served]');if(b)served(+b.dataset.served)});
 function served(no){const o=orders.find(x=>x.no===no);if(!o||o.st==='served')return;const el=$(`.tk[data-o="${no}"]`);
- const fin=()=>{o.st='served';pick='';log(`Table ${o.table} served by ${o.waiter}`);commit()};
+ const fin=()=>{o.st='served';pick='';log(`Table ${o.table} served by ${o.waiter}`);commit();pub(orders.find(x=>x.no===no))};
  if(el){el.classList.add('out');setTimeout(fin,450)}else fin()}
 
 /* ---------- payments ---------- */
@@ -86,7 +88,7 @@ function renderPay(){const today=orders.filter(o=>Date.now()-o.t0<SIX_H*4);
  $('#kPaid').textContent=inr(paid);$('#kDue').textContent=inr(due);$('#kCount').textContent=today.length;
  $('#payList').innerHTML=today.slice().reverse().map(o=>{const b=bill(o.items);return `<li><div><b>Table ${o.table}</b><span>#${o.no} · ${esc(o.pay.by||payLabel(o.pay))}${o.pay.ref?' · '+esc(o.pay.ref):''}</span></div><div class="amt">${inr(b.total)}${o.pay.st==='paid'?'<em class="pb paid">Paid</em>':`<button class="pb due" data-paid="${o.no}">Mark paid</button>`}</div></li>`}).join('')||'<li class="empty">No orders yet.</li>'}
 $('#payList').addEventListener('click',e=>{const b=e.target.closest('[data-paid]');if(!b)return;const o=orders.find(x=>x.no===+b.dataset.paid);if(!o)return;
- o.pay.st='paid';o.pay.by=o.pay.m==='table'?'Card at table':o.pay.by;o.pay.ref='TRD'+Math.random().toString(36).slice(2,8).toUpperCase();log(`Table ${o.table} paid ${inr(bill(o.items).total)}`);commit()});
+ o.pay.st='paid';o.pay.by=o.pay.m==='table'?'Card at table':o.pay.by;o.pay.ref='TRD'+Math.random().toString(36).slice(2,8).toUpperCase();log(`Table ${o.table} paid ${inr(bill(o.items).total)}`);commit();pub(orders.find(x=>x.no===o.no))});
 
 function render(){renderKDS();renderWaiters();renderAlerts();renderPay()}
 
@@ -98,6 +100,26 @@ function intake(list){orders=list;
  render()}
 subscribe(intake);
 
+/* ---------- live relay: orders from guests' own phones ---------- */
+const LOADED=Date.now();
+let resetAt=+localStorage.getItem('trident.resetAt')||0;
+const liveEl=$('.live');
+function fromRelay(m,t){
+ if(m.k==='reset'){if(t>resetAt){resetAt=t;try{localStorage.setItem('trident.resetAt',String(t))}catch(e){}save([]);orders=[];render()}return}
+ if(m.k==='order'){const o=validOrder({...(m.o||{}),src:'guest',st:'new',waiter:''});if(!o||t<resetAt||Math.abs(o.t0-t)>36e5)return;
+  if(orders.some(x=>x.no===o.no))return;
+  const fresh=t>LOADED-5000;
+  orders.push(o);save(orders);orders=load();
+  if(fresh)intake(orders);else{seen.add(o.no);render()}
+  return}
+ if(m.k==='upd'){const u=validUpd(m);if(!u||t<resetAt)return;const o=orders.find(x=>x.no===u.no&&x.src==='guest');if(!o)return;
+  let changed=false;
+  if(STATUS_RANK[u.st]>STATUS_RANK[o.st]){o.st=u.st;if(u.st==='cook'&&!o.tc)o.tc=t;changed=true}
+  if(u.waiter&&!o.waiter){o.waiter=u.waiter;changed=true}
+  if(u.pay&&u.pay.st==='paid'&&o.pay.st!=='paid'){o.pay.st='paid';o.pay.ref=u.pay.ref;if(u.pay.by)o.pay.by=u.pay.by;changed=true}
+  if(changed){save(orders);orders=load();render()}}}
+listen('12h',fromRelay,ok=>{liveEl.textContent=ok?'Live · phones connected':'Reconnecting…';liveEl.classList.toggle('off',!ok)});
+
 /* simulate a guest when presenting without a phone */
 const PICKS=ALL.filter(d=>d.img);
 $('#sim').addEventListener('click',()=>{const n=1+Math.floor(Math.random()*3),items=[];
@@ -106,7 +128,7 @@ $('#sim').addEventListener('click',()=>{const n=1+Math.floor(Math.random()*3),it
  const o={no:nextNo(),table:9+Math.floor(Math.random()*8),items,note:'',al:Math.random()<.3?['N']:[],pay:{m,st:m==='table'?'due':'paid',by:m==='card'?'Visa ···· 1111':m==='room'?'Room 412':m==='upi'?'gu•••@oksbi':'',ref:m==='table'?'':'TRD'+Math.random().toString(36).slice(2,8).toUpperCase()},t0:Date.now(),st:'new',src:'sim'};
  orders.push(o);save(orders);intake(load())});
 
-$('#reset').addEventListener('click',()=>{save([]);location.reload()});
+$('#reset').addEventListener('click',async()=>{const t=Date.now();resetAt=t;try{localStorage.setItem('trident.resetAt',String(t))}catch(e){}save([]);await send({k:'reset'});location.reload()});
 
 /* mobile tabs */
 function showCol(v){$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.view===v));$$('.col').forEach(c=>c.classList.toggle('show',c.dataset.col===v))}
