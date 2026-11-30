@@ -71,8 +71,30 @@ function nextNo(){return load().reduce((m,o)=>Math.max(m,o.no),147)+1}
 const operatorAlive=()=>{const t=+localStorage.getItem(ALIVE)||0;return Date.now()-t<5000};
 function heartbeat(){const beat=()=>{try{localStorage.setItem(ALIVE,String(Date.now()))}catch(e){}};beat();setInterval(beat,2000)}
 
+
+/* ---------- live relay between devices ----------
+   A guest's phone and the operator screen are different devices, so orders also travel through ntfy.sh,
+   a free public message relay. Only dish ids, quantities, table, allergies, the kitchen note and the
+   payment method go through it: never card numbers, UPI IDs or names. Everything received is re-validated. */
+const RELAY=window.__RELAY||'https://ntfy.sh',TOPIC='trident-agra-demo-2ec40bed4b749ab6';
+const STATUS_RANK={new:0,cook:1,ready:2,served:3};
+function send(obj){try{const body=JSON.stringify({v:1,...obj});if(body.length>3500)return Promise.resolve(false);
+ return fetch(`${RELAY}/${TOPIC}`,{method:'POST',body,mode:'cors',credentials:'omit',referrerPolicy:'no-referrer'}).then(r=>r.ok).catch(()=>false)}catch(e){return Promise.resolve(false)}}
+function listen(since,fn,onState){if(!('EventSource' in window))return null;
+ let es,dead=false,retry=2000;
+ const open=()=>{es=new EventSource(`${RELAY}/${TOPIC}/sse?since=${encodeURIComponent(since)}`);
+  es.onopen=()=>{retry=2000;onState&&onState(true)};
+  es.onmessage=e=>{try{const j=JSON.parse(e.data);if(j.event!=='message'||typeof j.message!=='string'||j.message.length>3600)return;
+   const m=JSON.parse(j.message);if(m&&m.v===1&&typeof m.k==='string')fn(m,(+j.time||0)*1000)}catch(err){}};
+  es.onerror=()=>{onState&&onState(false);if(es.readyState===2&&!dead){setTimeout(open,retry);retry=Math.min(retry*2,30000)}}};
+ open();return{close(){dead=true;es&&es.close()}}}
+/* the public parts of an order that are safe to relay */
+const forRelay=o=>({no:o.no,table:o.table,items:o.items,note:o.note,al:o.al,pay:{m:o.pay.m,st:o.pay.st,ref:o.pay.ref},t0:o.t0,st:o.st,src:'guest'});
+const validUpd=u=>u&&Number.isInteger(u.no)&&(STATUS_RANK[u.st]!==undefined)?{no:u.no,st:u.st,waiter:clean(u.waiter,20),pay:u.pay&&{st:u.pay.st==='paid'?'paid':'due',ref:clean(u.pay.ref,40),by:clean(u.pay.by,40)}}:null;
+
 const payLabel=p=>({upi:'UPI',card:'Card',room:'Room charge',table:'Pay at table'}[p.m]);
 
 window.T=Object.freeze({$,$$,esc,MENU,ALL,byId,catOf,img,reduce,TAX,inr,bill,ALLERGENS,alNames,ICON,icon,petal,rosette,smallRosette,mk,meta,now,
- MAX_PER_DISH,MAX_ITEMS,clean,load,save,subscribe,nextNo,operatorAlive,heartbeat,validOrder,payLabel});
+ MAX_PER_DISH,MAX_ITEMS,clean,load,save,subscribe,nextNo,operatorAlive,heartbeat,validOrder,payLabel,
+ send,listen,forRelay,validUpd,STATUS_RANK});
 })();

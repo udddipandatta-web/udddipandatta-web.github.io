@@ -5,7 +5,9 @@ $$('.petals').forEach(smallRosette);
 
 /* table number comes from the QR link (?t=12) */
 const tParam=parseInt(new URLSearchParams(location.search).get('t'),10);
-const TABLE=Number.isInteger(tParam)&&tParam>=1&&tParam<=60?tParam:12;
+/* without ?t= in the link (the presentation QR), each phone gets its own table so orders are easy to tell apart */
+let TABLE=Number.isInteger(tParam)&&tParam>=1&&tParam<=60?tParam:+sessionStorage.getItem('trident.table');
+if(!(TABLE>=1&&TABLE<=60)){TABLE=1+Math.floor(Math.random()*16);try{sessionStorage.setItem('trident.table',String(TABLE))}catch(e){}}
 $('#phTable').textContent='Table '+TABLE;
 const h=new Date().getHours();$('#greet').textContent=h<12?'Good morning.':h<17?'Good afternoon.':'Good evening.';
 
@@ -162,28 +164,32 @@ $('#payBtn').addEventListener('click',async()=>{if(busy||!cart.size)return;
  placeOrder({m:method,st:method==='table'?'due':'paid',by:c.by,ref:paid?'TRD'+Math.random().toString(36).slice(2,8).toUpperCase():''});busy=false});
 
 /* ---------- place order + live status ---------- */
-let mine=null,simTimers=[];
+let mine=null,simTimers=[],rank=-1,live=null,gotLive=false;
 function placeOrder(pay){
  const items=cartItems().filter(i=>byId[i.id]&&Number.isInteger(i.q)&&i.q>0&&i.q<=MAX_PER_DISH);if(!items.length)return;
  lastOrder=Date.now();
- const o={no:window.T.nextNo(),table:TABLE,items,note:clean($('#rvNote').value,120),al:[...myAl],pay,t0:Date.now(),st:'new',src:'guest'};
- const orders=window.T.load();orders.push(o);window.T.save(orders);mine=o.no;
+ /* random order number, so orders from many phones never clash */
+ const o={no:10000+Math.floor(Math.random()*90000),table:TABLE,items,note:clean($('#rvNote').value,120),al:[...myAl],pay,t0:Date.now(),st:'new',src:'guest'};
+ const orders=window.T.load();orders.push(o);window.T.save(orders);mine=o.no;rank=-1;gotLive=false;
  const b=bill(items);
- $('#receipt').innerHTML=pay.st==='paid'?`Paid <b>${inr(b.total)}</b> · ${esc(pay.by||window.T.payLabel(pay))}<br><span>Ref ${esc(pay.ref)} · Order #${o.no}</span>`:`To pay at the table <b>${inr(b.total)}</b><br><span>Order #${o.no}</span>`;
+ $('#receipt').innerHTML=(pay.st==='paid'?`Paid <b>${inr(b.total)}</b> · ${esc(pay.by||window.T.payLabel(pay))}<br><span>Ref ${esc(pay.ref)} · Order #${o.no} · Table ${o.table}</span>`:`To pay at the table <b>${inr(b.total)}</b><br><span>Order #${o.no} · Table ${o.table}</span>`)+'<br><span id="liveNote">Sending to the kitchen screen…</span>';
  cart.clear();syncCart();$$('.add.has').forEach(x=>{x.classList.remove('has');x.textContent='+'});$('#rvNote').value='';
  $('#pay').setAttribute('aria-hidden','true');$('#review').setAttribute('aria-hidden','true');$('#status').setAttribute('aria-hidden','false');
  show({st:'new'});
- /* if no operator screen is open in this browser (a guest scanning on their own phone), play the kitchen's part so the journey still completes */
+ /* send to the operator screen on any device, then follow the kitchen's updates live */
+ window.T.send({k:'order',o:window.T.forRelay(o)}).then(ok=>{const n=$('#liveNote');if(n)n.textContent=ok?'On the kitchen screen now.':'Could not reach the kitchen screen. Please tell your server.'});
+ if(live)live.close();
+ live=window.T.listen(String(Math.floor(o.t0/1000)-5),m=>{if(m.k!=='upd')return;const u=window.T.validUpd(m);if(!u||u.no!==mine)return;gotLive=true;simTimers.forEach(clearTimeout);show(u)});
+ /* nobody at the operator screen? after a while, play the kitchen's part so the guest still sees the whole journey */
  simTimers.forEach(clearTimeout);simTimers=[];
- setTimeout(()=>{if(window.T.operatorAlive())return;
-  const steps=[[5000,{st:'cook'}],[14000,{st:'ready',waiter:'Meera'}],[22000,{st:'served',waiter:'Meera'}]];
-  steps.forEach(([t,s])=>simTimers.push(setTimeout(()=>{if(!window.T.operatorAlive())show(s)},t)))},1500)}
-function show(o){const s={new:0,cook:1,ready:2,served:3}[o.st];
+ const steps=[[90000,{st:'cook'}],[100000,{st:'ready',waiter:'Meera'}],[108000,{st:'served',waiter:'Meera'}]];
+ steps.forEach(([t,st])=>simTimers.push(setTimeout(()=>{if(!gotLive&&!window.T.operatorAlive())show(st)},t)))}
+function show(o){const s=window.T.STATUS_RANK[o.st];if(s===undefined||s<rank)return;rank=s;
  $$('#steps li').forEach(li=>li.classList.toggle('done',+li.dataset.s<=s));
  const T=['Order received','Being cooked','On its way','Enjoy your meal'],S=['The chef has your order on screen.','Your dishes are on the stove.','Ready at the pass. Your server is on the way.','Served at your table.'];
  $('#stTitle').textContent=T[s];$('#stSub').textContent=S[s];$('.status .st-rose').classList.toggle('spin',s===1);
  $('#stWaiter').textContent=o.waiter?(s>=3?`Served by ${o.waiter}`:`${o.waiter} is bringing it over`):'Served to your table'}
-window.T.subscribe(list=>{if(mine==null)return;const o=list.find(x=>x.no===mine);if(o)show(o)});
+window.T.subscribe(list=>{if(mine==null)return;const o=list.find(x=>x.no===mine);if(o){gotLive=true;show(o)}});
 $('#orderMore').addEventListener('click',()=>$('#status').setAttribute('aria-hidden','true'));
 
 /* overlays: mark the screen covered, close with Escape */
