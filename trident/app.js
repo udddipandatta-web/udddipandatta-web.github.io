@@ -161,11 +161,16 @@ function pickVoice(){if(!VOICE_OK)return;const all=speechSynthesis.getVoices(),e
  const sc=v=>{const n=v.name.toLowerCase();if(FEMALE.some(h=>n.includes(h)))return -1;const i=MALE.findIndex(h=>n.includes(h));return i<0?0:MALE.length-i};
  annVoice=pool.slice().sort((a,b)=>sc(b)-sc(a))[0]||null}
 if(VOICE_OK){pickVoice();speechSynthesis.addEventListener('voiceschanged',pickVoice)}
+/* recorded human voice clips (calm male voice), device voice only as a fallback */
+const CLIPS={newOrder:'voice/new-order.mp3',meera:'voice/ready-meera.mp3',arjun:'voice/ready-arjun.mp3'};
+const clipCache={};
+function playClip(key,fallback){if(!annOn)return;const src=CLIPS[key];if(!src){announce(fallback);return}
+ const a=clipCache[key]||(clipCache[key]=new Audio(src));a.currentTime=0;a.volume=1;a.play().catch(()=>announce(fallback))}
 function announce(text){if(!VOICE_OK||!annOn)return;const u=new SpeechSynthesisUtterance(String(text).slice(0,300));
  if(annVoice){u.voice=annVoice;u.lang=annVoice.lang}else u.lang='en-IN';u.pitch=.62;u.rate=.9;speechSynthesis.speak(u)}
 const annBtn=$('#annBtn');
 function syncAnn(){annBtn.classList.toggle('on',annOn);annBtn.setAttribute('aria-pressed',annOn);annBtn.querySelector('b').textContent=annOn?'On':'Off'}
-if(!VOICE_OK)annBtn.hidden=true;else{syncAnn();annBtn.addEventListener('click',()=>{annOn=!annOn;speechSynthesis.cancel();syncAnn();if(annOn)announce('Announcements on.')})}
+if(!VOICE_OK)annBtn.hidden=true;else{syncAnn();annBtn.addEventListener('click',()=>{annOn=!annOn;speechSynthesis.cancel();syncAnn();if(annOn)Object.keys(CLIPS).forEach(k=>{const a=clipCache[k]||(clipCache[k]=new Audio(CLIPS[k]));a.load()})})}
 const sayOrder=o=>`New order. Table ${o.table}. ${o.items.reduce((a,i)=>a+i.q,0)} items. ${o.items.map(i=>`${i.q} ${byId[i.id].name}`).join(', ')}.${o.note?` Guest note: ${o.note}.`:''}`;
 
 /* ---------- kitchen ---------- */
@@ -203,7 +208,7 @@ function renderWaiters(pick){$('#waiters').innerHTML=waiters.map(w=>`<div class=
 function assign(o){const zone=o.table<=8?'Tables 1–8':'Tables 9–16';
  const pool=waiters.filter(w=>w.z===zone);const w=(pool.length?pool:waiters).slice().sort((a,b)=>a.load-b.load)[0];
  w.load++;o.waiter=w.n;renderWaiters(w.n);renderKDS();
- if(o.mine)announce(`Table ${o.table} is ready at the pass. ${w.n}, please collect.`);
+ if(o.mine){const k=w.n.toLowerCase();playClip(CLIPS[k]?k:'',`Table ${o.table} is ready at the pass. ${w.n}, please collect.`)}
  log(` auto-assigned to table ${o.table}: covers ${w.z.toLowerCase()}, least busy`,w.n);
  if(o.mine){showAlert();$('#stWaiter').textContent=`${w.n} is bringing it over`;guest(2)}
  else setTimeout(()=>served(o.no),6000);}
@@ -231,7 +236,7 @@ function placeOrder(){if(!cart.size)return;
  $('#review').setAttribute('aria-hidden','true');$('#status').setAttribute('aria-hidden','false');guest(-1);$('#stTitle').textContent='Sending…';$('#stSub').textContent='Straight to the kitchen screen.';
  log(`Table 12 placed order #${o.no} from their phone`);
  const from=$('#placeOrder').getBoundingClientRect(),toEl=$('#kNew'),vis=toEl.offsetParent!==null;
- const fin=()=>{renderKDS();guest(0);announce(sayOrder(o))};
+ const fin=()=>{renderKDS();guest(0);playClip('newOrder',sayOrder(o))};
  if(!vis||reduce){fin();return}
  const to=toEl.getBoundingClientRect(),f=document.createElement('div');f.className='flyer';f.textContent=`Table 12 · #${o.no}`;document.body.appendChild(f);
  const x0=from.left+from.width/2-60,y0=from.top,x1=to.left+20,y1=to.top+10;
