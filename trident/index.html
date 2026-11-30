@@ -2,162 +2,146 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The Restaurant · Trident Agra · Table ordering concept</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fbf9f6">
+<title>The Restaurant · Trident Agra · Order at your table</title>
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="apps.css">
 </head>
-<body>
+<body class="guest-app" data-base="">
 
-<header class="top">
-  <img class="logo" src="logo-black.svg" alt="Trident Agra">
-  <div class="top-mid">
-    <span class="eyebrow">The Restaurant</span>
-    <nav class="tabs" aria-label="Screens">
-      <button data-view="guest" class="on">Guest</button>
-      <button data-view="kitchen">Kitchen</button>
-      <button data-view="waiter">Waiter</button>
-    </nav>
-  </div>
-  <button class="play" id="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Play the full flow</span></button>
-</header>
+<aside class="g-side" aria-hidden="true">
+  <img src="logo-black.svg" alt="" class="g-side-logo">
+  <p class="kicker">Guest app</p>
+  <h1>Order from<br><em>your table.</em></h1>
+  <p class="lede">This is what a guest sees after scanning the table QR. Open the operator app in another tab of this browser to watch orders arrive in the kitchen.</p>
+  <a class="cta" href="operator/" target="_blank" rel="noopener">Open the operator app <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+</aside>
 
-<!-- INTRO: inlay draws itself, QR card floats in 3D -->
-<section class="intro" id="intro">
-  <svg class="inlay-bg" viewBox="-200 -200 400 400" aria-hidden="true"><g id="rosette"></g></svg>
-  <div class="intro-copy">
-    <p class="kicker">Table ordering, reimagined for Trident</p>
-    <h1>From the table to the kitchen,<br><em>without a single slip of paper.</em></h1>
-    <p class="lede">A guest scans, browses a living menu, and orders. The chef sees it on the pass instantly. A waiter is assigned on their own. No KOTs, no running back and forth.</p>
-    <button class="cta" id="scan">Scan table 12 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-  </div>
-  <div class="qr-wrap" id="qrWrap">
-    <div class="qr-card" id="qrCard">
-      <div class="qr-face front">
-        <img src="logo-black.svg" alt="" class="qr-logo">
-        <svg class="qr" viewBox="0 0 29 29" id="qr" aria-label="QR code"></svg>
-        <span class="qr-t">Scan to order</span>
-        <span class="qr-n">Table 12</span>
+<main class="g-main">
+  <div class="phone" id="phone">
+    <div class="island"></div>
+    <div class="screen" id="screen">
+      <div class="ph-top">
+        <img src="logo-black.svg" alt="Trident Agra" class="ph-logo">
+        <span class="ph-table" id="phTable">Table 12</span>
+        <button class="icon-btn al-btn" id="openAllergy" aria-label="My allergies"><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg><em id="alCount" hidden>0</em></button>
+        <button class="icon-btn" id="openSearch" aria-label="Search dishes"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
       </div>
-      <div class="qr-face back"><svg viewBox="-60 -60 120 120"><g class="petals"></g></svg></div>
-    </div>
-    <div class="qr-shadow"></div>
-  </div>
-</section>
+      <div class="scroller" id="scroller">
+        <div class="greet"><h2 id="greet">Good evening.</h2><p>What would you like tonight?</p></div>
+        <button class="al-strip" id="alStrip" hidden></button>
+        <div class="cats" id="cats" role="tablist"></div>
+        <div class="sec-head" id="secHead"></div>
+        <div class="flow" id="flow"></div>
+        <div class="flow-dots" id="flowDots"></div>
+        <h3 class="list-h">Everything in <span id="listCat"></span></h3>
+        <ul class="list" id="list"></ul>
+        <p class="legend"><span class="mk v"></span>Vegetarian <span class="mk n"></span>Non-vegetarian <span class="chili">●</span>Spicy</p>
+        <p class="fine">Prices in Indian rupees, plus GST. Allergen details are a guide. Please tell your server about any severe allergy.</p>
+      </div>
+      <button class="cartbar" id="cartbar" hidden><span id="cartCount">0 items</span><b>Review order <span id="cartSum"></span></b></button>
 
-<main class="stage" id="stage">
-  <!-- GUEST PHONE -->
-  <section class="col col-guest" data-col="guest" aria-label="Guest phone">
-    <p class="col-label"><b>1</b> Guest at table 12</p>
-    <div class="phone" id="phone">
-      <div class="island"></div>
-      <div class="screen" id="screen">
-        <div class="ph-top">
-          <img src="logo-black.svg" alt="Trident Agra" class="ph-logo">
-          <span class="ph-table">Table 12</span>
-          <button class="icon-btn" id="openSearch" aria-label="Search dishes"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
-        </div>
-        <div class="scroller" id="scroller">
-          <div class="greet"><h2>Good evening.</h2><p>What would you like tonight?</p></div>
-          <div class="cats" id="cats" role="tablist"></div>
-          <div class="sec-head" id="secHead"></div>
-          <div class="flow" id="flow"></div>
-          <div class="flow-dots" id="flowDots"></div>
-          <h3 class="list-h">Everything in <span id="listCat"></span></h3>
-          <ul class="list" id="list"></ul>
-          <p class="legend"><span class="mk v"></span>Vegetarian <span class="mk n"></span>Non-vegetarian <span class="chili">●</span>Spicy</p>
-        </div>
-        <button class="cartbar" id="cartbar" hidden><span id="cartCount">0 items</span><b>Review &amp; place order</b></button>
-
-        <!-- dish sheet -->
-        <div class="sheet" id="sheet" aria-hidden="true">
-          <div class="sheet-scrim" data-close></div>
-          <div class="sheet-body">
-            <div class="sheet-img" id="sheetImgWrap"><img id="sheetImg" alt=""></div>
-            <div class="sheet-txt">
-              <p class="sheet-cat" id="sheetCat"></p>
-              <h3 id="sheetName"></h3>
-              <p id="sheetDesc"></p>
-              <p class="sheet-meta" id="sheetMeta"></p>
-              <div class="qty"><button data-q="-1" aria-label="Less">−</button><span id="sheetQty">1</span><button data-q="1" aria-label="More">+</button></div>
-              <button class="add-big" id="sheetAdd">Add to order</button>
-            </div>
-            <button class="sheet-x" data-close aria-label="Close">×</button>
+      <!-- dish sheet -->
+      <div class="sheet" id="sheet" aria-hidden="true">
+        <div class="sheet-scrim" data-close></div>
+        <div class="sheet-body">
+          <div class="sheet-img" id="sheetImgWrap"><img id="sheetImg" alt=""></div>
+          <div class="sheet-txt">
+            <p class="sheet-cat" id="sheetCat"></p>
+            <h3 id="sheetName"></h3>
+            <p class="sheet-price" id="sheetPrice"></p>
+            <p id="sheetDesc"></p>
+            <p class="sheet-meta" id="sheetMeta"></p>
+            <div class="al-box" id="sheetAl"></div>
+            <div class="qty"><button data-q="-1" aria-label="Less">−</button><span id="sheetQty">1</span><button data-q="1" aria-label="More">+</button></div>
+            <button class="add-big" id="sheetAdd">Add to order</button>
           </div>
+          <button class="sheet-x" data-close aria-label="Close">×</button>
         </div>
+      </div>
 
-        <!-- search -->
-        <div class="search" id="search" aria-hidden="true">
-          <div class="search-bar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="q" type="search" placeholder="Search dishes, e.g. tikka" autocomplete="off" maxlength="40" spellcheck="false" enterkeyhint="search"><button id="closeSearch">Cancel</button></div>
-          <ul class="results" id="results"></ul>
+      <!-- allergies -->
+      <div class="sheet" id="allergy" aria-hidden="true">
+        <div class="sheet-scrim" data-close></div>
+        <div class="sheet-body al-body">
+          <div class="sheet-txt">
+            <p class="sheet-cat">Your allergies</p>
+            <h3>Anything we should avoid?</h3>
+            <p>Dishes that contain these are marked, and the chef sees them on your order.</p>
+            <div class="al-pick" id="alPick"></div>
+            <button class="add-big" data-close>Done</button>
+          </div>
+          <button class="sheet-x" data-close aria-label="Close">×</button>
         </div>
+      </div>
 
-        <!-- review -->
-        <div class="review" id="review" aria-hidden="true">
-          <div class="rv-head"><button class="back" id="rvBack" aria-label="Back">‹</button><h3>Your order</h3></div>
-          <ul class="rv-list" id="rvList"></ul>
-          <label class="note">Note for the chef<input id="rvNote" placeholder="Less spicy, no onion…" maxlength="120" autocomplete="off"></label>
-          <button class="add-big" id="placeOrder">Send to kitchen</button>
-          <p class="rv-err" id="rvErr" role="alert" hidden></p>
-          <p class="rv-small">Goes straight to the chef's screen. No paper ticket.</p>
-        </div>
+      <!-- search -->
+      <div class="search" id="search" aria-hidden="true">
+        <div class="search-bar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="q" type="search" placeholder="Search dishes, e.g. tikka" autocomplete="off" maxlength="40" spellcheck="false" enterkeyhint="search"><button id="closeSearch">Cancel</button></div>
+        <ul class="results" id="results"></ul>
+      </div>
 
-        <!-- status -->
-        <div class="status" id="status" aria-hidden="true">
-          <svg class="st-rose" viewBox="-60 -60 120 120"><g class="petals"></g></svg>
-          <h3 id="stTitle">Order sent</h3>
-          <p id="stSub">The kitchen has your order.</p>
-          <ol class="steps" id="steps">
-            <li data-s="0"><i></i>Received in the kitchen</li>
-            <li data-s="1"><i></i>Being cooked</li>
-            <li data-s="2"><i></i>Ready at the pass</li>
-            <li data-s="3"><i></i><span id="stWaiter">Served to your table</span></li>
-          </ol>
-          <button class="ghost" id="orderMore">Order something more</button>
+      <!-- review -->
+      <div class="review" id="review" aria-hidden="true">
+        <div class="rv-head"><button class="back" id="rvBack" aria-label="Back">‹</button><h3>Your order</h3></div>
+        <ul class="rv-list" id="rvList"></ul>
+        <div class="rv-al" id="rvAl" hidden></div>
+        <label class="note">Note for the chef<input id="rvNote" placeholder="Less spicy, no onion…" maxlength="120" autocomplete="off"></label>
+        <dl class="billbox" id="rvBill"></dl>
+        <button class="add-big" id="toPay">Continue to payment</button>
+        <p class="rv-err" id="rvErr" role="alert" hidden></p>
+      </div>
+
+      <!-- payment -->
+      <div class="review pay" id="pay" aria-hidden="true">
+        <div class="rv-head"><button class="back" id="payBack" aria-label="Back">‹</button><h3>Payment</h3></div>
+        <p class="demo-tag">Demo checkout. No money is taken and nothing you type is saved.</p>
+        <dl class="billbox" id="payBill"></dl>
+        <div class="methods" id="methods" role="radiogroup" aria-label="Payment method">
+          <button role="radio" data-m="upi" aria-checked="true"><b>UPI</b><span>GPay, PhonePe, Paytm, BHIM</span></button>
+          <button role="radio" data-m="card" aria-checked="false"><b>Card</b><span>Visa, Mastercard, RuPay, Amex</span></button>
+          <button role="radio" data-m="room" aria-checked="false"><b>Charge to my room</b><span>For hotel guests</span></button>
+          <button role="radio" data-m="table" aria-checked="false"><b>Pay at the table</b><span>After your meal</span></button>
         </div>
+        <div class="mform" data-f="upi"><label>UPI ID<input id="upiId" placeholder="yourname@okhdfcbank" maxlength="60" autocomplete="off" spellcheck="false" inputmode="email"></label></div>
+        <div class="mform" data-f="card" hidden>
+          <label>Card number<input id="cNum" placeholder="4111 1111 1111 1111" maxlength="23" autocomplete="off" inputmode="numeric"></label>
+          <div class="two"><label>Expiry<input id="cExp" placeholder="MM/YY" maxlength="5" autocomplete="off" inputmode="numeric"></label><label>CVV<input id="cCvv" placeholder="123" maxlength="4" autocomplete="off" inputmode="numeric" type="password"></label></div>
+          <p class="hint">For the demo, use 4111 1111 1111 1111 with any future date.</p>
+        </div>
+        <div class="mform" data-f="room" hidden><div class="two"><label>Room number<input id="rNo" placeholder="412" maxlength="4" autocomplete="off" inputmode="numeric"></label><label>Last name<input id="rName" placeholder="Sharma" maxlength="30" autocomplete="off"></label></div></div>
+        <div class="mform" data-f="table" hidden><p class="hint">Your server brings the bill and a card machine when you are ready. You can also pay by UPI then.</p></div>
+        <button class="add-big" id="payBtn">Pay</button>
+        <p class="rv-err" id="payErr" role="alert" hidden></p>
+        <p class="rv-small lock"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>In the live version, payment is handled by a certified payment gateway. Card details never touch the restaurant's systems.</p>
+        <div class="paying" id="paying" hidden><svg class="st-rose spin" viewBox="-60 -60 120 120"><g class="petals"></g></svg><p id="payingT">Confirming your payment…</p></div>
+      </div>
+
+      <!-- status -->
+      <div class="status" id="status" aria-hidden="true">
+        <svg class="st-rose" viewBox="-60 -60 120 120"><g class="petals"></g></svg>
+        <h3 id="stTitle">Order sent</h3>
+        <p id="stSub">The kitchen has your order.</p>
+        <ol class="steps" id="steps">
+          <li data-s="0"><i></i>Received in the kitchen</li>
+          <li data-s="1"><i></i>Being cooked</li>
+          <li data-s="2"><i></i>Ready at the pass</li>
+          <li data-s="3"><i></i><span id="stWaiter">Served to your table</span></li>
+        </ol>
+        <p class="receipt" id="receipt"></p>
+        <button class="ghost" id="orderMore">Order something more</button>
       </div>
     </div>
-  </section>
-
-  <!-- KITCHEN DISPLAY -->
-  <section class="col col-kitchen" data-col="kitchen" aria-label="Kitchen display">
-    <p class="col-label"><b>2</b> Kitchen display at the pass <span class="live">Live</span> <button type="button" class="ann" id="annBtn" aria-pressed="true"><i aria-hidden="true"></i>Voice announcements <b>On</b></button></p>
-    <div class="kds">
-      <div class="kds-head">
-        <span>Paper KOTs today <b id="kotZero">0</b></span>
-        <span>Orders on screen <b id="kdsCount">2</b></span>
-        <span id="clock"></span>
-      </div>
-      <div class="kds-cols">
-        <div class="kcol" data-k="new"><h4>New <em id="cNew">0</em></h4><div class="kbody" id="kNew"></div></div>
-        <div class="kcol" data-k="cook"><h4>Cooking <em id="cCook">0</em></h4><div class="kbody" id="kCook"></div></div>
-        <div class="kcol" data-k="ready"><h4>Ready <em id="cReady">0</em></h4><div class="kbody" id="kReady"></div></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- WAITER -->
-  <section class="col col-waiter" data-col="waiter" aria-label="Waiter assignment">
-    <p class="col-label"><b>3</b> Floor team · auto-assignment</p>
-    <div class="floor">
-      <div class="waiters" id="waiters"></div>
-      <div class="alert" id="alert" hidden>
-        <p class="al-k">New pickup</p>
-        <p class="al-t" id="alT"></p>
-        <p class="al-s" id="alS"></p>
-        <button class="add-big" id="served">Mark served</button>
-      </div>
-      <div class="feed"><h4>Activity</h4><ol id="feed"></ol></div>
-    </div>
-  </section>
+  </div>
 </main>
 
-<footer class="foot">Concept demo prepared for The Restaurant, Trident Agra. Dish names, calories and weights are from the restaurant's menu; photos are representative stock images (Pexels licence), not the hotel's plating. No prices shown.</footer>
-
 <script src="menu.js"></script>
-<script src="app.js"></script>
+<script src="shared.js"></script>
+<script src="guest.js"></script>
 </body>
 </html>

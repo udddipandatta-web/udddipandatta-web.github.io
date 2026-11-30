@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Restaurant · Trident Agra · Operator</title>
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="../app.css">
+<link rel="stylesheet" href="../apps.css">
+</head>
+<body class="op-app" data-base="../">
+
+<header class="top">
+  <img class="logo" src="../logo-black.svg" alt="Trident Agra">
+  <div class="top-mid">
+    <span class="eyebrow">The Restaurant · Operator</span>
+    <nav class="tabs" aria-label="Screens">
+      <button data-view="kitchen" class="on">Kitchen</button>
+      <button data-view="floor">Floor</button>
+      <button data-view="pay">Payments</button>
+    </nav>
+  </div>
+  <button type="button" class="ann" id="annBtn" aria-pressed="true"><i aria-hidden="true"></i>Voice <b>On</b></button>
+  <button class="play" id="sim"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Simulate a guest order</span></button>
+  <a class="play ghostlink" href="../?t=12" target="_blank" rel="noopener"><span>Guest app</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+</header>
+
+<main class="op-stage">
+  <section class="col col-kitchen show" data-col="kitchen" aria-label="Kitchen display">
+    <p class="col-label">Kitchen display at the pass <span class="live">Live</span></p>
+    <div class="kds">
+      <div class="kds-head">
+        <span>Paper KOTs today <b>0</b></span>
+        <span>Orders on screen <b id="kdsCount">0</b></span>
+        <span id="clock"></span>
+      </div>
+      <div class="kds-cols">
+        <div class="kcol" data-k="new"><h4>New <em id="cNew">0</em></h4><div class="kbody" id="kNew"></div></div>
+        <div class="kcol" data-k="cook"><h4>Cooking <em id="cCook">0</em></h4><div class="kbody" id="kCook"></div></div>
+        <div class="kcol" data-k="ready"><h4>Ready <em id="cReady">0</em></h4><div class="kbody" id="kReady"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="op-side">
+    <section class="col col-floor" data-col="floor" aria-label="Floor team">
+      <p class="col-label">Floor team · auto-assignment</p>
+      <div class="floor">
+        <div class="waiters" id="waiters"></div>
+        <div id="alerts"></div>
+        <div class="feed"><h4>Activity</h4><ol id="feed"></ol></div>
+      </div>
+    </section>
+
+    <section class="col col-pay" data-col="pay" aria-label="Payments">
+      <p class="col-label">Payments today</p>
+      <div class="paypanel">
+        <div class="pay-kpis">
+          <div><span>Collected</span><b id="kPaid">₹0</b></div>
+          <div><span>To collect</span><b id="kDue">₹0</b></div>
+          <div><span>Orders</span><b id="kCount">0</b></div>
+        </div>
+        <ul class="paylist" id="payList"></ul>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">Operator app for the concept demo. Orders arrive from the guest app open in this same browser. Sample prices, demo payments only. <button class="linkbtn" id="reset">Clear today's demo orders</button></footer>
+
+<script src="../menu.js"></script>
+<script src="../shared.js"></script>
+<script src="operator.js"></script>
+</body>
+</html>
