@@ -11,8 +11,7 @@ method are relayed; card numbers, UPI IDs and names never leave the phone. If no
 the guest app plays the kitchen's part after 90 seconds so the journey still completes.
 The operator app's "Simulate a guest order" button creates an order when presenting without a phone.
 
-Prices are sample figures (the source menu had none). Allergens are a best guess from each dish description and
-must be confirmed by the chef. Payment is a demo checkout: no gateway, no money taken, card and UPI details are
+Dishes, prices, calories, weights, veg/vegan marks and allergen codes come from the Nov 2026 printed menu. Payment is a demo checkout: no gateway, no money taken, card and UPI details are
 checked in the browser, then wiped and never stored. A live version needs a server and a certified payment gateway.
 
 Dish photos: free Pexels licence (IDs in photo-credits.json). Logo: Trident Agra, from tridenthotels.com.

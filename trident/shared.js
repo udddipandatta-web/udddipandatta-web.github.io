@@ -17,7 +17,7 @@ const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
 function bill(items){const sub=items.reduce((a,i)=>a+(byId[i.id]?byId[i.id].price*i.q:0),0),tax=Math.round(sub*TAX);return{sub,tax,total:sub+tax}}
 
 /* allergens */
-const ALLERGENS={G:'Gluten',D:'Dairy',E:'Egg',P:'Peanut',N:'Tree nuts',F:'Fish',S:'Shellfish',Y:'Soy',Se:'Sesame',M:'Mustard'};
+const ALLERGENS={G:'Gluten',D:'Dairy',N:'Nuts',E:'Egg',SF:'Shellfish',F:'Fish',SY:'Soy',SU:'Sulphites',P:'Pork',A:'Alcohol'};
 const alNames=codes=>codes.filter(c=>ALLERGENS[c]).map(c=>ALLERGENS[c]);
 
 /* inlay icons */

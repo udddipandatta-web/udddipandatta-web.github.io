@@ -8,28 +8,50 @@ const SIX_H=6*3600e3;
 if(!orders.some(o=>Date.now()-o.t0<SIX_H)){
  const n=nextNo();
  orders=[
-  {no:n,table:4,items:[{id:'indian0',q:2},{id:'indian22',q:3}],note:'',al:[],pay:{m:'upi',st:'paid',by:'ra•••@okicici',ref:'TRD7Q2KX'},t0:Date.now()-7*60e3,tc:Date.now()-3e3,st:'cook',src:'seed'},
-  {no:n+1,table:9,items:[{id:'pizza0',q:1},{id:'app6',q:1}],note:'No jalapeño',al:['N'],pay:{m:'table',st:'due'},t0:Date.now()-2*60e3,st:'new',src:'seed'}];
+  {no:n,table:4,items:[{id:'indian8',q:2},{id:'indian13',q:3}],note:'',al:[],pay:{m:'upi',st:'paid',by:'ra•••@okicici',ref:'TRD7Q2KX'},t0:Date.now()-7*60e3,tc:Date.now()-3e3,st:'cook',src:'seed'},
+  {no:n+1,table:9,items:[{id:'pizza0',q:1},{id:'app3',q:1}],note:'No jalapeño',al:['N'],pay:{m:'table',st:'due'},t0:Date.now()-2*60e3,st:'new',src:'seed'}];
  save(orders);orders=load()}
 const seen=new Set(orders.map(o=>o.no));
 const commit=()=>{save(orders);orders=load();render()};
 /* tell the guest's phone what happened to their order */
 function pub(o){if(!o||o.src!=='guest')return;send({k:'upd',no:o.no,st:o.st,waiter:o.waiter,pay:{st:o.pay.st,ref:o.pay.ref,by:o.pay.m==='table'&&o.pay.st==='paid'?'Card at table':''}})}
 
-/* ---------- voice: calm recorded clips, device voice only as a fallback ---------- */
-const VOICE_OK='speechSynthesis' in window;let annOn=true,annVoice=null;
-const MALE=['rishi','ravi','google uk english male','daniel','arthur','oliver','microsoft guy','microsoft ryan','microsoft david','alex','aaron','male'];
-function pickVoice(){if(!VOICE_OK)return;const all=speechSynthesis.getVoices(),en=all.filter(v=>/^en/i.test(v.lang)),pool=en.length?en:all;
- const sc=v=>{const n=v.name.toLowerCase(),i=MALE.findIndex(h=>n.includes(h));return i<0?0:MALE.length-i};annVoice=pool.slice().sort((a,b)=>sc(b)-sc(a))[0]||null}
-if(VOICE_OK){pickVoice();speechSynthesis.addEventListener('voiceschanged',pickVoice)}
-const CLIPS={newOrder:'../voice/new-order.mp3',meera:'../voice/ready-meera.mp3',arjun:'../voice/ready-arjun.mp3'},clipCache={};
-function announce(text){if(!VOICE_OK||!annOn)return;const u=new SpeechSynthesisUtterance(String(text).slice(0,300));if(annVoice){u.voice=annVoice;u.lang=annVoice.lang}else u.lang='en-IN';u.pitch=.8;u.rate=.88;speechSynthesis.speak(u)}
-function playClip(key,fallback){if(!annOn)return;const src=CLIPS[key];if(!src){announce(fallback);return}
- const a=clipCache[key]||(clipCache[key]=new Audio(src));a.currentTime=0;a.play().catch(()=>announce(fallback))}
+/* ---------- voice: one calm recorded voice for every announcement ----------
+   Browsers block sound until someone taps the page, which is why the very first announcement used to fall
+   back to the robotic device voice. Now the clips are decoded up front, one tap on "Start service" unlocks
+   sound, and announcements are built only from recorded clips: the device voice is never used. */
+const SEG='../voice/seg-',TEAM_CLIPS=['ravi','meera','arjun','sana'];
+const CLIP_FILES={newOrder:SEG+'new-order.mp3',ready:SEG+'ready.mp3'};
+for(let t=1;t<=16;t++)CLIP_FILES['t'+t]=SEG+'table-'+t+'.mp3';
+TEAM_CLIPS.forEach(n=>CLIP_FILES['c-'+n]=SEG+'collect-'+n+'.mp3');
+let annOn=true,actx=null;const buf={},queue=[];let playing=false;
+function ctx(){if(!actx){const AC=window.AudioContext||window.webkitAudioContext;if(AC)actx=new AC()}return actx}
+/* the earlier whole-sentence recordings (same calm voice) stand in until the per-table clips are in place */
+const OLD_CLIPS={newOrder:'../voice/new-order.mp3','old-meera':'../voice/ready-meera.mp3','old-arjun':'../voice/ready-arjun.mp3'};
+async function decode(c,u){const r=await fetch(u);if(!r.ok)throw 0;const ab=await r.arrayBuffer();return new Promise((res,rej)=>c.decodeAudioData(ab,res,rej))}
+async function loadClips(){const c=ctx();if(!c)return;await Promise.all(Object.entries(CLIP_FILES).map(async([k,u])=>{
+ try{buf[k]=await decode(c,u)}catch(e){if(OLD_CLIPS[k])try{buf[k]=await decode(c,OLD_CLIPS[k])}catch(e2){}}}));
+ if(!buf.ready)await Promise.all(['old-meera','old-arjun'].map(async k=>{try{buf[k]=await decode(c,OLD_CLIPS[k])}catch(e){}}))}
+const clipsReady=loadClips();
+function playNext(){if(playing||!queue.length)return;const c=ctx();if(!c||c.state!=='running'){soundHint(true);return}
+ const keys=queue.shift().filter(k=>buf[k]);if(!keys.length){playNext();return}
+ playing=true;let t=c.currentTime+0.05;
+ keys.forEach((k,i)=>{const s=c.createBufferSource();s.buffer=buf[k];s.connect(c.destination);s.start(t);t+=buf[k].duration-(i<keys.length-1?0.08:0)+0.12});
+ setTimeout(()=>{playing=false;playNext()},(t-c.currentTime)*1000+150)}
+function say(keys){if(!annOn)return;queue.push(keys);if(queue.length>6)queue.shift();clipsReady.then(playNext)}
+const tableKey=n=>n>=1&&n<=16?'t'+n:null;
+const sayNew=o=>say(['newOrder',tableKey(o.table)].filter(Boolean));
+const sayReady=(o,name)=>{const n=name.toLowerCase(),k='c-'+n;clipsReady.then(()=>{if(buf.ready)say([tableKey(o.table),'ready',k]);else say([buf['old-'+n]?'old-'+n:'old-meera'])})};
 const annBtn=$('#annBtn');
 function syncAnn(){annBtn.classList.toggle('on',annOn);annBtn.setAttribute('aria-pressed',annOn);annBtn.querySelector('b').textContent=annOn?'On':'Off'}
-syncAnn();annBtn.addEventListener('click',()=>{annOn=!annOn;if(VOICE_OK)speechSynthesis.cancel();syncAnn();if(annOn)Object.keys(CLIPS).forEach(k=>(clipCache[k]||(clipCache[k]=new Audio(CLIPS[k]))).load())});
-const sayOrder=o=>`New order. Table ${o.table}. ${o.items.reduce((a,i)=>a+i.q,0)} items.${o.al.length?` Allergy: ${alNames(o.al).join(', ')}.`:''}`;
+function soundHint(show){const u=$('#unlock');if(u&&show&&annOn)u.hidden=false}
+async function unlock(){const c=ctx();if(c&&c.state!=='running'){try{await c.resume()}catch(e){}}
+ /* a near-silent blip inside the tap gesture keeps Safari's audio unlocked */
+ if(c){const g=c.createGain();g.gain.value=0.0001;const o=c.createOscillator();o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+0.05)}
+ $('#unlock').hidden=true;playNext()}
+$('#unlockBtn').addEventListener('click',unlock);
+addEventListener('pointerdown',()=>{const c=ctx();if(c&&c.state!=='running')unlock()},{passive:true});
+syncAnn();annBtn.addEventListener('click',()=>{annOn=!annOn;queue.length=0;syncAnn();if(annOn)unlock()});
 
 /* ---------- activity feed ---------- */
 function log(t,bold){const li=document.createElement('li'),tm=document.createElement('time'),sp=document.createElement('span');tm.textContent=now();
@@ -73,7 +95,7 @@ function assign(no){const o=orders.find(x=>x.no===no);if(!o||o.st!=='ready'||o.w
  const zone=o.table<=8?'Tables 1–8':o.table<=16?'Tables 9–16':'Private dining';
  const pool=TEAM.filter(w=>w.z===zone);const w=(pool.length?pool:TEAM).slice().sort((a,b)=>loadOf(a)-loadOf(b))[0];
  o.waiter=w.n;pick=w.n;log(` auto-assigned to table ${o.table}: covers ${w.z.toLowerCase()}, least busy`,w.n);commit();pub(orders.find(x=>x.no===no));
- const k=w.n.toLowerCase();playClip(CLIPS[k]?k:'',`Table ${o.table} is ready at the pass. ${w.n}, please collect.`);
+ sayReady(o,w.n);
  if(o.src==='seed')setTimeout(()=>served(no),6000)}
 function renderAlerts(){const list=orders.filter(o=>o.st==='ready'&&o.waiter&&o.src!=='seed');
  $('#alerts').innerHTML=list.map(o=>`<div class="alert"><p class="al-k">New pickup</p><p class="al-t">Table ${o.table} · #${o.no}</p><p class="al-s">${esc(o.waiter)}, please collect ${o.items.reduce((a,i)=>a+i.q,0)} items from the pass.${o.al.length?` Allergy: ${esc(alNames(o.al).join(', '))}.`:''}</p><button class="add-big" data-served="${o.no}">Mark served</button></div>`).join('')}
@@ -96,7 +118,7 @@ function render(){renderKDS();renderWaiters();renderAlerts();renderPay()}
 function intake(list){orders=list;
  list.filter(o=>!seen.has(o.no)).forEach(o=>{seen.add(o.no);hot.add(o.no);
   log(` placed order #${o.no} from their phone${o.pay.st==='paid'?`, paid ${inr(bill(o.items).total)} by ${payLabel(o.pay)}`:''}`,`Table ${o.table}`);
-  playClip('newOrder',sayOrder(o))});
+  sayNew(o)});
  render()}
 subscribe(intake);
 
