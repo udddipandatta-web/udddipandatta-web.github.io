@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Restaurant · Trident Agra · Table ordering concept</title>
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<header class="top">
+  <img class="logo" src="logo-black.svg" alt="Trident Agra">
+  <div class="top-mid">
+    <span class="eyebrow">The Restaurant</span>
+    <nav class="tabs" aria-label="Screens">
+      <button data-view="guest" class="on">Guest</button>
+      <button data-view="kitchen">Kitchen</button>
+      <button data-view="waiter">Waiter</button>
+    </nav>
+  </div>
+  <button class="play" id="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Play the full flow</span></button>
+</header>
+
+<!-- INTRO: inlay draws itself, QR card floats in 3D -->
+<section class="intro" id="intro">
+  <svg class="inlay-bg" viewBox="-200 -200 400 400" aria-hidden="true"><g id="rosette"></g></svg>
+  <div class="intro-copy">
+    <p class="kicker">Table ordering, reimagined for Trident</p>
+    <h1>From the table to the kitchen,<br><em>without a single slip of paper.</em></h1>
+    <p class="lede">A guest scans, browses a living menu, and orders. The chef sees it on the pass instantly. A waiter is assigned on their own. No KOTs, no running back and forth.</p>
+    <button class="cta" id="scan">Scan table 12 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  </div>
+  <div class="qr-wrap" id="qrWrap">
+    <div class="qr-card" id="qrCard">
+      <div class="qr-face front">
+        <img src="logo-black.svg" alt="" class="qr-logo">
+        <svg class="qr" viewBox="0 0 29 29" id="qr" aria-label="QR code"></svg>
+        <span class="qr-t">Scan to order</span>
+        <span class="qr-n">Table 12</span>
+      </div>
+      <div class="qr-face back"><svg viewBox="-60 -60 120 120"><g class="petals"></g></svg></div>
+    </div>
+    <div class="qr-shadow"></div>
+  </div>
+</section>
+
+<main class="stage" id="stage">
+  <!-- GUEST PHONE -->
+  <section class="col col-guest" data-col="guest" aria-label="Guest phone">
+    <p class="col-label"><b>1</b> Guest at table 12</p>
+    <div class="phone" id="phone">
+      <div class="island"></div>
+      <div class="screen" id="screen">
+        <div class="ph-top">
+          <img src="logo-black.svg" alt="Trident Agra" class="ph-logo">
+          <span class="ph-table">Table 12</span>
+          <button class="icon-btn" id="openSearch" aria-label="Search dishes"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
+        </div>
+        <div class="scroller" id="scroller">
+          <div class="greet"><h2>Good evening.</h2><p>What would you like tonight?</p></div>
+          <div class="cats" id="cats" role="tablist"></div>
+          <div class="sec-head" id="secHead"></div>
+          <div class="flow" id="flow"></div>
+          <div class="flow-dots" id="flowDots"></div>
+          <h3 class="list-h">Everything in <span id="listCat"></span></h3>
+          <ul class="list" id="list"></ul>
+          <p class="legend"><span class="mk v"></span>Vegetarian <span class="mk n"></span>Non-vegetarian <span class="chili">●</span>Spicy</p>
+        </div>
+        <button class="cartbar" id="cartbar" hidden><span id="cartCount">0 items</span><b>Review &amp; place order</b></button>
+
+        <!-- dish sheet -->
+        <div class="sheet" id="sheet" aria-hidden="true">
+          <div class="sheet-scrim" data-close></div>
+          <div class="sheet-body">
+            <div class="sheet-img" id="sheetImgWrap"><img id="sheetImg" alt=""></div>
+            <div class="sheet-txt">
+              <p class="sheet-cat" id="sheetCat"></p>
+              <h3 id="sheetName"></h3>
+              <p id="sheetDesc"></p>
+              <p class="sheet-meta" id="sheetMeta"></p>
+              <div class="qty"><button data-q="-1" aria-label="Less">−</button><span id="sheetQty">1</span><button data-q="1" aria-label="More">+</button></div>
+              <button class="add-big" id="sheetAdd">Add to order</button>
+            </div>
+            <button class="sheet-x" data-close aria-label="Close">×</button>
+          </div>
+        </div>
+
+        <!-- search -->
+        <div class="search" id="search" aria-hidden="true">
+          <div class="search-bar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="q" type="search" placeholder="Search dishes, e.g. tikka" autocomplete="off" maxlength="40" spellcheck="false" enterkeyhint="search"><button id="closeSearch">Cancel</button></div>
+          <ul class="results" id="results"></ul>
+        </div>
+
+        <!-- review -->
+        <div class="review" id="review" aria-hidden="true">
+          <div class="rv-head"><button class="back" id="rvBack" aria-label="Back">‹</button><h3>Your order</h3></div>
+          <ul class="rv-list" id="rvList"></ul>
+          <label class="note">Note for the chef<input id="rvNote" placeholder="Less spicy, no onion…" maxlength="120" autocomplete="off"></label>
+          <button class="add-big" id="placeOrder">Send to kitchen</button>
+          <p class="rv-err" id="rvErr" role="alert" hidden></p>
+          <p class="rv-small">Goes straight to the chef's screen. No paper ticket.</p>
+        </div>
+
+        <!-- status -->
+        <div class="status" id="status" aria-hidden="true">
+          <svg class="st-rose" viewBox="-60 -60 120 120"><g class="petals"></g></svg>
+          <h3 id="stTitle">Order sent</h3>
+          <p id="stSub">The kitchen has your order.</p>
+          <ol class="steps" id="steps">
+            <li data-s="0"><i></i>Received in the kitchen</li>
+            <li data-s="1"><i></i>Being cooked</li>
+            <li data-s="2"><i></i>Ready at the pass</li>
+            <li data-s="3"><i></i><span id="stWaiter">Served to your table</span></li>
+          </ol>
+          <button class="ghost" id="orderMore">Order something more</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- KITCHEN DISPLAY -->
+  <section class="col col-kitchen" data-col="kitchen" aria-label="Kitchen display">
+    <p class="col-label"><b>2</b> Kitchen display at the pass <span class="live">Live</span> <button type="button" class="ann" id="annBtn" aria-pressed="true"><i aria-hidden="true"></i>Voice announcements <b>On</b></button></p>
+    <div class="kds">
+      <div class="kds-head">
+        <span>Paper KOTs today <b id="kotZero">0</b></span>
+        <span>Orders on screen <b id="kdsCount">2</b></span>
+        <span id="clock"></span>
+      </div>
+      <div class="kds-cols">
+        <div class="kcol" data-k="new"><h4>New <em id="cNew">0</em></h4><div class="kbody" id="kNew"></div></div>
+        <div class="kcol" data-k="cook"><h4>Cooking <em id="cCook">0</em></h4><div class="kbody" id="kCook"></div></div>
+        <div class="kcol" data-k="ready"><h4>Ready <em id="cReady">0</em></h4><div class="kbody" id="kReady"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WAITER -->
+  <section class="col col-waiter" data-col="waiter" aria-label="Waiter assignment">
+    <p class="col-label"><b>3</b> Floor team · auto-assignment</p>
+    <div class="floor">
+      <div class="waiters" id="waiters"></div>
+      <div class="alert" id="alert" hidden>
+        <p class="al-k">New pickup</p>
+        <p class="al-t" id="alT"></p>
+        <p class="al-s" id="alS"></p>
+        <button class="add-big" id="served">Mark served</button>
+      </div>
+      <div class="feed"><h4>Activity</h4><ol id="feed"></ol></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">Concept demo prepared for The Restaurant, Trident Agra. Dish names, calories and weights are from the restaurant's menu; photos are representative stock images (Pexels licence), not the hotel's plating. No prices shown.</footer>
+
+<script src="menu.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
