@@ -78,7 +78,7 @@ function openSheet(id){const d=byId[id];if(!d)return;sheetId=id;sheetQ=1;$('#she
  if(d.img){$('#sheetImg').src=img(d.img);$('#sheetImg').alt=d.name;$('#sheetImg').style.display=''}else $('#sheetImg').style.display='none';
  $('#sheetCat').textContent=catOf(d.cat).name;$('#sheetName').textContent=d.name;$('#sheetDesc').textContent=d.desc;
  $('#sheetPrice').textContent=inr(d.price);
- $('#sheetMeta').innerHTML=`${mk(d)} ${d.veg?'Vegetarian':'Non-vegetarian'}${d.spicy?' · <span class="chili">●</span> Spicy':''}${meta(d)?' · '+meta(d):''}`;
+ $('#sheetMeta').innerHTML=`${mk(d)} ${d.vegan?'Vegan':d.veg?'Vegetarian':'Non-vegetarian'}${d.spicy?' · <span class="chili">●</span> Spicy':''}${meta(d)?' · '+meta(d):''}`;
  const c=clash(d),box=$('#sheetAl');
  box.className='al-box'+(c.length?' bad':'');
  box.innerHTML=c.length?`<b>Contains ${esc(alNames(c).join(', ').toLowerCase())}</b>, which you asked us to avoid.`:
@@ -89,6 +89,30 @@ const closeSheet=()=>$('#sheet').setAttribute('aria-hidden','true');
 $('#sheet').addEventListener('click',e=>{if(e.target.closest('[data-close]'))closeSheet();const q=e.target.closest('[data-q]');
  if(q){sheetQ=Math.max(1,Math.min(Math.max(1,MAX_PER_DISH-(cart.get(sheetId)||0)),sheetQ+ +q.dataset.q));$('#sheetQty').textContent=sheetQ;$('#sheetAdd').textContent=`Add to order · ${inr(byId[sheetId].price*sheetQ)}`}});
 $('#sheetAdd').addEventListener('click',()=>{addItem(sheetId,sheetQ);closeSheet()});
+
+/* ---------- dish guide ---------- */
+const E=window.Explain,exChat=$('#exChat');let exId=null,exTimer=0;
+function bubble(cls,text,typed){const p=document.createElement('p');p.className='ex-msg '+cls;exChat.append(p);
+ if(!typed||reduce){p.textContent=text;exChat.scrollTop=exChat.scrollHeight;return Promise.resolve()}
+ $('#explain').classList.add('talking');const words=text.split(' ');let i=0;
+ return new Promise(res=>{clearInterval(exTimer);exTimer=setInterval(()=>{p.textContent=words.slice(0,++i).join(' ');exChat.scrollTop=exChat.scrollHeight;
+  if(i>=words.length){clearInterval(exTimer);$('#explain').classList.remove('talking');res()}},70)})}
+const CHIPS=['Is it spicy?','What goes with it?','Portion size?','Any allergens?'];
+function chips(){const d=byId[exId],p=E.pairing(d);
+ $('#exChips').innerHTML=CHIPS.map(c=>`<button data-ask="${esc(c)}">${esc(c)}</button>`).join('')+p.ids.filter(id=>byId[id]&&id!==exId).map(id=>`<button class="pair" data-pair="${id}">+ ${esc(byId[id].name)}</button>`).join('')}
+async function openExplain(id){const d=byId[id];if(!d)return;exId=id;exChat.innerHTML='';
+ $('#exName').textContent=d.name;$('#exAdd').textContent=`Add to order · ${inr(d.price)}`;chips();
+ $('#explain').setAttribute('aria-hidden','false');
+ await bubble('bot',E.describe(d),true);
+ const t=document.createElement('div');t.className='ex-tags';t.innerHTML=E.tags(d).map(x=>`<span>${esc(x)}</span>`).join('');exChat.append(t);
+ if(clash(d).length)await bubble('bot warn',E.allergenText(d,myAl),true)}
+async function ask(q){q=clean(q,80);if(!q||!exId)return;bubble('me',q);await new Promise(r=>setTimeout(r,350));await bubble('bot',E.answer(byId[exId],q,myAl),true)}
+$('#sheetExplain').addEventListener('click',()=>{const id=sheetId;closeSheet();setTimeout(()=>openExplain(id),reduce?0:250)});
+$('#exChips').addEventListener('click',e=>{const a=e.target.closest('[data-ask]');if(a){ask(a.dataset.ask);return}
+ const p=e.target.closest('[data-pair]');if(p){addItem(p.dataset.pair,1,p);bubble('bot',`Added ${byId[p.dataset.pair].name} to your order.`)}});
+$('#exAsk').addEventListener('submit',e=>{e.preventDefault();const v=$('#exQ').value;$('#exQ').value='';ask(v)});
+$('#exAdd').addEventListener('click',()=>{addItem(exId,1);$('#explain').setAttribute('aria-hidden','true')});
+$('#explain').addEventListener('click',e=>{if(e.target.closest('[data-close]')){clearInterval(exTimer);$('#explain').classList.remove('talking');$('#explain').setAttribute('aria-hidden','true')}});
 $('#sheetImgWrap').addEventListener('pointermove',e=>{const r=e.currentTarget.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;$('#sheetImg').style.transform=`scale(1.08) translate(${x*-14}px,${y*-10}px)`});
 $('#sheetImgWrap').addEventListener('pointerleave',()=>$('#sheetImg').style.transform='');
 
@@ -193,8 +217,8 @@ window.T.subscribe(list=>{if(mine==null)return;const o=list.find(x=>x.no===mine)
 $('#orderMore').addEventListener('click',()=>$('#status').setAttribute('aria-hidden','true'));
 
 /* overlays: mark the screen covered, close with Escape */
-const OVL=['#sheet','#allergy','#search','#review','#pay','#status'].map(s=>$(s));
-new MutationObserver(()=>{$('#screen').classList.toggle('covered',OVL.slice(2).some(o=>o.getAttribute('aria-hidden')==='false'))})
+const OVL=['#sheet','#explain','#allergy','#search','#review','#pay','#status'].map(s=>$(s));
+new MutationObserver(()=>{$('#screen').classList.toggle('covered',OVL.slice(3).some(o=>o.getAttribute('aria-hidden')==='false'))})
  .observe($('#screen'),{subtree:true,attributes:true,attributeFilter:['aria-hidden']});
 addEventListener('keydown',e=>{if(e.key!=='Escape'||busy)return;const top=[...OVL].reverse().find(o=>o.getAttribute('aria-hidden')==='false'&&o.id!=='status');if(top)top.setAttribute('aria-hidden','true')});
 

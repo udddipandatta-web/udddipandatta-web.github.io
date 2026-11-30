@@ -128,3 +128,41 @@ body.op-app .tabs{visibility:visible!important}
   body.op-app .op-stage{padding-top:128px}
 }
 .live.off{color:var(--soft)}.live.off::before{background:var(--mist);animation:none}
+
+/* ---------- dish guide ("Explain this dish") ---------- */
+.explain-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:0 0 10px;padding:13px;border-radius:16px;border:1px solid var(--crim);color:var(--crim);background:#fff;font:500 15px var(--fc);min-height:48px}
+.explain-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.ex-body{display:flex;flex-direction:column;height:78%;padding:18px 18px 16px}
+.ex-head{display:flex;align-items:center;gap:12px;padding-right:40px;margin-bottom:10px}
+.ex-head b{display:block;font:300 22px/1.1 var(--fd)}
+.ex-head span{font:400 12px var(--fc);color:var(--soft);letter-spacing:.04em}
+.ex-orb{flex:none;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e0606f,var(--crim) 60%,var(--crim2));box-shadow:0 6px 16px -6px var(--crim)}
+.ex-wave{display:flex;align-items:center;gap:3px;height:24px}
+.ex-wave i{width:3px;height:6px;border-radius:2px;background:var(--crim);opacity:.45;transition:height .2s}
+#explain.talking .ex-orb{animation:orb 1.2s ease-in-out infinite}
+#explain.talking .ex-wave i{opacity:1;animation:wave .9s ease-in-out infinite}
+#explain.talking .ex-wave i:nth-child(2n){animation-delay:.15s}#explain.talking .ex-wave i:nth-child(3n){animation-delay:.3s}#explain.talking .ex-wave i:nth-child(4n){animation-delay:.45s}
+@keyframes wave{50%{height:22px}}
+@keyframes orb{50%{transform:scale(1.12)}}
+.ex-chat{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:4px 0 10px;overscroll-behavior:contain}
+.ex-msg{margin:0;max-width:88%;padding:11px 14px;border-radius:16px;font:400 15px/1.45 var(--fd);animation:rowIn .4s var(--ease) both}
+.ex-msg.bot{background:#fff;border:1px solid var(--line);border-top-left-radius:6px;align-self:flex-start}
+.ex-msg.me{background:var(--crim);color:#fff;border-top-right-radius:6px;align-self:flex-end}
+.ex-msg.warn{background:#fbeef0;border-color:#f3d3d8;color:var(--crim2)}
+.ex-tags{display:flex;flex-wrap:wrap;gap:6px;animation:rowIn .5s var(--ease) both}
+.ex-tags span{font:400 12px var(--fc);border:1px solid var(--line);background:#fff;border-radius:20px;padding:3px 10px;color:var(--grey)}
+.ex-chips{display:flex;gap:6px;overflow-x:auto;padding:6px 0 8px;scrollbar-width:none}
+.ex-chips::-webkit-scrollbar{display:none}
+.ex-chips button{flex:none;padding:8px 12px;border-radius:20px;border:1px solid var(--line);background:#fff;font:400 13px var(--fc);min-height:36px;white-space:nowrap}
+.ex-chips .pair{border-color:var(--crim);color:var(--crim)}
+.ex-ask{display:flex;gap:6px;margin-bottom:10px}
+.ex-ask input{flex:1;padding:11px 12px;border:1px solid var(--line);border-radius:14px;font:400 16px var(--fd);background:#fff}
+.ex-ask button{width:44px;border-radius:14px;background:var(--crim);color:#fff;font-size:22px}
+
+/* start-service overlay (unlocks sound) */
+.unlock{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:rgba(251,249,246,.86);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.unlock[hidden]{display:none}
+.unlock-card{width:min(420px,90vw);background:#fff;border:1px solid var(--line);border-radius:24px;padding:28px;text-align:center;box-shadow:var(--sh)}
+.unlock-logo{height:48px;margin:0 auto 14px}
+.unlock-card h2{font-weight:200;font-size:32px}
+.unlock-card p{color:var(--soft);margin:10px 0 20px}

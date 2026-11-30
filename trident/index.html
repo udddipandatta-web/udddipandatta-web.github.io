@@ -42,6 +42,7 @@
         <h3 class="list-h">Everything in <span id="listCat"></span></h3>
         <ul class="list" id="list"></ul>
         <p class="legend"><span class="mk v"></span>Vegetarian <span class="mk n"></span>Non-vegetarian <span class="chili">●</span>Spicy</p>
+        <p class="fine">We do not levy a service charge. Calorie values are based on standard recipes. Our tandoor is available 12:00 to 3:30 pm and 7:00 to 11:00 pm.</p>
         <p class="fine">Prices in Indian rupees, plus GST. Allergen details are a guide. Please tell your server about any severe allergy.</p>
       </div>
       <button class="cartbar" id="cartbar" hidden><span id="cartCount">0 items</span><b>Review order <span id="cartSum"></span></b></button>
@@ -59,8 +60,26 @@
             <p class="sheet-meta" id="sheetMeta"></p>
             <div class="al-box" id="sheetAl"></div>
             <div class="qty"><button data-q="-1" aria-label="Less">−</button><span id="sheetQty">1</span><button data-q="1" aria-label="More">+</button></div>
+            <button class="explain-btn" id="sheetExplain"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h2M8 8v8M12 5v14M16 8v8M20 12h0"/></svg>Explain this dish</button>
             <button class="add-big" id="sheetAdd">Add to order</button>
           </div>
+          <button class="sheet-x" data-close aria-label="Close">×</button>
+        </div>
+      </div>
+
+      <!-- dish guide -->
+      <div class="sheet" id="explain" aria-hidden="true">
+        <div class="sheet-scrim" data-close></div>
+        <div class="sheet-body ex-body">
+          <div class="ex-head">
+            <span class="ex-orb" aria-hidden="true"></span>
+            <span class="ex-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            <div><b id="exName"></b><span>Menu guide</span></div>
+          </div>
+          <div class="ex-chat" id="exChat" aria-live="polite"></div>
+          <div class="ex-chips" id="exChips"></div>
+          <form class="ex-ask" id="exAsk" autocomplete="off"><input id="exQ" maxlength="80" placeholder="Ask anything about this dish" enterkeyhint="send"><button aria-label="Ask">›</button></form>
+          <button class="add-big" id="exAdd">Add to order</button>
           <button class="sheet-x" data-close aria-label="Close">×</button>
         </div>
       </div>
@@ -142,6 +161,7 @@
 
 <script src="menu.js"></script>
 <script src="shared.js"></script>
+<script src="explain.js"></script>
 <script src="guest.js"></script>
 </body>
 </html>
