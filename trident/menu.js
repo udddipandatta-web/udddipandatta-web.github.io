@@ -87,6 +87,6 @@ Apple and Cinnamon Tart|1|1225|280|Vanilla ice cream|apple-tart||599|D,G|
 Coconut Chia Pudding|1|300|280|Sugar free|chia-pudding||499||1
 Gulab Jamun|1|450|250|Deep-fried cottage cheese stuffed dumplings in sugar syrup|gulab-jamun||399|D,G,N|
 Sugar Free Rasmalai|1|300|230|Sugar free poached cow milk dumpling, saffron milk, pistachio|rasmalai||499|D,G,N|
-Seasonal Halwa|1|400|250|Please ask your server for seasonal availability and vegan option|halwa||399|D,N|1
+Seasonal Halwa|1|400|250|Please ask your server for seasonal availability and vegan option|halwa||399|D,N|
 Choice of Ice Cream|1|585|200|Chocolate, vanilla, butterscotch, mango, rajbhog|ice-cream||499|D|`}
 ].map(c=>({...c, items:c.items.trim().split('\n').map((l,i)=>{const[n,v,k,g,d,img,s,p,al,vg]=l.split('|');return{id:c.id+i,cat:c.id,name:n,veg:v==='1',vegan:vg==='1',kcal:k,g,desc:d,img,spicy:s==='1',price:+p||0,al:al?al.split(','):[]}})}));
