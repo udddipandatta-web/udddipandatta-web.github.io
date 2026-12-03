@@ -1,0 +1,13 @@
+.git
+.github
+.gitignore
+.nojekyll
+.assetsignore
+.wrangler
+node_modules
+source
+cloudflare
+wrangler.jsonc
+CLAUDE.md
+trident/_headers
+trident/README.txt

@@ -1,0 +1,81 @@
+// Serves every site in this repo on finelytossed.com (Cloudflare Workers + static assets).
+// Each hostname maps to a folder in the repo. To add a new site:
+//   1. put its static files in a new folder (e.g. bakery/)
+//   2. add "bakery.finelytossed.com": "/bakery" to SITES below
+//   3. add { "pattern": "bakery.finelytossed.com", "custom_domain": true } to routes in wrangler.jsonc
+// Pushing to main deploys it (see .github/workflows/deploy-cloudflare.yml).
+
+const APEX = "finelytossed.com";
+
+const SITES = {
+  "finelytossed.com": "",            // personal / culinary portfolio (repo root)
+  "salon.finelytossed.com": "/salon",
+  "trident.finelytossed.com": "/trident",
+};
+
+// Headers sent with every response, on every site.
+const BASE_HEADERS = {
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "X-Frame-Options": "DENY",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()",
+  "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+};
+
+// Extra headers per site. The portfolio and salon pages carry their own CSP <meta> tag.
+const SITE_HEADERS = {
+  "/trident": {
+    // Same policy as trident/_headers
+    "Content-Security-Policy":
+      "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://ntfy.sh; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+    "Referrer-Policy": "no-referrer",
+    "Cross-Origin-Opener-Policy": "same-origin",
+    "X-Robots-Tag": "noindex, nofollow",
+  },
+};
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const host = url.hostname.toLowerCase();
+
+    if (host === "www." + APEX) {
+      return Response.redirect(`https://${APEX}${url.pathname}${url.search}`, 301);
+    }
+
+    const prefix = SITES[host];
+    if (prefix === undefined) return new Response("Not found", { status: 404 });
+
+    // On the apex, send old GitHub-style paths (/salon/, /trident/) to their subdomain.
+    if (prefix === "") {
+      for (const [siteHost, folder] of Object.entries(SITES)) {
+        if (folder && (url.pathname === folder || url.pathname.startsWith(folder + "/"))) {
+          const rest = url.pathname.slice(folder.length) || "/";
+          return Response.redirect(`https://${siteHost}${rest}${url.search}`, 301);
+        }
+      }
+    }
+
+    const assetUrl = new URL(url);
+    assetUrl.pathname = prefix + url.pathname;
+    const assetRes = await env.ASSETS.fetch(new Request(assetUrl, request));
+    const res = new Response(assetRes.body, assetRes);
+
+    // Asset redirects (e.g. /salon/index.html -> /salon/) come back with the folder in them.
+    const loc = res.headers.get("Location");
+    if (loc && prefix) {
+      const l = new URL(loc, assetUrl);
+      if (l.pathname === prefix || l.pathname.startsWith(prefix + "/")) {
+        res.headers.set("Location", (l.pathname.slice(prefix.length) || "/") + l.search);
+      }
+    }
+
+    if (res.status === 404 && !assetRes.headers.get("Content-Type")?.includes("html")) {
+      res.headers.set("Content-Type", "text/plain; charset=utf-8");
+    }
+
+    for (const [k, v] of Object.entries(BASE_HEADERS)) res.headers.set(k, v);
+    for (const [k, v] of Object.entries(SITE_HEADERS[prefix] || {})) res.headers.set(k, v);
+    return res;
+  },
+};

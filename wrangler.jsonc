@@ -1,0 +1,22 @@
+{
+  // Deploys every site in this repo to Cloudflare on finelytossed.com.
+  // See cloudflare/worker.js for the hostname -> folder map.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "finelytossed-sites",
+  "main": "cloudflare/worker.js",
+  "compatibility_date": "2026-12-01",
+  "account_id": "d0e361ecefdcfd3c2567ec4a7617cd50",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "routes": [
+    { "pattern": "finelytossed.com", "custom_domain": true },
+    { "pattern": "www.finelytossed.com", "custom_domain": true },
+    { "pattern": "salon.finelytossed.com", "custom_domain": true },
+    { "pattern": "trident.finelytossed.com", "custom_domain": true }
+  ]
+}
