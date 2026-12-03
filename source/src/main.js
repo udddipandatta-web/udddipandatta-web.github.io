@@ -24,6 +24,23 @@ const byId = Object.fromEntries(dishes.map((d) => [d.id, d]));
 // menu order = category order, then data order (matches the numbering on the original site)
 const menuOrder = cats.flatMap((c) => dishes.filter((d) => d.category === c.id));
 
+/* ---------------- Skeleton placeholders ---------------- */
+// Image and video frames shimmer (see .skel in style.css) until their media has loaded.
+function markLoaded(el) {
+  const box = el.closest('.skel');
+  if (box) box.classList.add('is-loaded');
+}
+function watchMedia(scope = document) {
+  $$('.skel img, .skel video', scope).forEach((el) => {
+    // a video counts as loaded once its poster frame is in
+    const img = el.tagName === 'VIDEO' && el.poster ? Object.assign(new Image(), { src: el.poster }) : el;
+    if (img.tagName === 'VIDEO') return el.readyState >= 2 ? markLoaded(el) : el.addEventListener('loadeddata', () => markLoaded(el), { once: true });
+    if (img.complete && img.naturalWidth) return markLoaded(el);
+    img.addEventListener('load', () => markLoaded(el), { once: true });
+    img.addEventListener('error', () => markLoaded(el), { once: true });
+  });
+}
+
 /* ---------------- Smooth scroll ---------------- */
 const lenis = new Lenis({ duration: 1.15, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: !reduce });
 lenis.on('scroll', ScrollTrigger.update);
@@ -42,9 +59,8 @@ $$('[data-scroll]').forEach((a) =>
 );
 
 /* ---------------- Mood colour ---------------- */
-function setMood(dish) {
-  gsap.to(root, { '--mood': dish.mood.accent, duration: 1.1, ease: 'power2.out' });
-}
+// The site keeps one house accent (set in style.css); dishes no longer recolour the page.
+function setMood() {}
 
 /* ---------------- Nav ---------------- */
 const gnav = $('#gnav');
@@ -168,7 +184,7 @@ const chapters = [
   { title: 'Dough work', text: 'From pizza dough tossed at the counter to thirteen fresh pasta shapes rolled single-handed. The dough tells you everything if you listen.', a: { src: 'dough-roll', cap: 'Rolling at the live counter' }, b: { video: 'pizza-toss-2', cap: 'Tossing pizza dough' } },
   { title: 'Sauce & finish', text: 'Glazes reduced until they mirror the light, sauces that coat rather than flood, and a clean rim before anything leaves the pass.', a: { src: 'glazed-chicken', cap: 'Glaze, reduced to a mirror' }, b: { src: 'stroganoff', cap: 'Velvet cream, seared mushrooms' } },
 ];
-const cardHTML = (m, cls = '') => `<figure class="card ${cls}">${m.video
+const cardHTML = (m, cls = '') => `<figure class="card skel ${cls}">${m.video
   ? `<video src="${vid(m.video)}" poster="${poster(m.video)}" muted loop playsinline preload="metadata" data-autoplay data-px></video>`
   : `<img src="${lg(m.src)}" alt="${m.cap}" loading="lazy" decoding="async" data-px />`}<figcaption>${m.cap}</figcaption></figure>`;
 $('#craftTrack').insertAdjacentHTML('beforeend', chapters.map((c, i) => `
@@ -235,8 +251,8 @@ $('#courses').innerHTML = cats.map((c) => {
     <div class="tiles">${list.map((d) => {
       no++;
       return `<div class="tile" data-tile>
-        <button class="tile__btn" data-open="${d.id}" style="--tile-accent:${d.mood.accent}">
-          <div class="tile__img">${d.video
+        <button class="tile__btn" data-open="${d.id}">
+          <div class="tile__img skel">${d.video
             ? `<video src="${vid(d.video)}" poster="${poster(d.video)}" muted loop playsinline preload="none" data-autoplay></video>`
             : `<img src="${sm(d.images[0])}" alt="${d.name}" loading="lazy" decoding="async" />`}
             <span class="tile__no">N° ${pad(no)}</span>
@@ -299,7 +315,7 @@ const reels = [
   { video: 'pizza-toss-2', title: 'Hand-tossed at the Italian counter', tag: 'Dough' },
   { video: 'pasta-bar', title: 'The handmade pasta bar', tag: 'Gala Dinner' },
 ];
-$('#reelGrid').innerHTML = reels.map((r, i) => `<figure class="reel"><span class="reel__badge">Reel ${pad(i + 1)}</span>
+$('#reelGrid').innerHTML = reels.map((r, i) => `<figure class="reel skel"><span class="reel__badge">Reel ${pad(i + 1)}</span>
   <video src="${vid(r.video)}" poster="${poster(r.video)}" muted loop playsinline preload="metadata" data-autoplay></video>
   <figcaption><p class="reel__tag">${r.tag}</p><p class="reel__title">${r.title}</p></figcaption></figure>`).join('');
 gsap.from('.reel', { y: 140, opacity: 0, rotateY: (i) => (i - 1) * -14, transformPerspective: 1400, stagger: 0.12, duration: 1.5, ease: 'expo.out', scrollTrigger: { trigger: '#reelGrid', start: 'top 85%' } });
@@ -361,9 +377,7 @@ let slideTimer;
 function renderInspector(d) {
   current = d;
   const cat = cats.find((c) => c.id === d.category);
-  sheet.style.setProperty('--dish', d.mood.accent);
   $('#insKicker').textContent = `${cat.title} · ${d.mood.name}`;
-  $('#insKicker').style.color = `color-mix(in srgb, ${d.mood.accent} 72%, #1d1d1f)`;
   $('#insName').textContent = d.name;
   $('#insDesc').textContent = d.description;
   $('#insStory').textContent = d.story;
@@ -444,3 +458,5 @@ $$('.light').forEach((sec) =>
 ScrollTrigger.sort();
 ScrollTrigger.refresh();
 window.addEventListener('load', () => ScrollTrigger.refresh());
+
+watchMedia();

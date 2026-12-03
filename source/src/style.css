@@ -423,3 +423,76 @@ svg { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; }
 }
+
+/* =====================================================================
+   Less "template" look (Dec 2026, from the "how I can tell your design
+   was vibe-coded" checklist): warm paper background instead of pure
+   white, one house accent instead of a rainbow of dish colours, no
+   gradient text or radial glow, no drop shadows or frosted glass, tighter
+   corners, calmer hovers, no em dashes, skeleton placeholders while media
+   loads, and privacy / terms pages.
+   ===================================================================== */
+:root {
+  --bg: #fbfaf7;
+  --tile: #f2f0eb;
+  --tile-2: #e9e6df;
+  --light: #f2f0eb;
+  --line: rgba(29, 29, 31, 0.12);
+  --mood: #d9852b;
+  --radius: 14px;
+}
+::selection { background: #f3d9b8; }
+
+/* flat colour, no gradient text or radial orb */
+.hero { background: var(--bg); }
+.hero__title span { background: none; color: var(--ink); }
+.stat__num, .pasta__num { background: none; color: var(--mood-ink); }
+.grad, .accent { background: none; color: var(--mood-ink); }
+.pasta__shade { background: linear-gradient(var(--bg), color-mix(in srgb, var(--bg) 55%, transparent) 40%, var(--bg)); }
+.contact__shade { background: linear-gradient(var(--bg), color-mix(in srgb, var(--bg) 62%, transparent) 45%, var(--bg)); }
+.loader { background: var(--bg); }
+
+/* no frosted glass: solid surfaces with a hairline */
+.gnav__inner { background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom-color: var(--line); }
+.gnav__sheet { background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.round-btn { background: var(--tile); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.round-btn:hover { background: var(--tile-2); }
+.seg { background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; border: 1px solid var(--line); }
+.card figcaption, .tile__no { background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.reel__badge { background: rgba(0, 0, 0, 0.6); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.email-pill, .contact__links a { background: var(--tile); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.email-pill:hover { background: var(--tile-2); }
+.inspector__scrim { background: rgba(20, 18, 15, 0.7); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.inspector__close { background: rgba(0, 0, 0, 0.6); backdrop-filter: none; -webkit-backdrop-filter: none; }
+
+/* no drop shadows */
+.card, .tile__btn, .tile__btn:hover { box-shadow: none; }
+.tile__btn { border: 1px solid var(--line); background: #fff; }
+
+/* tighter corners */
+.principle { border-radius: 12px; }
+.contact__links a { border-radius: 10px; }
+.inspector__sheet { border-radius: 18px; }
+.expand__media { clip-path: inset(22% 28% round 18px); }
+
+/* calmer hovers: no growing buttons, zooming photos, spinning icons or sliding arrows */
+.pill:hover { transform: none; opacity: 0.88; }
+.tile__btn:hover .tile__img img, .tile__btn:hover .tile__img video { transform: none; }
+.tile__btn:hover .tile__plus { transform: none; background: var(--mood-ink); color: #fff; }
+.link-cta:hover { gap: 4px; }
+.contact__links a:hover { background: var(--tile-2); color: var(--ink); }
+
+/* no coloured stripe beside the pasta quote */
+.pasta__quote { padding-left: 0; border-left: 0; }
+
+/* skeleton placeholders while photos and videos load */
+.skel { background-color: var(--tile); background-image: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%); background-size: 220% 100%; background-repeat: no-repeat; animation: skel 1.4s linear infinite; }
+.skel.is-loaded { animation: none; background-image: none; }
+@keyframes skel { from { background-position: 160% 0; } to { background-position: -60% 0; } }
+@media (prefers-reduced-motion: reduce) { .skel { animation: none; } }
+
+.gnav.on-light .gnav__inner { background: var(--light); }
+
+/* footer legal links */
+.footer__legal { display: inline-flex; gap: 18px; }
+.footer__legal a { text-decoration: underline; text-underline-offset: 3px; }
