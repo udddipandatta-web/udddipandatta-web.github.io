@@ -87,7 +87,9 @@ export function createRing(canvas, dishes, { mediaUrl, onChange, onOpen, onProgr
   let CW = 1.62, CH = 2.16;
 
   const loader = new THREE.TextureLoader();
-  const mood = new THREE.Color(dishes[0].mood.accent);
+  // One house accent for every dish (no per-dish rainbow of colours).
+  const ACCENT = '#d9852b';
+  const mood = new THREE.Color(ACCENT);
   const cards = [];
   let loaded = 0;
 
@@ -105,7 +107,7 @@ export function createRing(canvas, dishes, { mediaUrl, onChange, onOpen, onProgr
       uActive: { value: 0 },
       uBend: { value: 0.05 },
       uLift: { value: 0 },
-      uMood: { value: new THREE.Color(dish.mood.accent) },
+      uMood: { value: new THREE.Color(ACCENT) },
     };
     const mat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms, transparent: true, depthWrite: false });
     const mesh = new THREE.Mesh(geo, mat);
@@ -330,7 +332,6 @@ export function createRing(canvas, dishes, { mediaUrl, onChange, onOpen, onProgr
     stage.rotation.z = Math.sin(t * 0.25) * 0.006;
     ring.position.z = -R;
 
-    mood.lerp(tmpColor.set(dishes[ai].mood.accent), 1 - Math.exp(-3 * dt));
     haloMat.uniforms.uColor.value.copy(mood);
     haloMat.uniforms.uAlpha.value = intro * (1 - s * 0.6);
     pMat.uniforms.uColor.value.copy(mood);
