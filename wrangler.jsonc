@@ -17,6 +17,7 @@
     { "pattern": "finelytossed.com", "custom_domain": true },
     { "pattern": "www.finelytossed.com", "custom_domain": true },
     { "pattern": "salon.finelytossed.com", "custom_domain": true },
-    { "pattern": "trident.finelytossed.com", "custom_domain": true }
+    { "pattern": "trident.finelytossed.com", "custom_domain": true },
+    { "pattern": "gangagomti.finelytossed.com", "custom_domain": true }
   ]
 }

@@ -11,6 +11,7 @@ const SITES = {
   "finelytossed.com": "",            // personal / culinary portfolio (repo root)
   "salon.finelytossed.com": "/salon",
   "trident.finelytossed.com": "/trident",
+  "gangagomti.finelytossed.com": "/gangagomti",
 };
 
 // Headers sent with every response, on every site.
