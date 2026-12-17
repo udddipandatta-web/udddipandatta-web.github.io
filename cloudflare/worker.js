@@ -8,7 +8,8 @@
 const APEX = "finelytossed.com";
 
 const SITES = {
-  "finelytossed.com": "",            // personal / culinary portfolio (repo root)
+  "finelytossed.com": "",            // Finely Tossed studio site (repo root)
+  "cooks.finelytossed.com": "/cooks", // Uddipan Cooks, the culinary portfolio
   "salon.finelytossed.com": "/salon",
   "trident.finelytossed.com": "/trident",
   "gangagomti.finelytossed.com": "/gangagomti",
