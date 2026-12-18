@@ -78,6 +78,7 @@
     quad[drag] = [Math.max(0, Math.min(src.width, ((e.clientX - r.left) / r.width) * src.width)), Math.max(0, Math.min(src.height, ((e.clientY - r.top) / r.height) * src.height))]; drawQuad();
   });
   svg.addEventListener("pointerup", () => (drag = -1));
+  svg.addEventListener("pointercancel", () => (drag = -1));
   function setSeg(kind, val) { document.querySelectorAll(`[data-${kind}]`).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset[kind] == val))); $("#sc-save").textContent = split === 2 ? "Keep both pages" : "Keep page"; }
   function closeScanner() { sc.hidden = true; document.body.style.overflow = ""; route(); }
   async function keep() {
@@ -98,8 +99,8 @@
   async function readText(b, added) {
     for (const a of added) {
       OCR.onProgress = (m) => status(m.status === "recognizing text" ? `Reading page… ${Math.round(m.progress * 100)}%` : "Getting ready to read (first time only)…");
-      try { const t = await OCR.read(a.canvas); const p = b.pages.find((x) => x.id === a.id); if (p) p.text = t || "(No words found on this page.)"; } catch (e) { console.warn(e); }
-      await save(); route();
+      try { const t = await OCR.read(a.canvas); const p = b.pages.find((x) => x.id === a.id); if (p) p.text = t || "(No words found on this page.)"; } catch (e) { console.warn(e); const p = b.pages.find((x) => x.id === a.id); if (p) p.text = "(Couldn't read this page. The photo is saved.)"; }
+      await save(); if (!document.activeElement?.isContentEditable) route();
     }
     status("");
   }

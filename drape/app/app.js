@@ -144,7 +144,7 @@
     const out = [top];
     if (top && top.cat !== "Dresses") out.push(pick(["Bottoms"], loud) || pick(["Bottoms"]));
     if (o !== "Workout" && Math.random() > 0.35) out.push(pick(["Layers"], loud) || null);
-    out.push(o === "Workout" ? S.items.find((i) => i.type === "sneaker") : pick(["Shoes"], loud) || pick(["Shoes"]));
+    out.push((o === "Workout" && S.items.find((i) => i.type === "sneaker")) || pick(["Shoes"], loud) || pick(["Shoes"]));
     if (o === "Work" || o === "Dinner") out.push(pick(["Bags"]));
     return out.filter(Boolean).map((i) => i.id);
   }
@@ -224,7 +224,8 @@
       const k = dkey(addDays(today, i)); if (S.plan[k]) { last = S.plan[k]; continue; }
       const d = addDays(today, i).getDay(), weekend = d === 0 || d === 6;
       let pool = S.looks.filter((l) => l.id !== last && (weekend ? l.occ !== "Work" : true));
-      if (!pool.length) pool = S.looks;
+      if (!pool.length) pool = S.looks.filter((l) => !weekend || l.occ !== "Work");
+      if (!pool.length) continue;
       const workFirst = pool.filter((l) => !weekend && l.occ === "Work");
       const from = workFirst.length && Math.random() > 0.3 ? workFirst : pool;
       const pick = from[Math.floor(Math.random() * from.length)];
