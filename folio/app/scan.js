@@ -2,7 +2,7 @@
 (function () {
   // Find the page: the biggest bright region, then its four extreme corners.
   function detect(canvas) {
-    const S = 220, k = S / Math.max(canvas.width, canvas.height), w = Math.round(canvas.width * k), h = Math.round(canvas.height * k);
+    const S = 220, k = S / Math.max(canvas.width, canvas.height), w = Math.max(1, Math.round(canvas.width * k)), h = Math.max(1, Math.round(canvas.height * k));
     const c = document.createElement("canvas"); c.width = w; c.height = h;
     const x = c.getContext("2d"); x.drawImage(canvas, 0, 0, w, h);
     const d = x.getImageData(0, 0, w, h).data, L = new Float32Array(w * h), hist = new Array(256).fill(0);

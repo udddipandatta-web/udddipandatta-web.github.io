@@ -4,6 +4,7 @@
 // data-reveal="chars"    split into characters
 // data-group             children fade together as one group (no overlap ghosting)
 (function () {
+  if (!window.gsap || !window.ScrollTrigger) return; // no animation library: leave everything visible
   document.documentElement.classList.add("js");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   gsap.registerPlugin(ScrollTrigger, ...(window.SplitText ? [SplitText] : []), ...(window.Flip ? [Flip] : []));

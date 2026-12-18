@@ -225,6 +225,7 @@
       const d = addDays(today, i).getDay(), weekend = d === 0 || d === 6;
       let pool = S.looks.filter((l) => l.id !== last && (weekend ? l.occ !== "Work" : true));
       if (!pool.length) pool = S.looks.filter((l) => !weekend || l.occ !== "Work");
+      if (pool.length > 1) pool = pool.filter((l) => l.id !== last);
       if (!pool.length) continue;
       const workFirst = pool.filter((l) => !weekend && l.occ === "Work");
       const from = workFirst.length && Math.random() > 0.3 ? workFirst : pool;

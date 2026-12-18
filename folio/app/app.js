@@ -82,6 +82,8 @@
   function setSeg(kind, val) { document.querySelectorAll(`[data-${kind}]`).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset[kind] == val))); $("#sc-save").textContent = split === 2 ? "Keep both pages" : "Keep page"; }
   function closeScanner() { sc.hidden = true; document.body.style.overflow = ""; route(); }
   async function keep() {
+    const area = Math.abs(quad.reduce((s, p, i) => { const q = quad[(i + 1) % 4]; return s + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
+    if (area < src.width * src.height * 0.02) { status("Drag the corners out so they frame the page."); return; }
     $("#sc-save").disabled = true; status("Flattening…");
     await new Promise((r) => setTimeout(r, 30));
     const flat = Scan.warp(src, quad);
