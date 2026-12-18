@@ -82,8 +82,10 @@
   function setSeg(kind, val) { document.querySelectorAll(`[data-${kind}]`).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset[kind] == val))); $("#sc-save").textContent = split === 2 ? "Keep both pages" : "Keep page"; }
   function closeScanner() { sc.hidden = true; document.body.style.overflow = ""; route(); }
   async function keep() {
-    const area = Math.abs(quad.reduce((s, p, i) => { const q = quad[(i + 1) % 4]; return s + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
-    if (area < src.width * src.height * 0.02) { status("Drag the corners out so they frame the page."); return; }
+    // Every corner must make a real triangle with its neighbours, or the flattening has nothing to work with.
+    const tri = (a, b, c) => Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])) / 2;
+    const minTri = Math.min(...quad.map((p, i) => tri(quad[(i + 3) % 4], p, quad[(i + 1) % 4])));
+    if (minTri < src.width * src.height * 0.01) { status("Drag the corners out so they frame the page."); return; }
     $("#sc-save").disabled = true; status("Flattening…");
     await new Promise((r) => setTimeout(r, 30));
     const flat = Scan.warp(src, quad);
@@ -111,7 +113,7 @@
 
   /* ---------- Actions ---------- */
   function download(blob, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); }
-  const fileName = (b, ext) => b.title.replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "-").toLowerCase().slice(0, 40) + "." + ext;
+  const fileName = (b, ext) => (b.title.replace(/[^\p{L}\p{N}\s-]/gu, "").trim() || "folio-scan").trim().replace(/\s+/g, "-").toLowerCase().slice(0, 40) + "." + ext;
   document.addEventListener("click", async (e) => {
     const b = e.target.closest("button"); if (!b) return;
     if (b.id === "new-book") { const nb = { id: uid(), title: "Untitled book", at: Date.now(), pages: [] }; S.books.unshift(nb); await save(); location.hash = `#/book/${nb.id}`; }

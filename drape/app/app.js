@@ -92,17 +92,18 @@
       else if (b.dataset.col) { it.color = b.dataset.col; draw(); }
       else if (b.id === "f-nophoto") { delete it.photo; draw(); }
       else if (b.id === "f-cancel") $("#sheet").close();
-      else if (b.id === "f-del") { S.items = S.items.filter((x) => x.id !== it.id); S.looks.forEach((l) => (l.items = l.items.filter((x) => x !== it.id))); save(); $("#sheet").close(); render(); toast("Removed"); }
+      else if (b.id === "f-del") { S.items = S.items.filter((x) => x.id !== it.id); S.looks.forEach((l) => (l.items = l.items.filter((x) => x !== it.id))); const gone = S.looks.filter((l) => !l.items.length).map((l) => l.id); S.looks = S.looks.filter((l) => l.items.length); for (const k in S.plan) if (gone.includes(S.plan[k])) delete S.plan[k]; save(); $("#sheet").close(); render(); toast("Removed"); }
       else if (b.id === "f-save") {
         it.name = it.name.trim() || `${it.type[0].toUpperCase() + it.type.slice(1)}`;
         if (existing) { Object.assign(existing, it); if (!it.photo) delete existing.photo; } else S.items.unshift(it);
         save(); $("#sheet").close(); render(); toast(existing ? "Saved" : "Added to your closet");
       }
     };
-    body.onchange = async (e) => {
+    const handler = body.onchange = async (e) => {
       if (e.target.id !== "f-photo" || !e.target.files[0]) return;
       it.name = $("#f-name").value;
       const r = await shrinkImage(e.target.files[0], 700);
+      if (!$("#sheet").open || $("#sheet-body") !== body || body.onchange !== handler) return;
       it.photo = r.data; it.color = nearest(avgColor(r.canvas)); draw();
     };
     $("#sheet").showModal();
@@ -172,7 +173,7 @@
       if (b.dataset.pick) {
         const id = b.dataset.pick, cats = b.dataset.cats.split(",");
         if (l.items.includes(id)) l.items = l.items.filter((x) => x !== id);
-        else { l.items = l.items.filter((x) => !cats.includes(item(x).cat)); if (cats.includes("Tops") && item(id).cat === "Dresses") l.items = l.items.filter((x) => item(x).cat !== "Bottoms"); l.items.push(id); }
+        else { l.items = l.items.filter((x) => !cats.includes(item(x).cat)); if (cats.includes("Tops") && item(id).cat === "Dresses") l.items = l.items.filter((x) => item(x).cat !== "Bottoms"); if (item(id).cat === "Bottoms") l.items = l.items.filter((x) => item(x).cat !== "Dresses"); l.items.push(id); }
         draw();
       } else if (b.id === "l-suggest") { l.items = suggest(l.occ); draw(); }
       else if (b.id === "l-cancel") $("#sheet").close();
