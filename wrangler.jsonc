@@ -19,6 +19,11 @@
     { "pattern": "cooks.finelytossed.com", "custom_domain": true },
     { "pattern": "salon.finelytossed.com", "custom_domain": true },
     { "pattern": "trident.finelytossed.com", "custom_domain": true },
-    { "pattern": "gangagomti.finelytossed.com", "custom_domain": true }
+    { "pattern": "gangagomti.finelytossed.com", "custom_domain": true },
+    { "pattern": "drape.finelytossed.com", "custom_domain": true },
+    { "pattern": "momentum.finelytossed.com", "custom_domain": true },
+    { "pattern": "vitrine.finelytossed.com", "custom_domain": true },
+    { "pattern": "shoebox.finelytossed.com", "custom_domain": true },
+    { "pattern": "folio.finelytossed.com", "custom_domain": true }
   ]
 }

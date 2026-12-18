@@ -1,0 +1,63 @@
+<!doctype html><html><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+
+<link rel="stylesheet" href="../../drape/fonts.css"><link rel="stylesheet" href="../phone.css"><link rel="stylesheet" href="film.css">
+<style>
+.c1{left:50%;top:50%;translate:-50% -50%;font-size:170px;opacity:0}
+.c2{left:50%;top:50%;translate:-50% -50%;font-size:120px;font-style:italic;opacity:0}
+#ph{--screen-bg:#efe9df}
+.isl{position:absolute;z-index:6;top:14px;left:50%;translate:-50% 0;width:124px;height:36px;border-radius:24px;background:#000;color:#f4f0e4;overflow:hidden;display:flex;align-items:center;gap:12px;padding:0 16px;font:500 15px/1.25 var(--font-body);white-space:nowrap}
+.isl .ic{flex:none;width:44px;height:44px;border-radius:12px;background:#4a5a2b;display:grid;place-items:center;font:italic 400 26px var(--font-display)}
+.isl .tx{opacity:0}
+.isl b{display:block;font-weight:600}
+.side{left:960px;top:50%;translate:0 -50%;font-size:92px;opacity:0;white-space:normal;width:820px}
+.sub{display:block;font:400 30px/1.4 var(--font-body);color:var(--muted);margin-top:26px;letter-spacing:0;white-space:normal}
+.rail{left:0;right:0;top:120px;height:330px;opacity:0}
+.rail .rod{position:absolute;left:0;right:0;top:20px;height:6px;background:#8c7b63;border-radius:3px}
+.rail .hs{position:absolute;inset:0;display:flex;justify-content:center;gap:40px}
+.rail .h{width:190px;transform-origin:50% 22px;padding-top:14px}
+.rail .h svg{width:100%}
+.endc .mk{font:italic 400 220px/1 var(--font-display);letter-spacing:-.03em}
+</style></head><body><div class="stage">
+<p class="cap c1" id="c1">8:40 am.</p>
+<p class="cap c2" id="c2">“I have nothing to wear.”</p>
+<div class="rail abs" id="rail"><div class="rod"></div><div class="hs" id="hs"></div></div>
+<div class="phone mid" id="ph" style="--pw:420px"><div class="screen"></div><div class="island" style="opacity:0"></div>
+  <div class="isl" id="isl"><span class="ic">D</span><span class="tx"><b>Tomorrow: Client meeting</b>Linen shirt, charcoal trousers, loafers</span></div><div class="home"></div></div>
+<p class="cap side" id="s1">Your closet, on your phone.<span class="sub small">Photograph a piece. Drape reads the colour and files it.</span></p>
+<p class="cap side" id="s2">Ask for a look.<span class="sub small">One colour, plenty of neutrals, nothing you wore this week.</span></p>
+<p class="cap side" id="s3">Then plan the week.<span class="sub small">Seven mornings, decided on Sunday night.</span></p>
+<div class="end endc" id="end" style="opacity:0"><div class="mk">Drape</div><div class="url">Free · no account · drape.finelytossed.com</div><div class="by">Made by Finely Tossed</div></div>
+</div>
+<script src="../gsap.min.js"></script><script src="../../drape/garments.js"></script><script src="film.js"></script>
+<script>
+const imgs = screens("#ph", ["drape-week", "drape-closet", "drape-look", "drape-looks", "drape-week"]);
+document.getElementById("hs").innerHTML = [["coat","#c4a57a"],["shirt","#f1ece2"],["knit","#c26a4a"],["dress","#2b2a2c"],["knit","#7c8a5a"],["shirt","#4f6b8f"],["coat","#4b4c50"]].map(([t,c]) => `<div class="h"><svg viewBox="0 0 100 38"><path d="M50 30 L50 16 Q50 6 58 6 Q64 7 63 13" fill="none" stroke="#6b5c47" stroke-width="2.4" stroke-linecap="round"/><path d="M50 22 L12 37 L88 37 Z" fill="none" stroke="#6b5c47" stroke-width="2.4"/></svg>${Garments.svg(t,c)}</div>`).join("");
+const hs = document.querySelectorAll(".rail .h");
+cap("#c1", 0.3, 2.1, { rot: 0 });
+cap("#c2", 2.4, 4.4);
+// phone rises, island pops out into a notification
+TL.fromTo("#ph", { y: 1100, rotation: -6 }, { y: 0, rotation: 0, duration: 1.4, ease: "expo.out" }, 4.3);
+TL.to("#isl", { width: 380, height: 84, top: 12, borderRadius: 30, duration: 0.7, ease: "back.out(1.4)" }, 6.0)
+  .to("#isl .tx", { opacity: 1, duration: 0.3 }, 6.4)
+  .to("#isl .tx", { opacity: 0, duration: 0.2 }, 8.6)
+  .to("#isl", { width: 124, height: 36, top: 14, borderRadius: 24, duration: 0.6, ease: "power3.inOut" }, 8.7);
+// closet
+TL.to("#ph", { x: -420, duration: 1.1, ease: "power3.inOut" }, 9.4);
+show(imgs, 1, 9.6);
+cap("#s1", 10.2, 14.2, { stagger: 0.05 });
+TL.to("#rail", { opacity: 1, duration: 0.01 }, 9.4).from(hs, { yPercent: -140, opacity: 0, duration: 1, stagger: 0.06, ease: "power4.out" }, 9.4).to("#rail", { opacity: 0, y: -60, duration: 0.6 }, 10.2);
+// look
+show(imgs, 2, 14.6); cap("#s2", 15.0, 19.4, { stagger: 0.05 });
+TL.to("#ph", { rotationY: 18, rotationX: 4, duration: 2.5, ease: "sine.inOut" }, 14.6).to("#ph", { rotationY: 0, rotationX: 0, duration: 2, ease: "sine.inOut" }, 17.4);
+show(imgs, 3, 17.6);
+// week
+show(imgs, 4, 19.8); cap("#s3", 20.2, 25.0, { stagger: 0.05 });
+TL.to("#ph", { scale: 1.08, duration: 5, ease: "none" }, 19.8);
+// end card
+TL.to("#ph", { x: 0, y: 1200, rotation: 8, duration: 1.1, ease: "power3.in" }, 25.4)
+  .to("#end", { opacity: 1, duration: 0.6 }, 26.4)
+  .from("#end .mk", { y: 60, duration: 1.2, ease: "expo.out" }, 26.4)
+  .from("#end .url, #end .by", { y: 30, opacity: 0, duration: 0.9, stagger: 0.12, ease: "expo.out" }, 26.8)
+  .to({}, { duration: 3.4 }, 27.6);
+</script></body></html>

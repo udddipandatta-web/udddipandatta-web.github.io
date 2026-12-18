@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Drape · your closet and your week</title>
+<meta name="description" content="Plan tomorrow's outfit tonight. Free, no account, your wardrobe stays on your phone.">
+<meta name="theme-color" content="#efe9df">
+<link rel="icon" href="../favicon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="../fonts.css">
+<link rel="stylesheet" href="../lib/base.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="app">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="mark" href="../">Drape</a>
+  <span class="today" id="today"></span>
+</header>
+
+<main id="main">
+  <!-- Closet -->
+  <section class="view" id="v-closet" aria-labelledby="h-closet">
+    <div class="vhead">
+      <h1 id="h-closet">Closet</h1>
+      <button class="btn small" id="add-item" type="button">Add a piece</button>
+    </div>
+    <p class="count" id="closet-count"></p>
+    <div class="chips" id="cat-chips" role="tablist" aria-label="Category"></div>
+    <div class="grid" id="closet-grid"></div>
+  </section>
+
+  <!-- Looks -->
+  <section class="view" id="v-looks" aria-labelledby="h-looks" hidden>
+    <div class="vhead">
+      <h1 id="h-looks">Looks</h1>
+      <button class="btn small" id="new-look" type="button">New look</button>
+    </div>
+    <div class="chips" id="occ-chips" role="tablist" aria-label="Occasion"></div>
+    <div class="looks" id="looks-grid"></div>
+  </section>
+
+  <!-- Week -->
+  <section class="view" id="v-week" aria-labelledby="h-week" hidden>
+    <div class="vhead">
+      <h1 id="h-week">Week</h1>
+      <button class="btn small ghost" id="plan-week" type="button">Fill the next 7 days</button>
+    </div>
+    <div class="tomorrow" id="tomorrow"></div>
+    <div class="cal">
+      <div class="cal-head">
+        <button type="button" class="nav" id="prev-m" aria-label="Previous month">‹</button>
+        <strong id="month-label"></strong>
+        <button type="button" class="nav" id="next-m" aria-label="Next month">›</button>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+    </div>
+    <div class="day-detail" id="day-detail"></div>
+  </section>
+</main>
+
+<nav class="tabs" aria-label="Sections">
+  <button type="button" data-view="closet" aria-current="page">Closet</button>
+  <button type="button" data-view="looks">Looks</button>
+  <button type="button" data-view="week">Week</button>
+</nav>
+
+<dialog class="sheet" id="sheet"><div class="sheet-body" id="sheet-body"></div></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../lib/store.js"></script>
+<script src="../garments.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Momentum · know what you can spend today</title>
+<meta name="description" content="A free budget tracker that turns your month into one number: what you can spend today. No account, no bank login.">
+<meta property="og:title" content="Momentum · know what you can spend today">
+<meta property="og:description" content="A free budget tracker. One number a day, no bank login, nothing leaves your phone.">
+<meta property="og:image" content="https://momentum.finelytossed.com/og.png">
+<meta property="og:url" content="https://momentum.finelytossed.com/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f1efe7">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="lib/base.css">
+<link rel="stylesheet" href="lib/phone.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav wrap">
+  <a class="mark" href="./">Momentum</a>
+  <nav aria-label="Page"><a href="#pace">Pace</a><a href="#budgets">Budgets</a><a href="#film">Film</a></nav>
+  <a class="btn" href="app/">Open Momentum</a>
+</header>
+
+<main id="main">
+  <section class="hero wrap">
+    <h1 class="stretch" id="hero-h">What can I spend today?</h1>
+    <div class="answer">
+      <p class="odo num" id="odo" aria-label="₹768"></p>
+      <p class="answer-note" data-reveal data-delay=".6">Momentum splits what’s left of your month across the days that remain, after rent and bills. One number, every morning.</p>
+    </div>
+    <div class="btn-row" data-reveal data-delay=".8"><a class="btn" href="app/">Open Momentum</a><a class="btn ghost" href="#film">Watch the film</a></div>
+  </section>
+
+  <section class="pace" id="pace">
+    <div class="wrap pace-in">
+      <div class="pace-copy">
+        <p class="kicker">Pace</p>
+        <h2 data-reveal="lines">See the month bend before it breaks.</h2>
+        <p data-reveal>The gold line is what you’ve spent on everyday things. The grey line is where you’d be if you spent evenly. Above it, slow down. Below it, you’ve earned a dinner out.</p>
+        <p class="readout num" id="readout">Day 1 · on pace</p>
+      </div>
+      <div class="pace-chart">
+        <svg viewBox="0 0 600 380" id="pace-svg" role="img" aria-label="Spending against an even pace across December">
+          <g class="grid"></g>
+          <path id="pace-line" class="pace-line" d=""/>
+          <path id="spend-line" class="spend-line" d=""/>
+          <circle id="dot" r="7" class="dot"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section class="budgets" id="budgets">
+    <div class="wrap">
+      <h2 data-reveal="lines">Budgets that tell you before the bank does.</h2>
+      <ul class="cat-list" id="cat-list"></ul>
+    </div>
+  </section>
+
+  <section class="entry">
+    <div class="wrap entry-in">
+      <div class="phone" style="--pw:290px;--screen-bg:#f1efe7">
+        <div class="screen"><div class="status"><span>9:41</span><i></i></div><div class="island"></div>
+          <div class="pad" id="pad">
+            <p class="pad-l">New entry</p>
+            <p class="pad-amt num"><span>₹</span><b id="pad-amt">0</b></p>
+            <div class="pad-keys">
+              <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>.</span><span>0</span><span>⌫</span>
+            </div>
+            <div class="pad-cats"><span>Groceries</span><span>Eating out</span><span>Travel</span></div>
+            <p class="pad-toast" id="pad-toast">Spending added</p>
+          </div><div class="home"></div></div>
+      </div>
+      <div class="entry-copy">
+        <h2 data-reveal="lines">Two taps and a number.</h2>
+        <p data-reveal>Type the amount on a keypad made for thumbs, tap a category, done. No bank login, no SMS reading, no linking anything. You’ll remember every rupee because you typed it.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="promise">
+    <div class="wrap">
+      <p class="big" data-reveal="lines">Free. No account. No ads. Your numbers stay on your phone and leave only when you export them.</p>
+    </div>
+  </section>
+
+  <section class="film" id="film">
+    <div class="wrap">
+      <h2 data-reveal="lines">Momentum in forty seconds.</h2>
+      <video controls playsinline preload="none" poster="film-poster.jpg" src="momentum-film.mp4"></video>
+    </div>
+  </section>
+
+  <section class="end">
+    <div class="wrap">
+      <h2 class="stretch" id="end-h">Keep your momentum.</h2>
+      <a class="btn" href="app/">Open Momentum</a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap"><span>Momentum, made by <a href="https://finelytossed.com">Finely Tossed</a></span><nav><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></nav></div>
+</footer>
+
+<script src="lib/gsap.min.js"></script>
+<script src="lib/ScrollTrigger.min.js"></script>
+<script src="lib/SplitText.min.js"></script>
+<script src="lib/DrawSVGPlugin.min.js"></script>
+<script src="lib/lenis.min.js"></script>
+<script src="lib/motion.js"></script>
+<script src="site.js"></script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Folio · scan a book, keep the words</title>
+<meta name="description" content="Folio photographs book pages, flattens them, reads the text on your phone and saves the book as a PDF. Free, with no page limits.">
+<meta property="og:title" content="Folio · scan a book, keep the words">
+<meta property="og:description" content="Flat pages, real text, a PDF at the end. Free, on your phone.">
+<meta property="og:image" content="https://folio.finelytossed.com/og.png">
+<meta property="og:url" content="https://folio.finelytossed.com/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4eee1">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="lib/base.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav wrap">
+  <a class="mark" href="./">Folio</a>
+  <nav aria-label="Page"><a href="#scan">Scanning</a><a href="#free">What’s free</a><a href="#film">Film</a></nav>
+  <a class="btn" href="app/">Open Folio</a>
+</header>
+
+<main id="main">
+  <section class="hero wrap">
+    <p class="kick" data-reveal>Book page scanner · free</p>
+    <h1 data-reveal="lines">Scan a book. Keep the words.</h1>
+    <p class="lede" data-reveal data-delay=".2">Photograph a page or a whole spread. Folio finds the edges, flattens the curve, reads the text on your phone and stitches the pages into a PDF.</p>
+    <div class="btn-row" data-reveal data-delay=".3"><a class="btn" href="app/">Open Folio</a><a class="btn ghost" href="#film">Watch the film</a></div>
+  </section>
+
+  <section class="scan" id="scan">
+    <div class="scan-stage">
+      <div class="steps-l" id="steps-l">
+        <p class="st on"><span class="num">01</span> Photograph the spread</p>
+        <p class="st"><span class="num">02</span> Folio finds the page edges</p>
+        <p class="st"><span class="num">03</span> Flattened, split, cleaned</p>
+        <p class="st"><span class="num">04</span> The words, as text</p>
+      </div>
+      <div class="scan-vis">
+        <div class="photo" id="photo"><img src="samples/spread-photo.jpg" alt="A photo of an open book on a wooden desk">
+          <svg viewBox="0 0 1200 900" class="edges" id="edges"><polygon points="128,147 1040,99 1101,771 135,821"/><line x1="584" y1="123" x2="618" y2="796"/></svg>
+          <div class="beam" id="beam"></div>
+        </div>
+        <div class="flat" id="flat"><img src="samples/page-1.jpg" alt="The left page, flattened and cleaned"><img src="samples/page-2.jpg" alt="The right page, flattened and cleaned"></div>
+        <div class="words" id="words"><p class="w-h">Page 1 · text</p><p id="typed"></p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="free" id="free">
+    <div class="wrap">
+      <h2 data-reveal="lines">The parts other scanners charge for, free.</h2>
+      <ul class="list">
+        <li data-reveal><b>Two pages at once</b><span>Shoot the whole spread; Folio splits it at the spine.</span></li>
+        <li data-reveal><b>Text you can copy</b><span>Read on your phone, not on a server. Copy a page or the whole book.</span></li>
+        <li data-reveal><b>PDF export</b><span>Every page in order, named after the book, ready to send.</span></li>
+        <li data-reveal><b>No page limits</b><span>No watermark, no trial, no account.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="quote">
+    <div class="wrap"><blockquote class="hang" data-reveal="lines">“What is the use of a book,” thought Alice, “without pictures or conversations?”</blockquote><p class="src">Lewis Carroll, 1865. The sample book in Folio.</p></div>
+  </section>
+
+  <section class="film" id="film">
+    <div class="wrap">
+      <h2 data-reveal="lines">Folio in forty seconds.</h2>
+      <video controls playsinline preload="none" poster="film-poster.jpg" src="folio-film.mp4"></video>
+    </div>
+  </section>
+
+  <section class="end">
+    <div class="wrap">
+      <h2 data-reveal="chars">Turn the page.</h2>
+      <a class="btn" href="app/" data-reveal>Open Folio</a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap"><span>Folio, made by <a href="https://finelytossed.com">Finely Tossed</a></span><nav><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></nav></div>
+</footer>
+
+<script src="lib/gsap.min.js"></script>
+<script src="lib/ScrollTrigger.min.js"></script>
+<script src="lib/SplitText.min.js"></script>
+<script src="lib/lenis.min.js"></script>
+<script src="lib/motion.js"></script>
+<script src="site.js"></script>
+</body>
+</html>

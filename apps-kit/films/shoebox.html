@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+
+<link rel="stylesheet" href="../../shoebox/fonts.css"><link rel="stylesheet" href="../phone.css"><link rel="stylesheet" href="film.css">
+<style>
+.rain img{position:absolute;width:150px;border-radius:14px;border:3px solid #fff;box-shadow:0 14px 28px -14px rgba(70,52,25,.4)}
+.n{font-size:200px;font-weight:800;opacity:0}
+.n2{font-size:84px;font-weight:700;opacity:0;top:68%}
+#ph{--screen-bg:#f2ede4}
+.side{left:150px;top:50%;translate:0 -50%;font-size:92px;white-space:normal;width:760px;opacity:0}
+.side .sub{display:block;font:400 32px/1.4 var(--font-body);color:var(--muted);margin-top:22px;letter-spacing:0}
+.bar{position:absolute;left:150px;top:620px;width:720px;border:3px solid #2741c9;border-radius:16px;padding:22px 26px;font:400 44px var(--font-mono);background:#faf7f1;opacity:0}
+.bar i{display:inline-block;width:3px;height:1em;background:#2741c9;vertical-align:-6px;margin-left:3px}
+.end .mk{font:800 190px/1 var(--font-display);letter-spacing:-.05em}
+</style></head><body><div class="stage">
+<div class="rain abs" id="rain" style="inset:0"></div>
+<p class="cap n mid" id="n" style="top:40%">1,284 screenshots.</p>
+<p class="cap n2 mid" id="n2">Which one had the wifi password?</p>
+<div class="phone mid" id="ph" style="--pw:420px"><div class="screen"></div><div class="island"></div><div class="home"></div></div>
+<p class="cap side" id="s1">Shoebox reads every one.<span class="sub">On your phone. Then it files them: chats, money, travel, plans, notes.</span></p>
+<p class="cap side" id="s2" style="top:34%">Search inside the picture.</p>
+<div class="bar" id="bar"><span id="typed"></span><i></i></div>
+<p class="cap side" id="s3">Tap to copy.<span class="sub">Passwords, amounts, flight numbers, times. Shoebox picks them out.</span></p>
+<div class="end" id="end" style="opacity:0"><div class="mk">Shoebox</div><div class="url">Free · nothing uploaded · shoebox.finelytossed.com</div><div class="by">Made by Finely Tossed</div></div>
+</div>
+<script src="../gsap.min.js"></script><script src="film.js"></script>
+<script>
+const imgs = screens("#ph", ["shoebox-home", "shoebox-album", "shoebox-search", "shoebox-shot"]);
+gsap.set("#ph", { y: 1300 });
+const ks = ["chat", "pay", "flight", "recipe", "map", "wifi", "order", "cal", "quote"], rain = document.getElementById("rain");
+const R = (i, s) => { const x = Math.sin(i * 12.9898 + s * 78.233) * 43758.5453; return x - Math.floor(x); };
+rain.innerHTML = Array.from({ length: 36 }, (_, i) => `<img src="../../shoebox/samples/${ks[i % 9]}.jpg" style="left:${R(i, 1) * 1800 - 60}px;top:${R(i, 2) * 760 - 120}px" alt="">`).join("");
+const rs = rain.querySelectorAll("img");
+TL.from(rs, { y: -1400, rotation: (i) => (R(i, 3) - 0.5) * 90, duration: 1.4, ease: "power2.in", stagger: { each: 0.05, from: "random" } }, 0)
+  .to(rs, { rotation: (i) => (R(i, 4) - 0.5) * 40, duration: 0.6, ease: "back.out(2)" }, ">-0.2");
+TL.to(rs, { filter: "blur(3px)", opacity: 0.35, duration: 0.6 }, 2.6);
+cap("#n", 2.8, 5.0, { stagger: 0.08 }); cap("#n2", 3.6, 5.6, { stagger: 0.05 });
+// screenshots pour into the phone
+TL.to(rs, { filter: "blur(0px)", opacity: 1, duration: 0.3 }, 5.6)
+  .to(rs, { left: 885, top: 380, scale: 0.3, rotation: 0, opacity: 0, duration: 1.1, ease: "power3.in", stagger: { each: 0.02, from: "random" } }, 5.8)
+  .to("#ph", { y: 0, duration: 1.2, ease: "expo.out" }, 6.0);
+TL.to("#ph", { x: 460, duration: 1.1, ease: "power3.inOut" }, 8.0);
+cap("#s1", 8.4, 12.6, { stagger: 0.05 }); show(imgs, 1, 10.6);
+// search
+show(imgs, 2, 13.0); cap("#s2", 13.0, 18.4, { stagger: 0.05 });
+TL.set("#s2", { translate: "0 0" }, 0).to("#bar", { opacity: 1, duration: 0.4 }, 13.4);
+const st = { n: 0 }, w = "password";
+TL.to(st, { n: w.length, duration: 1.4, ease: "none", onUpdate: () => (document.getElementById("typed").textContent = w.slice(0, Math.round(st.n))) }, 13.8).to("#bar", { opacity: 0, duration: 0.4 }, 18.2);
+TL.fromTo("#ph", { scale: 1 }, { scale: 1.06, duration: 4, ease: "sine.inOut" }, 13.8);
+// detail
+show(imgs, 3, 18.8); cap("#s3", 19.2, 24.6, { stagger: 0.05 });
+TL.to("#ph", { rotationY: -16, rotationX: 5, duration: 3, ease: "sine.inOut" }, 18.8).to("#ph", { rotationY: 0, rotationX: 0, duration: 2, ease: "sine.inOut" }, 22);
+show(imgs, 0, 24.4);
+TL.to("#ph", { x: 0, duration: 1, ease: "power3.inOut" }, 24.6).to("#ph", { y: 1300, duration: 0.9, ease: "power3.in" }, 26.0)
+  .to("#end", { opacity: 1, duration: 0.6 }, 26.8).from("#end .mk", { y: 80, duration: 1.2, ease: "expo.out" }, 26.8)
+  .from("#end .url, #end .by", { y: 30, opacity: 0, duration: 0.9, stagger: 0.12, ease: "expo.out" }, 27.2).to({}, { duration: 3.2 }, 28.2);
+</script></body></html>

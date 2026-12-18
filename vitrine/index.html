@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Vitrine · a quiet museum in your pocket</title>
+<meta name="description" content="Vitrine is a free, ad-free museum app: great paintings, prints and sculpture, told plainly, with a one-minute way of looking.">
+<meta property="og:title" content="Vitrine · a quiet museum in your pocket">
+<meta property="og:description" content="Great art without ads or sign-ins. Free.">
+<meta property="og:image" content="https://vitrine.finelytossed.com/og.png">
+<meta property="og:url" content="https://vitrine.finelytossed.com/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14120f">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="lib/base.css">
+<link rel="stylesheet" href="lib/phone.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav wrap">
+  <a class="mark" href="./">Vitrine</a>
+  <nav aria-label="Page"><a href="#rooms">Rooms</a><a href="#minute">One minute</a><a href="#film">Film</a></nav>
+  <a class="btn" href="app/">Enter Vitrine</a>
+</header>
+
+<main id="main">
+  <section class="zoom" id="zoom">
+    <div class="zoom-stage">
+      <div class="zoom-copy wrap">
+        <p class="kick" data-reveal>A museum app · free, no ads</p>
+        <h1 data-reveal="lines">Great art, and nothing in the way of it.</h1>
+      </div>
+      <figure class="zoom-frame" id="zoom-frame">
+        <img src="art/starry.jpg" alt="The Starry Night by Vincent van Gogh">
+      </figure>
+      <figcaption class="zoom-cap" id="zoom-cap"><em>The Starry Night</em><span>Vincent van Gogh, 1889. Painted from memory at the asylum in Saint-Rémy.</span></figcaption>
+    </div>
+  </section>
+
+  <section class="rooms" id="rooms">
+    <div class="wrap">
+      <h2 data-reveal="lines">Three rooms. Fourteen works to start, told in a paragraph each.</h2>
+      <div class="room-rows">
+        <a class="room-row" href="app/#/room/Paintings"><span class="ri"><img src="art/kiss.jpg" alt="The Kiss by Gustav Klimt" loading="lazy"></span><span class="rt"><b>Paintings</b><small>Vermeer, Leonardo, Klimt, Monet, Ravi Varma</small></span></a>
+        <a class="room-row" href="app/#/room/Prints"><span class="ri"><img src="art/redfuji.jpg" alt="Fine Wind, Clear Morning by Hokusai" loading="lazy"></span><span class="rt"><b>Prints</b><small>Hokusai’s views of Mount Fuji</small></span></a>
+        <a class="room-row" href="app/#/room/Sculpture"><span class="ri"><img src="art/milo.jpg" alt="Venus de Milo" loading="lazy"></span><span class="rt"><b>Sculpture</b><small>Venus de Milo, more coming</small></span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="minute" id="minute">
+    <div class="minute-in">
+      <img src="art/milkmaid.jpg" alt="The Milkmaid by Johannes Vermeer" class="minute-img">
+      <div class="minute-copy">
+        <p class="kick">One minute</p>
+        <h2>Look for sixty seconds.</h2>
+        <ol class="prompts" id="prompts">
+          <li>Where does the light come from?</li>
+          <li>Find the brightest spot. Now the darkest.</li>
+          <li>Look at the bread. It glitters.</li>
+          <li>What is happening just outside the frame?</li>
+          <li>That’s a minute. Stay as long as you like.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="wall">
+    <div class="wrap">
+      <h2 data-reveal="lines">Save what stops you. Write down why.</h2>
+      <p class="sub" data-reveal>Your saved works and notes live on your phone. No account, no feed, no one counting likes.</p>
+      <div class="wall-grid" id="wall-grid"></div>
+    </div>
+  </section>
+
+  <section class="film" id="film">
+    <div class="wrap">
+      <h2 data-reveal="lines">Vitrine, in forty seconds.</h2>
+      <video controls playsinline preload="none" poster="film-poster.jpg" src="vitrine-film.mp4"></video>
+    </div>
+  </section>
+
+  <section class="end">
+    <div class="wrap">
+      <h2 data-reveal="chars">The galleries are open.</h2>
+      <a class="btn" href="app/" data-reveal>Enter Vitrine</a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap"><span>Vitrine, made by <a href="https://finelytossed.com">Finely Tossed</a>. Images: public domain works via Wikimedia Commons.</span><nav><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></nav></div>
+</footer>
+
+<script src="lib/gsap.min.js"></script>
+<script src="lib/ScrollTrigger.min.js"></script>
+<script src="lib/SplitText.min.js"></script>
+<script src="lib/lenis.min.js"></script>
+<script src="lib/motion.js"></script>
+<script src="works.js"></script>
+<script src="site.js"></script>
+</body>
+</html>

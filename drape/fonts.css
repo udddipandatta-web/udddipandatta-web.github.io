@@ -1,0 +1,8 @@
+@font-face{font-family:"Newsreader";font-style:normal;font-weight:300 600;font-display:swap;src:url(fonts/Newsreader-normal-400.woff2) format("woff2")}
+@font-face{font-family:"Newsreader";font-style:italic;font-weight:400;font-display:swap;src:url(fonts/Newsreader-italic-400.woff2) format("woff2")}
+@font-face{font-family:"Hanken Grotesk";font-style:normal;font-weight:300 700;font-display:swap;src:url(fonts/HankenGrotesk-normal-400.woff2) format("woff2")}
+:root{
+  --bg:#efe9df;--card:#f7f3ec;--ink:#201c17;--ink-soft:#3b352d;--muted:#6e665b;--line:#d8cebf;
+  --accent:#4a5a2b;--accent-deep:#3a4721;--on-accent:#f4f0e4;--shadow-tint:rgba(74,60,30,.38);
+  --font-display:"Newsreader",Georgia,serif;--font-body:"Hanken Grotesk",system-ui,sans-serif;--display-weight:400;
+}

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Momentum · your month at a glance</title>
+<meta name="description" content="A free budget tracker that tells you what's left, and what you can spend today.">
+<meta name="theme-color" content="#f1efe7">
+<link rel="icon" href="../favicon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="../fonts.css">
+<link rel="stylesheet" href="../lib/base.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="app">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="mark" href="../">Momentum</a>
+  <button class="month-btn" id="month-btn" type="button"></button>
+</header>
+
+<main id="main">
+  <section class="pace" aria-labelledby="left-label">
+    <p class="label" id="left-label">Left this month</p>
+    <p class="left num" id="left"></p>
+    <div class="bar" id="bar" role="img"><span class="spent"></span><span class="mark-pace"></span></div>
+    <div class="bar-legend"><span id="spent-l"></span><span id="pace-l"></span></div>
+    <div class="today-card">
+      <div><p class="label">You can spend today</p><p class="daily num" id="daily"></p></div>
+      <p class="verdict" id="verdict"></p>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="mini"><p class="label">Earned</p><p class="num" id="earned"></p></div>
+    <div class="mini"><p class="label">Bills paid</p><p class="num" id="bills"></p></div>
+  </section>
+
+  <section class="chart-card">
+    <div class="seg" role="tablist" aria-label="Range">
+      <button role="tab" data-range="week">Week</button><button role="tab" data-range="month">Month</button><button role="tab" data-range="year">Year</button>
+    </div>
+    <div class="chart" id="chart"></div>
+  </section>
+
+  <section>
+    <div class="shead"><h2>Budgets</h2><button class="link" id="edit-budgets" type="button">Edit</button></div>
+    <ul class="cats" id="cats"></ul>
+  </section>
+
+  <section>
+    <div class="shead"><h2>Recent</h2><button class="link" id="export" type="button">Export CSV</button></div>
+    <div id="entries"></div>
+    <p class="sample" id="sample" hidden>You're looking at sample numbers. <button class="link" id="clear-sample" type="button">Start fresh</button></p>
+  </section>
+</main>
+
+<button class="fab btn" id="add" type="button">Add entry</button>
+
+<dialog class="sheet" id="sheet"><div class="sheet-body" id="sheet-body"></div></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../lib/store.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

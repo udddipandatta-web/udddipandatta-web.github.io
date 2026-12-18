@@ -13,6 +13,12 @@ const SITES = {
   "salon.finelytossed.com": "/salon",
   "trident.finelytossed.com": "/trident",
   "gangagomti.finelytossed.com": "/gangagomti",
+  // Five free portfolio apps (landing page at /, the app itself at /app/)
+  "drape.finelytossed.com": "/drape",
+  "momentum.finelytossed.com": "/momentum",
+  "vitrine.finelytossed.com": "/vitrine",
+  "shoebox.finelytossed.com": "/shoebox",
+  "folio.finelytossed.com": "/folio",
 };
 
 // Headers sent with every response, on every site.
@@ -26,6 +32,10 @@ const BASE_HEADERS = {
 
 // Extra headers per site. The portfolio and salon pages carry their own CSP <meta> tag.
 const SITE_HEADERS = {
+  "/folio": {
+    // Folio's scanner may open the camera on its own page.
+    "Permissions-Policy": "camera=(self), microphone=(), geolocation=(), payment=()",
+  },
   "/trident": {
     // Same policy as trident/_headers
     "Content-Security-Policy":

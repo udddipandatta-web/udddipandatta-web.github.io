@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Shoebox · find that screenshot</title>
+<meta name="description" content="Shoebox reads the words in your screenshots, on your phone, and files them into albums you can search. Free, no account.">
+<meta property="og:title" content="Shoebox · find that screenshot">
+<meta property="og:description" content="Search the words inside your screenshots. Free, private, on your phone.">
+<meta property="og:image" content="https://shoebox.finelytossed.com/og.png">
+<meta property="og:url" content="https://shoebox.finelytossed.com/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f2ede4">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="lib/base.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav wrap">
+  <a class="mark" href="./">Shoebox</a>
+  <nav aria-label="Page"><a href="#sort">Sorting</a><a href="#search">Search</a><a href="#film">Film</a></nav>
+  <a class="btn" href="app/">Open Shoebox</a>
+</header>
+
+<main id="main">
+  <section class="pile" id="sort">
+    <div class="pile-stage">
+      <div class="pile-copy wrap">
+        <h1 data-reveal="lines">Find that screenshot.</h1>
+        <p class="lede" data-reveal data-delay=".2">The wifi password, the boarding pass, the address your friend sent. Shoebox reads every screenshot on your phone and puts it where you’d look for it.</p>
+        <div class="btn-row" data-reveal data-delay=".3"><a class="btn" href="app/">Open Shoebox</a><a class="btn ghost" href="#film">Watch the film</a></div>
+      </div>
+      <div class="tiles" id="tiles" aria-hidden="true"></div>
+      <div class="labels" id="labels" aria-hidden="true"></div>
+      <p class="scroll-note" id="scroll-note">Scroll to tidy up</p>
+    </div>
+  </section>
+
+  <section class="search" id="search">
+    <div class="wrap search-in">
+      <div>
+        <h2 data-reveal="lines">Search what’s inside the picture.</h2>
+        <p data-reveal>Shoebox reads the text in each screenshot when you add it, so you can search for a word you remember, an amount, a flight number, a name.</p>
+      </div>
+      <div class="demo">
+        <div class="demo-bar num" id="demo-bar"><span id="demo-q"></span><i class="caret"></i></div>
+        <div class="demo-hit" id="demo-hit">
+          <img src="samples/wifi.jpg" alt="">
+          <div><b>Notes · 9 Dec</b><p class="num">Password: <mark>mangoleaf42</mark></p><span class="copy">Tap to copy</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="facts">
+    <div class="wrap facts-in">
+      <p class="big" data-reveal="lines">The reading happens on your phone. Your screenshots aren’t uploaded anywhere, ever.</p>
+      <dl>
+        <div data-reveal><dt class="num">1.3 s</dt><dd>to read a screenshot on a recent phone</dd></div>
+        <div data-reveal><dt class="num">0</dt><dd>accounts, ads or uploads</dd></div>
+        <div data-reveal><dt class="num">8</dt><dd>albums it sorts into, and you can move anything</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="film" id="film">
+    <div class="wrap">
+      <h2 data-reveal="lines">Shoebox in forty seconds.</h2>
+      <video controls playsinline preload="none" poster="film-poster.jpg" src="shoebox-film.mp4"></video>
+    </div>
+  </section>
+
+  <section class="end">
+    <div class="wrap">
+      <h2 data-reveal="chars">Put the lid on it.</h2>
+      <a class="btn" href="app/" data-reveal>Open Shoebox</a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap"><span>Shoebox, made by <a href="https://finelytossed.com">Finely Tossed</a></span><nav><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></nav></div>
+</footer>
+
+<script src="lib/gsap.min.js"></script>
+<script src="lib/ScrollTrigger.min.js"></script>
+<script src="lib/SplitText.min.js"></script>
+<script src="lib/lenis.min.js"></script>
+<script src="lib/motion.js"></script>
+<script src="site.js"></script>
+</body>
+</html>

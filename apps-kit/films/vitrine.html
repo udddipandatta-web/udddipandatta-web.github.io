@@ -1,0 +1,58 @@
+<!doctype html><html><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+
+<link rel="stylesheet" href="../../vitrine/fonts.css"><link rel="stylesheet" href="../phone.css"><link rel="stylesheet" href="film.css">
+<style>
+body{background:#0d0c0a;color:#efe8db}
+.full{position:absolute;inset:0;overflow:hidden}
+.full img{width:100%;height:100%;object-fit:cover}
+.shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.65))}
+.big{left:120px;bottom:120px;font-size:110px;opacity:0;text-shadow:0 4px 30px rgba(0,0,0,.6)}
+#ph{--screen-bg:#14120f;--status-ink:#efe8db}
+.wall{position:absolute;left:720px;top:190px;display:flex;gap:36px;align-items:flex-end}
+.wall figure{margin:0;padding:12px;background:#2a241c;box-shadow:inset 0 0 0 1px #4a3f2f,inset 0 0 0 5px #2a241c,inset 0 0 0 6px #5a4b35,0 30px 50px -30px #000;opacity:0}
+.wall img{display:block;height:100%}
+.side{left:860px;top:760px;font-size:70px;white-space:normal;width:960px;opacity:0}
+.side .sub{display:block;font:400 30px/1.4 var(--font-body);color:#b4aa9a;margin-top:18px;letter-spacing:0}
+.prompt{left:50%;top:20%;font:italic 400 76px/1.2 var(--font-display);opacity:0;text-align:center;text-shadow:0 2px 30px #000}
+.end .mk{font:400 170px/1 var(--font-display);letter-spacing:.1em;text-transform:uppercase}
+</style></head><body><div class="stage">
+<div class="full" id="f1"><img src="../../vitrine/art/starry.jpg" alt=""><div class="shade"></div></div>
+<p class="cap big" id="b1">Great art,</p>
+<p class="cap big" id="b2">and nothing in the way of it.</p>
+<div class="phone mid" id="ph" style="--pw:400px;opacity:0"><div class="screen"></div><div class="island"></div><div class="home" style="background:#efe8db"></div></div>
+<div class="wall" id="wall">
+  <figure style="height:300px"><img src="../../vitrine/art/wave-s.jpg" alt=""></figure>
+  <figure style="height:400px"><img src="../../vitrine/art/monalisa-s.jpg" alt=""></figure>
+  <figure style="height:350px"><img src="../../vitrine/art/kiss-s.jpg" alt=""></figure>
+</div>
+<p class="cap side" id="s1">Fourteen works to start.<span class="sub">Paintings, prints and sculpture, each told in one honest paragraph.</span></p>
+<p class="cap side" id="s2">Two thousand years, oldest first.<span class="sub">A timeline from Milos to Vienna.</span></p>
+<div class="full" id="f2" style="opacity:0"><img src="../../vitrine/art/milkmaid.jpg" alt="" style="object-position:50% 40%"><div class="shade" style="background:rgba(0,0,0,.5)"></div></div>
+<p class="prompt mid" id="p1">Look for one minute.</p>
+<p class="prompt mid" id="p2">Where does the light come from?</p>
+<div class="end" id="end" style="opacity:0"><div class="mk">Vitrine</div><div class="url">Free · no ads · vitrine.finelytossed.com</div><div class="by">Made by Finely Tossed. Public domain works via Wikimedia Commons.</div></div>
+</div>
+<script src="../gsap.min.js"></script><script src="film.js"></script>
+<script>
+const imgs = screens("#ph", ["vitrine-home", "vitrine-work", "vitrine-rooms", "vitrine-time"]);
+TL.fromTo("#f1 img", { scale: 1.25, xPercent: -3 }, { scale: 1.02, xPercent: 0, duration: 8, ease: "none" }, 0);
+cap("#b1", 0.6, 3.4, { stagger: 0.1, rot: 0 });
+cap("#b2", 3.6, 6.6, { stagger: 0.07, rot: 0 });
+// the painting becomes a phone screen
+TL.to("#f1", { clipPath: "inset(6% 39.5% 6% 39.5% round 52px)", duration: 1.6, ease: "expo.inOut" }, 6.8)
+  .fromTo("#f1", { clipPath: "inset(0% 0% 0% 0% round 0px)" }, { clipPath: "inset(6% 39.5% 6% 39.5% round 52px)", duration: 1.6, ease: "expo.inOut", immediateRender: false }, 6.8)
+  .to("#ph", { opacity: 1, duration: 0.4 }, 8.1).to("#f1", { opacity: 0, duration: 0.4 }, 8.3);
+show(imgs, 1, 8.0, 0.01);
+TL.to("#ph", { x: -520, duration: 1.2, ease: "power3.inOut" }, 9.6);
+TL.to("#wall figure", { opacity: 1, duration: 0.01, stagger: 0.15 }, 10.2).from("#wall figure", { y: -80, rotation: (i) => [-3, 2, -2][i], duration: 1.4, ease: "elastic.out(1,0.5)", stagger: 0.15 }, 10.2);
+show(imgs, 2, 10.6);
+cap("#s1", 10.8, 15.0, { stagger: 0.05 });
+TL.to("#wall", { opacity: 0, y: -40, duration: 0.6 }, 15.0);
+show(imgs, 3, 15.4); cap("#s2", 15.8, 20.0, { stagger: 0.05 });
+TL.fromTo("#ph", { rotationY: 0 }, { rotationY: 16, duration: 4.6, ease: "sine.inOut" }, 15.4);
+TL.to("#ph", { opacity: 0, scale: 0.9, duration: 0.6 }, 20.2).to("#f2", { opacity: 1, duration: 1 }, 20.4).fromTo("#f2 img", { scale: 1.15 }, { scale: 1, duration: 7, ease: "none" }, 20.4);
+TL.to("#p1", { opacity: 1, duration: 0.8 }, 21.0).to("#p1", { opacity: 0, duration: 0.8 }, 23.2).to("#p2", { opacity: 1, duration: 0.8 }, 23.8).to("#p2", { opacity: 0, duration: 0.8 }, 26.0);
+TL.to("#f2", { opacity: 0, duration: 0.8 }, 26.6).to("#end", { opacity: 1, duration: 1 }, 27.2).from("#end .mk", { letterSpacing: ".4em", duration: 2, ease: "expo.out" }, 27.2)
+  .from("#end .url, #end .by", { y: 30, opacity: 0, duration: 0.9, stagger: 0.12, ease: "expo.out" }, 27.8).to({}, { duration: 3 }, 28.8);
+</script></body></html>

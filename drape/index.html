@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Drape · decide tomorrow's outfit tonight</title>
+<meta name="description" content="Drape keeps your wardrobe on your phone and plans what you wear for the week. Free, no account, nothing leaves your phone.">
+<meta property="og:title" content="Drape · decide tomorrow's outfit tonight">
+<meta property="og:description" content="A free outfit planner. Photograph what you own, build looks, plan the week.">
+<meta property="og:image" content="https://drape.finelytossed.com/og.png">
+<meta property="og:url" content="https://drape.finelytossed.com/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#efe9df">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="lib/base.css">
+<link rel="stylesheet" href="lib/phone.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav wrap">
+  <a class="mark" href="./">Drape</a>
+  <nav aria-label="Page">
+    <a href="#week">The week</a>
+    <a href="#how">How it works</a>
+    <a href="#film">Film</a>
+  </nav>
+  <a class="btn" href="app/">Open Drape</a>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap hero-text">
+      <p class="kicker" data-reveal>Outfit planner · free, no account</p>
+      <h1 data-reveal="lines">Decide tomorrow’s outfit tonight.</h1>
+      <p class="lede" data-reveal data-delay=".2">Drape keeps your wardrobe on your phone, puts looks together for the day you’re having, and plans the week so mornings take thirty seconds.</p>
+      <div class="btn-row" data-reveal data-delay=".3"><a class="btn" href="app/">Open Drape</a><a class="btn ghost" href="#film">Watch the film</a></div>
+    </div>
+    <div class="rail" aria-hidden="true">
+      <div class="rod"></div>
+      <div class="hangers" id="hangers"></div>
+    </div>
+  </section>
+
+  <section class="week" id="week">
+    <div class="wrap week-in">
+      <div class="week-copy">
+        <h2 data-reveal="lines">Seven mornings, already sorted.</h2>
+        <p data-reveal>Sunday night, Drape fills the week from looks you’ve saved. It keeps work looks on weekdays, never repeats yesterday, and leaves anything you’ve planned yourself alone.</p>
+        <ol class="days" id="days">
+          <li>Monday</li><li>Tuesday</li><li>Wednesday</li><li>Thursday</li><li>Friday</li><li>Saturday</li><li>Sunday</li>
+        </ol>
+      </div>
+      <div class="week-phone">
+        <div class="phone" style="--pw:300px">
+          <div class="screen"><div class="status"><span>8:12</span><i></i></div><div class="island"></div>
+            <div class="mini" id="mini"></div><div class="home"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="how" id="how">
+    <div class="wrap">
+      <h2 data-reveal="lines">Three things, done once.</h2>
+      <ol class="steps">
+        <li data-reveal><span class="n">01</span><div><h3>Photograph what you own</h3><p>Snap a piece on the bed or the hanger. Drape reads its colour and files it under tops, bottoms, layers, shoes or bags. No photo handy? Pick a sketch.</p></div></li>
+        <li data-reveal><span class="n">02</span><div><h3>Put looks together</h3><p>Build looks for work, dinner, the gym or a slow Sunday. Ask for a suggestion and Drape pairs one loud colour with neutrals, skipping what you wore this week.</p></div></li>
+        <li data-reveal><span class="n">03</span><div><h3>Give each day a look</h3><p>Tap a day on the calendar and choose. The night before, Drape shows tomorrow’s outfit right at the top, piece by piece.</p></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="promise">
+    <div class="wrap">
+      <p class="big" data-reveal="lines">No account. No subscription. No ads. Your wardrobe photos never leave your phone.</p>
+    </div>
+  </section>
+
+  <section class="film" id="film">
+    <div class="wrap">
+      <h2 data-reveal="lines">Forty seconds with Drape.</h2>
+      <video controls playsinline preload="none" poster="film-poster.jpg" src="drape-film.mp4"></video>
+    </div>
+  </section>
+
+  <section class="end">
+    <div class="wrap">
+      <h2 data-reveal="chars">Your closet, planned.</h2>
+      <a class="btn" href="app/" data-reveal>Open Drape</a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Drape, made by <a href="https://finelytossed.com">Finely Tossed</a></span>
+    <nav><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></nav>
+  </div>
+</footer>
+
+<script src="lib/gsap.min.js"></script>
+<script src="lib/ScrollTrigger.min.js"></script>
+<script src="lib/SplitText.min.js"></script>
+<script src="lib/lenis.min.js"></script>
+<script src="garments.js"></script>
+<script src="lib/motion.js"></script>
+<script src="site.js"></script>
+</body>
+</html>
