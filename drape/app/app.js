@@ -6,7 +6,7 @@
   const OCC = ["Casual", "Work", "Dinner", "Formal", "Workout"];
   const COLORS = ["#f1ece2", "#d9cdb6", "#c4a57a", "#9a6b43", "#5c3b28", "#2b2a2c", "#4b4c50", "#8d9196", "#2e3f5c", "#4f6b8f", "#4a5a2b", "#7c8a5a", "#8b2e2a", "#c26a4a", "#d8a7a0", "#e2c36b"];
   const NEUTRAL = new Set(["#f1ece2", "#d9cdb6", "#c4a57a", "#2b2a2c", "#4b4c50", "#8d9196", "#2e3f5c", "#5c3b28"]);
-  const dkey = (d) => d.toISOString().slice(0, 10);
+  const dkey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
   const uid = () => Math.random().toString(36).slice(2, 9);
   const today = new Date(); today.setHours(12, 0, 0, 0);
@@ -95,7 +95,7 @@
       else if (b.id === "f-del") { S.items = S.items.filter((x) => x.id !== it.id); S.looks.forEach((l) => (l.items = l.items.filter((x) => x !== it.id))); save(); $("#sheet").close(); render(); toast("Removed"); }
       else if (b.id === "f-save") {
         it.name = it.name.trim() || `${it.type[0].toUpperCase() + it.type.slice(1)}`;
-        if (existing) Object.assign(existing, it); else S.items.unshift(it);
+        if (existing) { Object.assign(existing, it); if (!it.photo) delete existing.photo; } else S.items.unshift(it);
         save(); $("#sheet").close(); render(); toast(existing ? "Saved" : "Added to your closet");
       }
     };
@@ -226,7 +226,8 @@
       let pool = S.looks.filter((l) => l.id !== last && (weekend ? l.occ !== "Work" : true));
       if (!pool.length) pool = S.looks;
       const workFirst = pool.filter((l) => !weekend && l.occ === "Work");
-      const pick = (workFirst.length && Math.random() > 0.3 ? workFirst : pool)[Math.floor(Math.random() * (workFirst.length && Math.random() > 0.3 ? workFirst.length : pool.length))] || pool[0];
+      const from = workFirst.length && Math.random() > 0.3 ? workFirst : pool;
+      const pick = from[Math.floor(Math.random() * from.length)];
       S.plan[k] = pick.id; last = pick.id; filled++;
     }
     save(); render(); toast(filled ? `Planned ${filled} day${filled > 1 ? "s" : ""}` : "Your week is already planned");

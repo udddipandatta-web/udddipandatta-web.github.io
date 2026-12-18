@@ -117,7 +117,7 @@
         if (k === "⌫") typed = typed.slice(0, -1);
         else if (k === "." && typed.includes(".")) return;
         else if (typed.replace(".", "").length < 9) typed = typed === "0" && k !== "." ? k : typed + k;
-        $("#amt").textContent = typed ? Number(typed).toLocaleString("en-IN") + (typed.endsWith(".") ? "." : "") : "0";
+        $("#amt").textContent = typed ? Number(typed.split(".")[0] || 0).toLocaleString("en-IN") + (typed.includes(".") ? "." + typed.split(".")[1] : "") : "0";
         return;
       }
       keep();

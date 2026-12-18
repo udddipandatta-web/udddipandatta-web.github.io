@@ -49,7 +49,9 @@
   /* ---------- Scanner ---------- */
   let queue = [], src = null, quad = null, split = 1, mode = "clean";
   const sc = $("#scanner"), canvas = $("#sc-canvas"), svg = $("#sc-svg");
+  let scanBook = null;
   async function openScanner(files) {
+    scanBook = current;
     queue = [...files].filter((f) => f.type.startsWith("image/")); if (!queue.length) return;
     sc.hidden = false; document.body.style.overflow = "hidden"; nextInQueue();
   }
@@ -83,7 +85,8 @@
     await new Promise((r) => setTimeout(r, 30));
     const flat = Scan.warp(src, quad);
     const parts = split === 2 ? [Scan.half(flat, 0), Scan.half(flat, 1)] : [flat];
-    const b = current;
+    const b = scanBook || current;
+    if (!b) { closeScanner(); return; }
     const added = parts.map((c) => { Scan.look(c, mode); return { id: uid(), img: c.toDataURL("image/jpeg", 0.8), text: "", canvas: c }; });
     added.forEach(({ canvas: _, ...p }) => b.pages.push(p));
     if (S.sample) S.sample = false;

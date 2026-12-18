@@ -77,6 +77,7 @@
   const viewer = $("#viewer"), stage = $("#stage"), img = $("#viewer-img");
   let s = 1, x = 0, y = 0, timer = null;
   const apply = () => (img.style.transform = `translate(${x}px,${y}px) scale(${s})`);
+  let fadeT;
   function open(id, minute) {
     const w = byId(id); img.src = P + w.img; img.alt = w.title; s = 1; x = 0; y = 0; apply();
     viewer.hidden = false; document.body.style.overflow = "hidden"; $("#viewer-close").focus();
@@ -84,11 +85,11 @@
     $("#viewer-hint").textContent = minute ? "One minute. Just look." : "Drag to look around. Scroll or pinch to zoom.";
     if (minute) {
       const prompts = ["Where does the light come from?", "Find the brightest spot. Now the darkest.", "What is happening just outside the frame?", "Look at one small corner for ten seconds.", "What would it sound like in there?", "That’s a minute. Stay as long as you like."];
-      let i = 0; const next = () => { const p = $("#prompt"); p.style.opacity = 0; setTimeout(() => { p.textContent = prompts[i++]; p.style.opacity = 1; }, 500); if (i >= prompts.length - 1) clearInterval(timer); };
+      let i = 0; const next = () => { const p = $("#prompt"); p.style.opacity = 0; clearTimeout(fadeT); fadeT = setTimeout(() => { p.textContent = prompts[i++]; p.style.opacity = 1; }, 500); if (i >= prompts.length - 1) clearInterval(timer); };
       next(); timer = setInterval(next, 12000);
     }
   }
-  function close() { viewer.hidden = true; document.body.style.overflow = ""; clearInterval(timer); }
+  function close() { viewer.hidden = true; document.body.style.overflow = ""; clearInterval(timer); clearTimeout(fadeT); }
   stage.addEventListener("wheel", (e) => {
     e.preventDefault();
     const r = img.getBoundingClientRect(), k = Math.exp(-e.deltaY * 0.0015), ns = Math.min(6, Math.max(1, s * k));

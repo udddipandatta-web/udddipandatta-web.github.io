@@ -44,8 +44,8 @@
       const v = y / (H - 1);
       for (let x = 0; x < W; x++) {
         const u = x / (W - 1), z = g * u + h * v + 1, X = (a * u + b * v + c) / z, Y = (d * u + e * v + f) / z;
-        const xi = X | 0, yi = Y | 0, fx = X - xi, fy = Y - yi, j = (y * W + x) * 4;
-        if (xi < 0 || yi < 0 || xi >= sw - 1 || yi >= shh - 1) { o[j] = o[j + 1] = o[j + 2] = 255; o[j + 3] = 255; continue; }
+        const xi = Math.min(X | 0, sw - 2), yi = Math.min(Y | 0, shh - 2), fx = Math.min(X - xi, 1), fy = Math.min(Y - yi, 1), j = (y * W + x) * 4;
+        if (X < 0 || Y < 0 || X > sw - 1 || Y > shh - 1) { o[j] = o[j + 1] = o[j + 2] = 255; o[j + 3] = 255; continue; }
         const p = (yi * sw + xi) * 4, p2 = p + sw * 4;
         for (let ch = 0; ch < 3; ch++) o[j + ch] = (sd[p + ch] * (1 - fx) + sd[p + 4 + ch] * fx) * (1 - fy) + (sd[p2 + ch] * (1 - fx) + sd[p2 + 4 + ch] * fx) * fy;
         o[j + 3] = 255;

@@ -77,7 +77,7 @@
   const thumb = (s, i) => `<a class="shot fade" style="animation-delay:${(i % 9) * 30}ms" href="#/shot/${s.id}"><img src="${s.src}" alt="" loading="lazy"><small>${esc((s.text.split("\n").find((l) => l.length > 3) || s.album).slice(0, 40))}</small></a>`;
 
   function search(q) {
-    const t = q.toLowerCase(), re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "ig");
+    const t = q.toLowerCase(), re = new RegExp(esc(q).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "ig");
     const hits = S.shots.filter((s) => s.text.toLowerCase().includes(t) || s.album.toLowerCase().includes(t));
     return `<div class="h"><h1>${hits.length} found</h1><small>for “${esc(q)}”</small></div>` + (hits.length
       ? `<div class="shots">${hits.map((s) => { const line = s.text.split("\n").find((l) => l.toLowerCase().includes(t)) || s.text.split("\n")[0]; return `<a class="hit fade" href="#/shot/${s.id}"><img src="${s.src}" alt=""><div><b>${s.album} · ${ago(s.at)}</b><p>${esc(line).replace(re, (m) => `<mark>${m}</mark>`)}</p></div></a>`; }).join("")}</div>`
