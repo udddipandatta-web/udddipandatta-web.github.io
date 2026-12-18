@@ -1,0 +1,15 @@
+{
+ "name": "Shoebox",
+ "short_name": "Shoebox",
+ "start_url": "./",
+ "display": "standalone",
+ "background_color": "#f2ede4",
+ "theme_color": "#f2ede4",
+ "icons": [
+  {
+   "src": "../favicon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml"
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Folio · scan books, keep the words</title>
+<meta name="description" content="Photograph book pages, flatten them, read the text and save a PDF. Free, on your phone.">
+<meta name="theme-color" content="#f4eee1">
+<link rel="icon" href="../favicon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="../fonts.css">
+<link rel="stylesheet" href="../lib/base.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="app">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="mark" href="#/">Folio</a>
+  <span class="status" id="status" aria-live="polite"></span>
+</header>
+<main id="main"></main>
+
+<div class="scanner" id="scanner" hidden>
+  <div class="sc-top"><button class="btn ghost small dark" id="sc-cancel" type="button">Cancel</button><b>Adjust the corners</b><span id="sc-count"></span></div>
+  <div class="sc-stage" id="sc-stage"><canvas id="sc-canvas"></canvas><svg id="sc-svg"></svg></div>
+  <div class="sc-opts">
+    <div class="seg" role="group" aria-label="Pages in the photo"><button type="button" data-split="1" aria-pressed="true">One page</button><button type="button" data-split="2" aria-pressed="false">Two pages</button></div>
+    <div class="seg" role="group" aria-label="Look"><button type="button" data-look="clean" aria-pressed="true">Clean</button><button type="button" data-look="bw" aria-pressed="false">Black and white</button><button type="button" data-look="color" aria-pressed="false">Original</button></div>
+    <button class="btn" id="sc-save" type="button">Keep page</button>
+  </div>
+</div>
+<input type="file" id="cam" accept="image/*" capture="environment" hidden>
+<input type="file" id="pick" accept="image/*" multiple hidden>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../lib/store.js"></script>
+<script src="../lib/ocr/tesseract.min.js"></script>
+<script src="../lib/ocr/ocr.js"></script>
+<script src="scan.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

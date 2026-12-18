@@ -1,0 +1,55 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../../momentum/fonts.css"><link rel="stylesheet" href="../phone.css"><link rel="stylesheet" href="film.css">
+<style>
+body{--bg:#14201b;color:#eef3ea}
+.q{font-size:120px;font-weight:800;font-stretch:112%;opacity:0}
+.odo{display:flex;font:500 300px/1 var(--font-mono);color:#e8b33a;height:1em;overflow:hidden;opacity:0}
+.odo .col{display:flex;flex-direction:column}.odo .col span{height:1em}
+#ph{--screen-bg:#f1efe7}
+.callout{position:absolute;font:500 28px/1.2 var(--font-body);color:#eef3ea;opacity:0;white-space:nowrap}
+.callout::before{content:"";position:absolute;top:50%;width:120px;height:2px;background:#e8b33a}
+.callout.l::before{right:calc(100% + 18px)}.callout.r::before{left:calc(100% + 18px)}
+.side{left:150px;top:50%;font-size:96px;font-weight:800;font-stretch:108%;white-space:normal;width:760px;opacity:0;translate:0 -50%}
+.side .sub{display:block;font:400 32px/1.4 var(--font-body);color:#b9c3bc;margin-top:24px;white-space:normal;letter-spacing:0;font-stretch:100%}
+svg.chart{position:absolute;left:150px;top:600px;width:760px;height:320px;opacity:0}
+.chart path{fill:none;stroke-linecap:round}
+.end .mk{font:800 180px/1 var(--font-display);font-stretch:118%;letter-spacing:-.04em}
+</style></head><body><div class="stage">
+<p class="cap q mid" id="q" style="top:30%">What can I spend today?</p>
+<div class="odo mid" id="odo" style="top:62%"></div>
+<div class="phone mid" id="ph" style="--pw:430px"><div class="screen"></div><div class="island"></div><div class="home"></div></div>
+<p class="callout r" id="k1" style="left:340px;top:300px">What’s left this month</p>
+<p class="callout l" id="k2" style="left:1300px;top:470px">What you can spend today</p>
+<p class="callout r" id="k3" style="left:380px;top:700px">Ahead or behind pace</p>
+<p class="cap side" id="s1">See the month bend before it breaks.<span class="sub">An even-pace line, after rent and bills.</span></p>
+<svg class="chart" id="chart" viewBox="0 0 760 320"><path id="pl" d="M0 300 L760 20" stroke="#5f7a6d" stroke-width="3"/><path id="sl" d="M0 300 C120 290 160 230 260 220 S420 170 470 160 S560 120 620 118" stroke="#e8b33a" stroke-width="7"/></svg>
+<p class="cap side" id="s2">Two taps and a number.<span class="sub">No bank login. No SMS reading. You type it, you remember it.</span></p>
+<p class="cap side" id="s3">Budgets that warn you first.<span class="sub">Eight categories, and a CSV whenever you want your data.</span></p>
+<div class="end" id="end" style="opacity:0"><div class="mk">Momentum</div><div class="url">Free · no account · momentum.finelytossed.com</div><div class="by">Made by Finely Tossed</div></div>
+</div>
+<script src="../gsap.min.js"></script><script src="../DrawSVGPlugin.min.js"></script><script src="film.js"></script>
+<script>
+gsap.registerPlugin(DrawSVGPlugin);
+const imgs = screens("#ph", ["momentum-home", "momentum-add", "momentum-budgets"]);
+const odo = document.getElementById("odo"), val = "₹768";
+odo.innerHTML = [...val].map((c) => /\d/.test(c) ? `<span class="col">${Array.from({ length: 20 }, (_, i) => `<span>${i % 10}</span>`).join("")}</span>` : `<span>${c}</span>`).join("");
+cap("#q", 0.3, 4.6, { stagger: 0.07 });
+TL.to("#odo", { opacity: 1, duration: 0.3 }, 1.2);
+odo.querySelectorAll(".col").forEach((c, i) => TL.fromTo(c, { y: 0 }, { y: -(10 + +val.replace(/\D/g, "")[i]) + "em", duration: 2.4 + i * 0.4, ease: "expo.out" }, 1.2));
+TL.to("#odo", { scale: 0.4, opacity: 0, duration: 0.7, ease: "power3.in" }, 4.6);
+// phone tips up from flat
+TL.fromTo("#ph", { rotationX: 70, y: 500, opacity: 0, transformPerspective: 1600 }, { rotationX: 0, y: 0, opacity: 1, duration: 1.6, ease: "expo.out" }, 5.0);
+[["#k1", 6.8], ["#k2", 7.4], ["#k3", 8.0]].forEach(([s, a]) => TL.fromTo(s, { opacity: 0, x: s === "#k2" ? 30 : -30 }, { opacity: 1, x: 0, duration: 0.6, ease: "expo.out" }, a).to(s, { opacity: 0, duration: 0.3 }, 11.2));
+// pace
+TL.to("#ph", { x: 480, rotationY: -14, duration: 1.2, ease: "power3.inOut" }, 11.6);
+cap("#s1", 12.2, 17.6, { stagger: 0.05 });
+TL.set("#s1", { top: "34%" }, 0).to("#chart", { opacity: 1, duration: 0.3 }, 12.6).from("#pl", { drawSVG: "0%", duration: 1, ease: "none" }, 12.6).from("#sl", { drawSVG: "0%", duration: 3, ease: "power1.inOut" }, 13.2).to("#chart", { opacity: 0, duration: 0.4 }, 17.6);
+// keypad
+show(imgs, 1, 18.0); cap("#s2", 18.4, 22.6, { stagger: 0.05 });
+TL.to("#ph", { rotationY: 0, scale: 1.05, duration: 1.2, ease: "power2.inOut" }, 18.0);
+show(imgs, 2, 23.0); cap("#s3", 23.4, 27.0, { stagger: 0.05 });
+TL.to("#ph", { rotationY: -10, rotationX: 6, duration: 3, ease: "sine.inOut" }, 23.0);
+TL.to("#ph", { y: 1200, duration: 1, ease: "power3.in" }, 27.2)
+  .to("#end", { opacity: 1, duration: 0.6 }, 28.0).from("#end .mk", { fontStretch: "62%", y: 40, duration: 1.4, ease: "expo.out" }, 28.0)
+  .from("#end .url, #end .by", { y: 30, opacity: 0, duration: 0.9, stagger: 0.12, ease: "expo.out" }, 28.4).to({}, { duration: 3 }, 29.4);
+</script></body></html>

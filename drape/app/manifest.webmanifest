@@ -1,0 +1,15 @@
+{
+ "name": "Drape",
+ "short_name": "Drape",
+ "start_url": "./",
+ "display": "standalone",
+ "background_color": "#efe9df",
+ "theme_color": "#efe9df",
+ "icons": [
+  {
+   "src": "../favicon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml"
+  }
+ ]
+}

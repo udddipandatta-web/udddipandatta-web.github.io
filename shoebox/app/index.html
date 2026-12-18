@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Shoebox · every screenshot, findable</title>
+<meta name="description" content="Shoebox reads your screenshots on your phone and files them into albums you can search. Free.">
+<meta name="theme-color" content="#f2ede4">
+<link rel="icon" href="../favicon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="../fonts.css">
+<link rel="stylesheet" href="../lib/base.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="app">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="mark" href="#/">Shoebox</a>
+  <label class="btn small add">Add screenshots<input type="file" id="files" accept="image/*" multiple hidden></label>
+</header>
+<div class="searchbar"><input type="search" id="q" placeholder="Search the words inside your screenshots" aria-label="Search screenshots"></div>
+<p class="progress" id="progress" hidden></p>
+<main id="main"></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../lib/store.js"></script>
+<script src="../lib/ocr/tesseract.min.js"></script>
+<script src="../lib/ocr/ocr.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
