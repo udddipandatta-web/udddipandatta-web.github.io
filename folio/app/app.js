@@ -96,7 +96,9 @@
     readText(b, added);
     if (queue.length) nextInQueue(); else closeScanner();
   }
-  async function readText(b, added) {
+  let reading = Promise.resolve();
+  function readText(b, added) { reading = reading.then(() => readTextNow(b, added)); return reading; }
+  async function readTextNow(b, added) {
     for (const a of added) {
       OCR.onProgress = (m) => status(m.status === "recognizing text" ? `Reading page… ${Math.round(m.progress * 100)}%` : "Getting ready to read (first time only)…");
       try { const t = await OCR.read(a.canvas); const p = b.pages.find((x) => x.id === a.id); if (p) p.text = t || "(No words found on this page.)"; } catch (e) { console.warn(e); const p = b.pages.find((x) => x.id === a.id); if (p) p.text = "(Couldn't read this page. The photo is saved.)"; }
