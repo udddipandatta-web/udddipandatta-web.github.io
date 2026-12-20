@@ -126,14 +126,8 @@
         .from("#heroPhoto", { clipPath: "inset(0 50% 0 50%)", duration: 1.1, ease: "power4.inOut" }, .7)
         .from(".hero__kana", { clipPath: "inset(0 0 100% 0)", duration: 1, ease: "power2.inOut" }, 1)
         .from("#heroPhoto img", { scale: 1.3, duration: 1.8 }, .62)
-        .from("[data-hero]", { y: 24, opacity: 0, duration: .9, stagger: .07 }, .95);
-
-      /* Enso: the red circle is brushed in one stroke */
-      const enso = $("#enso"), L = enso.getTotalLength();
-      gsap.set(enso, { strokeDasharray: L, strokeDashoffset: L });
-      intro.to(enso, { strokeDashoffset: 0, duration: 1.3, ease: "power2.inOut" }, .85);
-      gsap.to(".enso", { rotation: 25, yPercent: -70, ease: "none",
-        scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
+        .from("[data-hero]", { y: 24, opacity: 0, duration: .9, stagger: .07 }, .95)
+        .from(".hero__rule", { scaleX: 0, duration: .8, ease: "power3.inOut" }, 1.15);
 
       /* Section heads: kanji drop in one by one, a brush stroke is drawn under the heading */
       $$(".head").forEach((h) => {
