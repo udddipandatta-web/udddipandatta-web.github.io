@@ -13,6 +13,7 @@ const SITES = {
   "salon.finelytossed.com": "/salon",
   "trident.finelytossed.com": "/trident",
   "gangagomti.finelytossed.com": "/gangagomti",
+  "sagar.finelytossed.com": "/sagar",   // Sagar Singh, culinary portfolio
   // Five free portfolio apps (landing page at /, the app itself at /app/)
   "drape.finelytossed.com": "/drape",
   "momentum.finelytossed.com": "/momentum",
@@ -43,6 +44,11 @@ const SITE_HEADERS = {
     "Referrer-Policy": "no-referrer",
     "Cross-Origin-Opener-Policy": "same-origin",
     "X-Robots-Tag": "noindex, nofollow",
+  },
+  "/sagar": {
+    // Same policy as the page's own CSP meta tag, plus no framing.
+    "Content-Security-Policy":
+      "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests",
   },
   "/gangagomti": {
     // Same policy as the pages' own CSP meta tag, plus no framing.
