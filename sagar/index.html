@@ -7,10 +7,10 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Sagar Singh · Chinese &amp; Pan-Asian Kitchen</title>
 <meta name="description" content="Sagar Singh, culinary professional in the Asian and Oriental section. Six years in five-star hotel kitchens: live wok, dim sum, house-made sauces.">
-<meta name="theme-color" content="#0e100f">
+<meta name="theme-color" content="#111214">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/BodoniModa-normal-400_700.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="img/portrait-720.webp" as="image">
+<link rel="preload" href="fonts/Archivo-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="img/portrait-1400.webp" as="image">
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -23,60 +23,42 @@
 
 <a class="skip" href="#plates">Skip to plates</a>
 
-<!-- ============ Top bar ============ -->
+<!-- ============ Top bar: mark, current chapter (rolls on change), nav, progress ============ -->
 <header class="bar" id="bar">
-  <a class="bar__mark" href="#top" aria-label="Sagar Singh, back to top">SS<span>.</span></a>
+  <a class="bar__mark" href="#top" aria-label="Sagar Singh, back to top">Sagar Singh</a>
+  <p class="bar__ch" aria-hidden="true"><span id="chName">Asian kitchen</span></p>
   <nav class="bar__nav" aria-label="Sections">
-    <a class="ul" href="#philosophy">Philosophy</a>
-    <a class="ul" href="#plates">Plates</a>
-    <a class="ul" href="#career">Career</a>
-    <a class="ul" href="#contact">Contact</a>
+    <a class="ul" href="#philosophy" data-ch="philosophy">The line</a>
+    <a class="ul" href="#plates" data-ch="plates">Plates</a>
+    <a class="ul" href="#career" data-ch="career">Brigades</a>
+    <a class="ul" href="#contact" data-ch="contact">Contact</a>
   </nav>
   <div class="bar__progress" aria-hidden="true"><i id="progress"></i></div>
 </header>
 
-<!-- ============ Narrative spine: pinned chapter rail (desktop) ============ -->
-<nav class="spine" aria-label="Chapters" id="spine">
-  <div class="spine__track"><i class="spine__fill" id="spineFill"></i></div>
-  <ol>
-    <li><a href="#philosophy" data-ch="philosophy"><b>01</b><span>Philosophy</span></a></li>
-    <li><a href="#plates" data-ch="plates"><b>02</b><span>Signature plates</span></a></li>
-    <li><a href="#career" data-ch="career"><b>03</b><span>Career &amp; brigades</span></a></li>
-    <li><a href="#contact" data-ch="contact"><b>04</b><span>Contact</span></a></li>
-  </ol>
-</nav>
-
 <main id="top">
-  <!-- ============ Hero ============ -->
+  <!-- ============ Hero: one photo, the chef ============ -->
   <section class="hero" id="hero">
     <div class="hero__copy">
-      <p class="eyebrow mono" data-hero>Culinary professional · Asian &amp; Oriental section</p>
+      <p class="hero__kicker" data-hero>Culinary professional, Asian &amp; Oriental section</p>
       <h1 class="hero__name" aria-label="Sagar Singh">
         <span class="line"><span data-line>Sagar</span></span>
-        <span class="line"><span data-line><em>Singh</em></span></span>
+        <span class="line"><span data-line>Singh</span></span>
       </h1>
-      <p class="hero__thesis" data-hero>Chinese and Pan-Asian cookery, from the live wok to the dim sum steamer.</p>
+      <p class="hero__thesis" data-hero>Chinese and Pan-Asian cookery, <em>from the live wok to the dim sum steamer.</em></p>
       <div class="hero__cta" data-hero>
-        <a class="btn btn--solid" href="#plates">Explore plates</a>
-        <a class="btn" href="#contact">Request a tasting or CV</a>
+        <a class="btn btn--solid mag" href="#plates"><span>Explore plates</span></a>
+        <a class="btn mag" href="#contact"><span>Request a tasting or CV</span></a>
       </div>
-      <dl class="hero__specs mono" data-hero>
+      <dl class="hero__facts" data-hero>
         <div><dt>Now</dt><dd>Trident Hotel, Agra</dd></div>
-        <div><dt>Years</dt><dd>6 in 5-star kitchens</dd></div>
+        <div><dt>On the line</dt><dd>6 years, 5-star kitchens</dd></div>
         <div><dt>Trained</dt><dd>IHM Dehradun</dd></div>
       </dl>
     </div>
-
-    <!-- Multi-plane frame: back plate, portrait, front caption move at different depths -->
-    <div class="hero__stage" id="stage">
-      <figure class="plane plane--back" data-depth="0.35">
-        <img src="img/dimsum-saffron-720.webp" width="720" height="900" alt="Three saffron-yellow pleated dumplings topped with magenta flowers in a steamer" decoding="async">
-      </figure>
-      <figure class="plane plane--main" data-depth="0.8">
-        <img src="img/portrait-720.webp" srcset="img/portrait-720.webp 720w, img/portrait-1400.webp 1178w" sizes="(max-width: 900px) 90vw, 44vw" width="720" height="706" alt="Sagar Singh in chef's whites and a tall toque, holding a chef's knife, with sparks from a live grill behind him" fetchpriority="high">
-      </figure>
-      <p class="plane plane--tag mono" data-depth="1.3">Sagar Singh · Asian kitchen</p>
-    </div>
+    <figure class="hero__photo" id="heroPhoto">
+      <img src="img/portrait-1400.webp" srcset="img/portrait-720.webp 720w, img/portrait-1400.webp 1178w" sizes="(max-width: 900px) 100vw, 50vw" width="1178" height="1155" alt="Sagar Singh in chef's whites and a tall toque, holding a chef's knife, with sparks from a live grill behind him" fetchpriority="high">
+    </figure>
   </section>
 
   <!-- ============ Venue ribbon (scroll-scrubbed) ============ -->
@@ -89,15 +71,15 @@
 
   <!-- ============ 01 Philosophy ============ -->
   <section class="chapter philo" id="philosophy" data-chapter>
-    <p class="chapter__no mono">01 / Philosophy</p>
-    <h2 class="philo__lede" data-split>Six years on the line in five-star hotel kitchens. Speed at the wok, patience at the steamer, and the same plate every time.</h2>
+    <header class="head"><h2 class="display" data-split>The line</h2><p class="sub">six years, five-star kitchens.</p></header>
+    <p class="philo__lede" data-split>Six years on the line in five-star hotel kitchens. Speed at the wok, patience at the steamer, and the same plate every time.</p>
     <div class="philo__grid">
       <div class="philo__col" data-rise>
-        <h3 class="mono">On the plate</h3>
+        <h3>On the plate</h3>
         <p>Authentic Chinese and Pan-Asian cooking: live wok cookery, dim sum, Asian broths and house-made sauces, with consistent portioning, seasoning and plating.</p>
       </div>
       <div class="philo__col" data-rise>
-        <h3 class="mono">Behind it</h3>
+        <h3>Behind it</h3>
         <p>HACCP food safety, FIFO stock rotation, standardised recipes, waste control and a clean station. The work that lets a brigade run a banquet and à la carte service on the same night.</p>
       </div>
       <figure class="philo__img" data-reveal>
@@ -109,33 +91,31 @@
   <!-- ============ 02 The Pass: signature plates ============ -->
   <section class="chapter pass" id="plates" data-chapter>
     <div class="pass__head">
-      <p class="chapter__no mono">02 / The Pass</p>
-      <h2 class="display" data-split>Signature plates</h2>
+      <header class="head"><h2 class="display" data-split>The pass</h2><p class="sub">signature plates.</p></header>
       <p class="pass__note">Photographed in the kitchen. Tap a plate for its tasting notes.</p>
     </div>
-    <div class="filters mono" role="group" aria-label="Filter plates" id="filters">
+    <div class="filters" role="group" aria-label="Filter plates" id="filters">
       <button class="is-on" data-f="all" aria-pressed="true">All <sup>11</sup></button>
       <button data-f="dimsum" aria-pressed="false">Dim sum <sup>5</sup></button>
       <button data-f="rolls" aria-pressed="false">Rolls <sup>3</sup></button>
       <button data-f="plated" aria-pressed="false">Plated <sup>3</sup></button>
-    </div>
+    <span class="filters__pill" aria-hidden="true"></span></div>
     <ul class="grid" id="grid"><!-- cards rendered from PLATES in main.js --></ul>
   </section>
 
   <!-- ============ 03 Career & brigades ============ -->
   <section class="chapter career" id="career" data-chapter>
     <div class="career__head">
-      <p class="chapter__no mono">03 / Career &amp; brigades</p>
-      <h2 class="display" data-split>Brigades</h2>
-      <button class="btn btn--ghost mono" type="button" data-print>Print CV</button>
+      <header class="head"><h2 class="display" data-split>Brigades</h2><p class="sub">Agra, Goa, Dehradun.</p></header>
+      <button class="btn btn--ghost mag" type="button" data-print><span>Print CV</span></button>
     </div>
 
     <ol class="timeline" id="timeline">
       <li class="tl" data-rise>
-        <p class="tl__date mono">Aug 2025 – Present</p>
+        <p class="tl__date">Aug 2025 – Present</p>
         <div>
           <h3>Trident Hotel, Agra</h3>
-          <p class="tl__role mono">Asian Section · Currently working</p>
+          <p class="tl__role">Asian Section · Currently working</p>
           <ul>
             <li>Leads daily prep, mise-en-place and live line cooking across the Asian kitchen, to luxury brand benchmarks.</li>
             <li>Pan-Asian and Oriental dishes with consistent portioning, seasoning and premium plating.</li>
@@ -144,10 +124,10 @@
         </div>
       </li>
       <li class="tl" data-rise>
-        <p class="tl__date mono">Jul 2023 – Jul 2025</p>
+        <p class="tl__date">Jul 2023 – Jul 2025</p>
         <div>
           <h3>Taj Hotel &amp; Convention Centre, Agra</h3>
-          <p class="tl__role mono">Commis · Chinese Cuisine</p>
+          <p class="tl__role">Commis · Chinese Cuisine</p>
           <ul>
             <li>High-volume banquet and à la carte service for VIP events and specialty dining.</li>
             <li>Wok ranges at speed; marinades, stocks and authentic house-made sauces.</li>
@@ -156,10 +136,10 @@
         </div>
       </li>
       <li class="tl" data-rise>
-        <p class="tl__date mono">Jul 2022 – Jun 2023</p>
+        <p class="tl__date">Jul 2022 – Jun 2023</p>
         <div>
           <h3>Hotel PL Palace, Agra</h3>
-          <p class="tl__role mono">Commis · Chinese Cuisine</p>
+          <p class="tl__role">Commis · Chinese Cuisine</p>
           <ul>
             <li>Daily prep schedules and hot kitchen line support with consistent recipe adherence.</li>
             <li>Presentation and taste profiles across Oriental appetisers, noodles and signature sauces.</li>
@@ -167,10 +147,10 @@
         </div>
       </li>
       <li class="tl" data-rise>
-        <p class="tl__date mono">Jan 2022 – Jun 2022</p>
+        <p class="tl__date">Jan 2022 – Jun 2022</p>
         <div>
           <h3>Bhavna Palace, Agra</h3>
-          <p class="tl__role mono">Commis · Chinese Cuisine</p>
+          <p class="tl__role">Commis · Chinese Cuisine</p>
           <ul>
             <li>Station mise-en-place, vegetable and meat cuts, support for senior line cooks at peak service.</li>
             <li>Workstation compliance, deep sanitation schedules and ingredient inventory.</li>
@@ -178,10 +158,10 @@
         </div>
       </li>
       <li class="tl tl--train" data-rise>
-        <p class="tl__date mono">Jan 2021 – Dec 2021</p>
+        <p class="tl__date">Jan 2021 – Dec 2021</p>
         <div>
           <h3>The LaLiT Golf &amp; Spa Resort, Goa</h3>
-          <p class="tl__role mono">Industrial Trainee, then On-Job Training · Food Production</p>
+          <p class="tl__role">Industrial Trainee, then On-Job Training · Food Production</p>
           <ul>
             <li>Six-month resort kitchen rotation across major food production sections, butchery and commissary (Jan – Jun 2021).</li>
             <li>On-job training in food production: daily preparation, live service and luxury hospitality protocols (Jul – Dec 2021).</li>
@@ -192,25 +172,25 @@
 
     <div class="facts">
       <div class="facts__block" data-rise>
-        <h3 class="mono">Culinary craft</h3>
+        <h3>Culinary craft</h3>
         <p>Chinese &amp; Pan-Asian Cuisine · Live Wok Techniques · Dim Sum Preparation · Asian Broths &amp; House-Made Sauces</p>
       </div>
       <div class="facts__block" data-rise>
-        <h3 class="mono">Kitchen operations</h3>
+        <h3>Kitchen operations</h3>
         <p>HACCP &amp; Food Hygiene · FIFO Stock Control · Standardised Recipe Adherence · Waste Management · Bulk Banquet Service</p>
       </div>
       <div class="facts__block" data-rise>
-        <h3 class="mono">Education</h3>
+        <h3>Education</h3>
         <dl class="edu">
-          <div><dt>Executive Diploma in Hotel Management (1 year)</dt><dd class="mono">IHM Dehradun · 2020 – 2021</dd></div>
-          <div><dt>Intermediate (Class XII)</dt><dd class="mono">Uttar Pradesh Board · 2018 – 2020</dd></div>
-          <div><dt>High School (Class X)</dt><dd class="mono">Uttar Pradesh Board · 2018</dd></div>
+          <div><dt>Executive Diploma in Hotel Management (1 year)</dt><dd>IHM Dehradun · 2020 – 2021</dd></div>
+          <div><dt>Intermediate (Class XII)</dt><dd>Uttar Pradesh Board · 2018 – 2020</dd></div>
+          <div><dt>High School (Class X)</dt><dd>Uttar Pradesh Board · 2018</dd></div>
         </dl>
       </div>
       <div class="facts__block" data-rise>
-        <h3 class="mono">Languages</h3>
+        <h3>Languages</h3>
         <p>English · Hindi</p>
-        <h3 class="mono facts__sub">Nationality</h3>
+        <h3 class="facts__sub">Nationality</h3>
         <p>Indian</p>
       </div>
     </div>
@@ -218,32 +198,31 @@
 
   <!-- ============ 04 Contact / inquiry ============ -->
   <section class="chapter contact" id="contact" data-chapter>
-    <p class="chapter__no mono">04 / Contact</p>
-    <h2 class="contact__title" data-split>For a tasting, a trial shift or the full CV.</h2>
+    <header class="head"><h2 class="display" data-split>Get in touch</h2><p class="sub">for a tasting, a trial shift or the full CV.</p></header>
     <div class="contact__grid">
       <div class="contact__direct" data-rise>
-        <p class="mono label">Email</p>
+        <p class="label">Email</p>
         <p class="mail"><a class="ul" href="mailto:Sagarsingh05872@gmail.com">Sagarsingh05872@gmail.com</a></p>
-        <button class="copy mono" type="button" data-copy="Sagarsingh05872@gmail.com"><span>Copy email</span></button>
-        <p class="mono label">Based in</p>
+        <button class="copy" type="button" data-copy="Sagarsingh05872@gmail.com"><span>Copy email</span></button>
+        <p class="label">Based in</p>
         <p>Uttar Pradesh, India</p>
-        <button class="btn btn--ghost mono" type="button" data-print>Print CV</button>
+        <button class="btn btn--ghost mag" type="button" data-print><span>Print CV</span></button>
       </div>
       <form class="form" id="form" novalidate data-rise>
-        <label><span class="mono">Name</span><input name="name" autocomplete="name" required></label>
-        <label><span class="mono">Kitchen or company</span><input name="org" autocomplete="organization"></label>
-        <label><span class="mono">What it's about</span>
+        <label><span>Name</span><input name="name" autocomplete="name" required></label>
+        <label><span>Kitchen or company</span><input name="org" autocomplete="organization"></label>
+        <label><span>What it's about</span>
           <select name="topic"><option>Tasting</option><option>Job or trial shift</option><option>Full CV</option><option>Something else</option></select>
         </label>
-        <label class="full"><span class="mono">Message</span><textarea name="msg" rows="4" required></textarea></label>
-        <button class="btn btn--solid" type="submit">Write the email</button>
-        <p class="form__note mono" id="formNote">Opens your own email app with this filled in. Nothing is stored on this site.</p>
+        <label class="full"><span>Message</span><textarea name="msg" rows="4" required></textarea></label>
+        <button class="btn btn--solid send" type="submit"><span class="send__label">Write the email</span><i class="send__bar" aria-hidden="true"></i></button>
+        <p class="form__note" id="formNote">Opens your own email app with this filled in. Nothing is stored on this site.</p>
       </form>
     </div>
   </section>
 </main>
 
-<footer class="foot mono">
+<footer class="foot">
   <span>Sagar Singh · Chinese &amp; Pan-Asian kitchen</span>
   <span>No cookies, no tracking.</span>
   <a class="ul" href="#top">Back to top</a>
@@ -253,18 +232,18 @@
 <div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle" hidden>
   <div class="drawer__scrim" data-close></div>
   <article class="drawer__panel">
-    <button class="drawer__x mono" type="button" data-close aria-label="Close tasting notes">Close</button>
+    <button class="drawer__x" type="button" data-close aria-label="Close tasting notes">Close</button>
     <figure class="drawer__img"><img id="dImg" alt=""></figure>
     <div class="drawer__body">
-      <p class="mono drawer__no" id="dNo"></p>
+      <p class="drawer__no" id="dNo"></p>
       <h3 id="dTitle"></h3>
-      <dl class="notes mono" id="dNotes"></dl>
-      <p class="drawer__foot mono">Dish names, venue and pairing to be confirmed by the chef.</p>
+      <dl class="notes" id="dNotes"></dl>
+      <p class="drawer__foot">Dish names, venue and pairing to be confirmed by the chef.</p>
     </div>
   </article>
 </div>
 
-<div class="toast mono" id="toast" role="status" aria-live="polite"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>

@@ -50,6 +50,12 @@
       </button></li>`;
   }).join("");
 
+  // Skeleton handoff: shimmer stays until each photo has loaded.
+  $$(".card__img img").forEach((img) => {
+    const done = () => img.parentElement.classList.add("is-loaded");
+    img.complete && img.naturalWidth ? done() : img.addEventListener("load", done, { once: true });
+  });
+
   /* ---------- Small helpers ---------- */
   // Wrap each word of [data-split] headings so lines can rise from a mask.
   $$("[data-split]").forEach((el) => {
@@ -67,24 +73,29 @@
   const hasGsap = typeof gsap !== "undefined";
   if (hasGsap) gsap.registerPlugin(ScrollTrigger, Flip);
 
-  // Scroll progress bar + chapter spine. Runs for everyone; it only reflects position.
-  const progress = $("#progress"), spineFill = $("#spineFill");
+  // Scroll progress bar + current chapter name in the bar. Only reflects position.
+  const progress = $("#progress"), chName = $("#chName");
   const chapters = $$("[data-chapter]");
-  const links = $$(".spine a");
-  let ticking = false;
+  const links = $$(".bar__nav a");
+  const NAMES = { "": "Asian kitchen", philosophy: "the line", plates: "the pass", career: "brigades", contact: "get in touch" };
+  let ticking = false, curCh = null;
+  const setChapter = (id) => {
+    if (id === curCh) return; curCh = id;
+    links.forEach((a) => a.classList.toggle("is-on", a.dataset.ch === id));
+    if (typeof gsap === "undefined" || reduced) { chName.textContent = NAMES[id]; return; }
+    // Text roll: old name slides up and out, new one rises in
+    gsap.timeline().to(chName, { yPercent: -100, duration: .25, ease: "power2.in" })
+      .add(() => { chName.textContent = NAMES[id]; })
+      .fromTo(chName, { yPercent: 100 }, { yPercent: 0, duration: .4, ease: "power3.out" });
+  };
   const onScroll = () => {
     if (ticking) return; ticking = true;
     requestAnimationFrame(() => {
       const max = document.documentElement.scrollHeight - innerHeight;
-      const p = max > 0 ? scrollY / max : 0;
-      progress.style.transform = `scaleX(${p})`;
-      // Spine fills from the first chapter to the end of the page
-      const start = chapters[0].offsetTop - innerHeight * 0.5;
-      const sp = Math.min(1, Math.max(0, (scrollY - start) / (max - start)));
-      spineFill.style.transform = `scaleY(${sp})`;
+      progress.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
       let cur = "";
       chapters.forEach((c) => { if (c.getBoundingClientRect().top < innerHeight * 0.45) cur = c.id; });
-      links.forEach((a) => a.classList.toggle("is-on", a.dataset.ch === cur));
+      setChapter(cur);
       ticking = false;
     });
   };
@@ -97,7 +108,6 @@
     // Reduced motion: no preloader, everything already in place.
     mm.add("(prefers-reduced-motion: reduce)", () => {
       $("#curtain").remove();
-      gsap.set(".spine", { opacity: 1 });
     });
 
     mm.add("(prefers-reduced-motion: no-preference)", () => {
@@ -112,18 +122,13 @@
         .to("#curtain", { clipPath: "inset(0 0 100% 0)", duration: .5, ease: "power4.inOut" }, .62)
         .set("#curtain", { display: "none" })
         .from("[data-line]", { yPercent: 110, duration: 1.1, stagger: .09 }, .78)
-        .from(".plane--main", { clipPath: "inset(100% 0 0 0 round 6px)", duration: 1.2, ease: "power4.inOut" }, .7)
-        .from(".plane--main img", { scale: 1.25, duration: 1.6 }, .7)
-        .from(".plane--back", { y: 60, opacity: 0, duration: 1.2 }, .95)
-        .from("[data-hero]", { y: 24, opacity: 0, duration: .9, stagger: .07 }, .95)
-        .to(".spine", { opacity: 1, duration: .6 }, 1.3);
+        .from("#heroPhoto", { clipPath: "inset(0 0 100% 0)", duration: 1.2, ease: "power4.inOut" }, .62)
+        .from("#heroPhoto img", { scale: 1.3, duration: 1.8 }, .62)
+        .from("[data-hero]", { y: 24, opacity: 0, duration: .9, stagger: .07 }, .95);
 
-      /* Hero depth on scroll: planes drift at different rates */
-      $$(".plane").forEach((el) => {
-        const d = parseFloat(el.dataset.depth) || .5;
-        gsap.to(el, { yPercent: -18 * d, ease: "none",
-          scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
-      });
+      /* Hero photo drifts slower than the page */
+      gsap.to("#heroPhoto img", { yPercent: 12, scale: 1.06, ease: "none",
+        scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
 
       /* Venue ribbon slides with scroll */
       gsap.fromTo("#ribbon", { xPercent: 0 }, { xPercent: -30, ease: "none",
@@ -158,21 +163,14 @@
         },
       });
 
-      /* Hero pointer depth (fine pointers only) */
-      if (matchMedia("(pointer: fine)").matches) {
-        const stage = $("#stage");
-        const planes = $$(".plane", stage).map((el) => ({
-          d: parseFloat(el.dataset.depth) || .5,
-          x: gsap.quickTo(el, "x", { duration: .9, ease: "power3.out" }),
-          y: gsap.quickTo(el, "y", { duration: .9, ease: "power3.out" }),
-        }));
-        const move = (e) => {
-          const nx = e.clientX / innerWidth - .5, ny = e.clientY / innerHeight - .5;
-          planes.forEach((p) => { p.x(nx * 22 * p.d); p.y(ny * 16 * p.d); });
-        };
-        $(".hero").addEventListener("pointermove", move);
-        return () => $(".hero").removeEventListener("pointermove", move);
-      }
+      /* Velocity tilt: cards lean with scroll speed, then settle */
+      const skew = gsap.quickTo(".card__btn", "skewY", { duration: .6, ease: "power3.out" });
+      ScrollTrigger.create({
+        trigger: "#grid", start: "top bottom", end: "bottom top",
+        onUpdate: (self) => skew(gsap.utils.clamp(-4, 4, self.getVelocity() / -400)),
+        onLeave: () => skew(0), onLeaveBack: () => skew(0),
+      });
+      let idle; addEventListener("scroll", () => { clearTimeout(idle); idle = setTimeout(() => skew(0), 120); }, { passive: true });
     });
 
     /* Magnetic tilt on cards: fine pointer + motion allowed */
@@ -197,6 +195,26 @@
       });
       return () => offs.forEach((f) => f());
     });
+
+    /* Magnetic buttons: pill leans toward the cursor, its label leans further */
+    mm.add("(prefers-reduced-motion: no-preference) and (pointer: fine)", () => {
+      const offs = $$(".mag").map((btn) => {
+        const label = btn.firstElementChild;
+        const bx = gsap.quickTo(btn, "x", { duration: .5, ease: "power3.out" });
+        const by = gsap.quickTo(btn, "y", { duration: .5, ease: "power3.out" });
+        const lx = gsap.quickTo(label, "x", { duration: .5, ease: "power3.out" });
+        const ly = gsap.quickTo(label, "y", { duration: .5, ease: "power3.out" });
+        const move = (e) => {
+          const r = btn.getBoundingClientRect();
+          const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+          bx(dx * .25); by(dy * .35); lx(dx * .15); ly(dy * .2);
+        };
+        const leave = () => { bx(0); by(0); lx(0); ly(0); };
+        btn.addEventListener("pointermove", move); btn.addEventListener("pointerleave", leave);
+        return () => { btn.removeEventListener("pointermove", move); btn.removeEventListener("pointerleave", leave); };
+      });
+      return () => offs.forEach((f) => f());
+    });
   } else {
     // No GSAP (blocked or failed): just show the page.
     const c = $("#curtain"); if (c) c.remove();
@@ -204,8 +222,22 @@
 
   /* ---------- 3a. Filters (Flip keeps cards gliding into place) ---------- */
   const filterBtns = $$("#filters button");
+  const pill = $(".filters__pill");
+  const pillTo = (b, animate) => {
+    const x = b.offsetLeft, w = b.offsetWidth, top = b.offsetTop;
+    if (!animate || !hasGsap || reduced) { gsap.set(pill, { x, width: w, y: top - 5 }); return; }
+    const x0 = gsap.getProperty(pill, "x"), w0 = gsap.getProperty(pill, "width");
+    const right = x > x0;
+    // Front edge first: stretch to cover old and new, then the back edge catches up
+    gsap.timeline({ defaults: { ease: "power3.inOut" } })
+      .to(pill, { y: top - 5, x: right ? x0 : x, width: right ? x + w - x0 : x0 + w0 - x, duration: .28 })
+      .to(pill, { x, width: w, duration: .32, ease: "power3.out" });
+  };
+  if (hasGsap) { pillTo(filterBtns[0], false); addEventListener("resize", () => pillTo($("#filters .is-on"), false)); document.fonts && document.fonts.ready.then(() => pillTo($("#filters .is-on"), false)); }
+  else document.documentElement.classList.add("no-pill");
   filterBtns.forEach((b) => b.addEventListener("click", () => {
     const f = b.dataset.f;
+    if (hasGsap) pillTo(b, true);
     filterBtns.forEach((x) => { const on = x === b; x.classList.toggle("is-on", on); x.setAttribute("aria-pressed", on); });
     const cards = $$(".card");
     const state = hasGsap && !reduced ? Flip.getState(cards) : null;
@@ -296,8 +328,23 @@
     const d = Object.fromEntries(new FormData(f));
     const subject = `${d.topic}: ${d.name}${d.org ? " (" + d.org + ")" : ""}`;
     const body = `${d.msg}\n\n${d.name}${d.org ? "\n" + d.org : ""}`;
-    location.href = `mailto:Sagarsingh05872@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    $("#formNote").textContent = "Your email app should open now. If it does not, use the address on the left.";
+    const go = () => {
+      location.href = `mailto:Sagarsingh05872@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      $("#formNote").textContent = "Your email app should open now. If it does not, use the address on the left.";
+    };
+    if (!hasGsap || reduced) return go();
+    // Button to progress: label steps aside, a bar fills the pill, then the button turns back
+    const btn = $(".send", f), label = $(".send__label", btn), bar = $(".send__bar", btn);
+    gsap.timeline()
+      .to(label, { yPercent: -120, opacity: 0, duration: .25, ease: "power2.in" })
+      .to(btn, { height: 10, duration: .3, ease: "power3.inOut" }, "<.1")
+      .fromTo(bar, { scaleX: 0 }, { scaleX: 1, opacity: .9, duration: .7, ease: "power2.inOut" })
+      .add(go)
+      .add(() => { label.textContent = "Opened in your mail app"; })
+      .to(bar, { opacity: 0, duration: .2 })
+      .to(btn, { height: 54, duration: .35, ease: "power3.out" })
+      .fromTo(label, { yPercent: 120, opacity: 0 }, { yPercent: 0, opacity: 1, duration: .35, ease: "power3.out" }, "<.1")
+      .set(bar, { scaleX: 0, opacity: .22 });
   });
 
   $$("[data-print]").forEach((b) => b.addEventListener("click", () => print()));
