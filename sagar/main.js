@@ -2,7 +2,7 @@
    Sagar Singh · culinary portfolio
    1. Plate data + card rendering
    2. Motion (GSAP + ScrollTrigger inside matchMedia; reduced motion = static)
-   3. Filters (Flip), tasting-notes drawer, magnetic tilt
+   3. Filters (Flip), plate details drawer, magnetic tilt
    4. Copy email, mailto form, print CV
    Dish names were not supplied, so titles describe what is on the plate.
    ========================================================================= */
@@ -44,7 +44,7 @@
   grid.innerHTML = PLATES.map((p, i) => {
     const n = String(i + 1).padStart(2, "0");
     return `<li class="card${p.shape ? " card--" + p.shape : ""}" data-cat="${p.cat}" data-i="${i}">
-      <button class="card__btn" type="button" aria-haspopup="dialog" aria-label="Tasting notes: ${p.title}">
+      <button class="card__btn" type="button" aria-haspopup="dialog" aria-label="Plate details: ${p.title}">
         <span class="card__img"><img src="img/${p.img}-720.webp" width="${p.w}" height="${p.h}" alt="${p.plate}" loading="lazy" decoding="async"><span class="card__no mono">${n}</span></span>
         <span class="card__meta"><span class="card__title">${p.title}</span><span class="card__cat mono">${CAT[p.cat]}</span></span>
       </button></li>`;
@@ -265,7 +265,7 @@
     }
   }));
 
-  /* ---------- 3b. Tasting notes drawer ---------- */
+  /* ---------- 3b. Plate details drawer ---------- */
   const drawer = $("#drawer"), panel = $(".drawer__panel"), dImg = $("#dImg");
   let lastFocus = null;
   const openDrawer = (i, fromImg) => {
@@ -277,7 +277,6 @@
       ["Station", "Asian & Oriental section"],
       ["Technique", p.tech],
       ["On the plate", p.plate],
-      ["Pairing", "To be confirmed"],
       ["Provenance", "Venue to be confirmed"],
     ];
     $("#dNotes").innerHTML = rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");

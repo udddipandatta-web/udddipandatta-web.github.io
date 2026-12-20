@@ -50,7 +50,7 @@
       <p class="hero__thesis" data-hero>Chinese and Pan-Asian cookery, <em>from the live wok to the dim sum steamer.</em></p>
       <div class="hero__cta" data-hero>
         <a class="btn btn--solid mag" href="#plates"><span>Explore plates</span></a>
-        <a class="btn mag" href="#contact"><span>Request a tasting or CV</span></a>
+        <a class="btn mag" href="#contact"><span>Request CV</span></a>
       </div>
       <dl class="hero__facts" data-hero>
         <div><dt>Now</dt><dd>Trident Hotel, Agra</dd></div>
@@ -94,7 +94,7 @@
   <section class="chapter pass" id="plates" data-chapter>
     <div class="pass__head">
       <header class="head"><span class="kanji jp vert" lang="ja" aria-hidden="true"><span>料</span><span>理</span></span><h2 class="display" data-split>The pass</h2><svg class="brush" viewBox="0 0 300 22" preserveAspectRatio="none" aria-hidden="true"><path d="M4 14 C 60 6, 140 4, 296 10"/></svg><p class="sub">signature plates.</p></header>
-      <p class="pass__note">Photographed in the kitchen. Tap a plate for its tasting notes.</p>
+      <p class="pass__note">Photographed in the kitchen. Tap a plate for the details.</p>
     </div>
     <div class="filters" role="group" aria-label="Filter plates" id="filters">
       <button class="is-on" data-f="all" aria-pressed="true">All <sup>11</sup></button>
@@ -200,7 +200,7 @@
 
   <!-- ============ 04 Contact / inquiry ============ -->
   <section class="chapter contact" id="contact" data-chapter>
-    <header class="head"><span class="kanji jp vert" lang="ja" aria-hidden="true"><span>連</span><span>絡</span></span><h2 class="display" data-split>Get in touch</h2><svg class="brush" viewBox="0 0 300 22" preserveAspectRatio="none" aria-hidden="true"><path d="M4 14 C 60 6, 140 4, 296 10"/></svg><p class="sub">for a tasting, a trial shift or the full CV.</p></header>
+    <header class="head"><span class="kanji jp vert" lang="ja" aria-hidden="true"><span>連</span><span>絡</span></span><h2 class="display" data-split>Get in touch</h2><svg class="brush" viewBox="0 0 300 22" preserveAspectRatio="none" aria-hidden="true"><path d="M4 14 C 60 6, 140 4, 296 10"/></svg><p class="sub">for roles, trial shifts or the full CV.</p></header>
     <div class="contact__grid">
       <div class="contact__direct" data-rise>
         <p class="label">Email</p>
@@ -214,7 +214,7 @@
         <label><span>Name</span><input name="name" autocomplete="name" required></label>
         <label><span>Kitchen or company</span><input name="org" autocomplete="organization"></label>
         <label><span>What it's about</span>
-          <select name="topic"><option>Tasting</option><option>Job or trial shift</option><option>Full CV</option><option>Something else</option></select>
+          <select name="topic"><option>Job opportunity</option><option>Trial shift</option><option>Full CV</option><option>Something else</option></select>
         </label>
         <label class="full"><span>Message</span><textarea name="msg" rows="4" required></textarea></label>
         <button class="btn btn--solid send" type="submit"><span class="send__label">Write the email</span><i class="send__bar" aria-hidden="true"></i></button>
@@ -230,17 +230,17 @@
   <a class="ul" href="#top">Back to top</a>
 </footer>
 
-<!-- ============ Tasting notes drawer ============ -->
+<!-- ============ Plate details drawer ============ -->
 <div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle" hidden>
   <div class="drawer__scrim" data-close></div>
   <article class="drawer__panel">
-    <button class="drawer__x" type="button" data-close aria-label="Close tasting notes">Close</button>
+    <button class="drawer__x" type="button" data-close aria-label="Close plate details">Close</button>
     <figure class="drawer__img"><img id="dImg" alt=""></figure>
     <div class="drawer__body">
       <p class="drawer__no" id="dNo"></p>
       <h3 id="dTitle"></h3>
       <dl class="notes" id="dNotes"></dl>
-      <p class="drawer__foot">Dish names, venue and pairing to be confirmed by the chef.</p>
+      <p class="drawer__foot">Dish names and venue to be confirmed by the chef.</p>
     </div>
   </article>
 </div>
