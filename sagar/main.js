@@ -116,15 +116,36 @@
       /* Preloader -> hero handoff. Curtain is gone by ~1.1s. */
       const intro = gsap.timeline({ defaults: { ease } });
       intro
-        .to(".curtain__name", { yPercent: -105, duration: .55, ease: "power3.out" }, 0)
-        .to(".curtain__rule", { scaleX: 1, duration: .5, ease: "power2.inOut" }, .1)
-        .to(".curtain__name", { yPercent: -210, duration: .35, ease: "power3.in" }, .62)
-        .to("#curtain", { clipPath: "inset(0 0 100% 0)", duration: .5, ease: "power4.inOut" }, .62)
+        // Hanko seal stamps down, then the shoji doors slide apart
+        .to(".curtain__seal", { scale: 1, rotation: -6, duration: .32, ease: "back.out(2.4)" }, .05)
+        .to(".curtain__seal", { opacity: 0, scale: .9, duration: .2 }, .55)
+        .to(".shoji--l", { xPercent: -101, duration: .6, ease: "power3.inOut" }, .55)
+        .to(".shoji--r", { xPercent: 101, duration: .6, ease: "power3.inOut" }, .55)
         .set("#curtain", { display: "none" })
         .from("[data-line]", { yPercent: 110, duration: 1.1, stagger: .09 }, .78)
-        .from("#heroPhoto", { clipPath: "inset(0 0 100% 0)", duration: 1.2, ease: "power4.inOut" }, .62)
+        .from("#heroPhoto", { clipPath: "inset(0 50% 0 50%)", duration: 1.1, ease: "power4.inOut" }, .7)
+        .from(".hero__kana", { clipPath: "inset(0 0 100% 0)", duration: 1, ease: "power2.inOut" }, 1)
         .from("#heroPhoto img", { scale: 1.3, duration: 1.8 }, .62)
         .from("[data-hero]", { y: 24, opacity: 0, duration: .9, stagger: .07 }, .95);
+
+      /* Enso: the red circle is brushed in one stroke */
+      const enso = $("#enso"), L = enso.getTotalLength();
+      gsap.set(enso, { strokeDasharray: L, strokeDashoffset: L });
+      intro.to(enso, { strokeDashoffset: 0, duration: 1.3, ease: "power2.inOut" }, .85);
+      gsap.to(".enso", { rotation: 25, yPercent: -70, ease: "none",
+        scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
+
+      /* Section heads: kanji drop in one by one, a brush stroke is drawn under the heading */
+      $$(".head").forEach((h) => {
+        const tl = gsap.timeline({ scrollTrigger: { trigger: h, start: "top 82%" } });
+        tl.from($$(".kanji span", h), { y: -40, opacity: 0, duration: .7, stagger: .12, ease: "power3.out" });
+        const p = $(".brush path", h);
+        if (p) {
+          const l = p.getTotalLength();
+          gsap.set(p, { strokeDasharray: l, strokeDashoffset: l });
+          tl.to(p, { strokeDashoffset: 0, duration: .9, ease: "power2.inOut" }, .2);
+        }
+      });
 
       /* Hero photo drifts slower than the page */
       gsap.to("#heroPhoto img", { yPercent: 12, scale: 1.06, ease: "none",
@@ -148,7 +169,7 @@
 
       /* Image reveal + inner parallax */
       $$("[data-reveal]").forEach((el) => {
-        gsap.from(el, { clipPath: "inset(0 0 100% 0)", duration: 1.3, ease: "power4.inOut",
+        gsap.from(el, { clipPath: "inset(0 50% 0 50%)", duration: 1.3, ease: "power4.inOut",
           scrollTrigger: { trigger: el, start: "top 80%" } });
         gsap.fromTo($("img", el), { yPercent: -8 }, { yPercent: 0, ease: "none",
           scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true } });
@@ -159,7 +180,7 @@
         start: "top 90%", once: true,
         onEnter: (els) => {
           gsap.from(els, { y: 60, opacity: 0, duration: 1, ease, stagger: .08 });
-          gsap.from(els.map((e) => $(".card__img", e)), { clipPath: "inset(18% 0 0 0)", duration: 1.2, ease, stagger: .08 });
+          gsap.from(els.map((e) => $(".card__img", e)), { clipPath: "inset(0 50% 0 50%)", duration: 1.1, ease: "power4.inOut", stagger: .08 });
         },
       });
 
