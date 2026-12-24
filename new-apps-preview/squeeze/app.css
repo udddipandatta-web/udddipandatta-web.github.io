@@ -10,10 +10,10 @@ h1{display:flex;align-items:center;gap:8px;font-size:22px;font-weight:800;letter
 #word{display:inline-block;animation:sq 1.6s .3s cubic-bezier(.3,0,.1,1) both}@keyframes sq{0%{font-stretch:150%}45%{font-stretch:50%}75%{font-stretch:112%}100%{font-stretch:95%}}
 h2{font-size:21px;font-weight:750;font-stretch:95%;letter-spacing:-.02em;line-height:1.1;margin:26px 0 10px}
 .quiet{min-height:44px;padding:0 2px;border:0;background:none;font-weight:650;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
-.stage{position:sticky;top:0;z-index:2;height:max(57svh,410px);background:var(--green);overflow:hidden}
+.stage{position:sticky;top:0;z-index:2;height:max(58svh,424px);background:var(--green);overflow:hidden}
 #view{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
-header{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:6px 20px 0}
-.answer{position:absolute;left:20px;right:20px;top:52px;pointer-events:none}
+header{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:8px 20px 0}
+.answer{position:absolute;left:20px;right:20px;top:60px;pointer-events:none}
 #big{font-size:clamp(34px,10vw,46px);font-weight:850;line-height:.95;letter-spacing:-.035em;white-space:nowrap;word-spacing:.08em}
 #sub{margin-top:6px;font-size:16px;font-weight:600;line-height:1.22;text-wrap:pretty;max-width:36ch}
 .dim{position:absolute;left:0;top:0;padding:1px 7px 2px;border-radius:5px;background:var(--ink);color:#fff;font-size:15px;font-weight:700;white-space:nowrap;pointer-events:none}

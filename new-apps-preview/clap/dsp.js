@@ -64,10 +64,10 @@ export function pluck(sr) { // a slow broken chord on nylon strings
 const area = (m2, a, under = [.02, .03, .04, .05, .05, .05]) => a.map((v, i) => m2 * Math.max(0, v - under[i]));
 export const SOFT = {
   rug: { name: 'Thick rug', size: '3 by 2 m', max: 4, add: area(6, [.08, .24, .57, .69, .71, .73]) },
-  curtain: { name: 'Heavy curtains', size: 'one window, wall to wall', max: 6, add: area(6.5, [.12, .3, .5, .63, .70, .73]) },
+  curtain: { name: 'Heavy curtains', size: 'across one window', max: 6, add: area(6.5, [.12, .3, .5, .63, .70, .73]) },
   sofa: { name: 'Fabric sofa', size: 'three seats', max: 3, add: area(4, [.49, .66, .80, .88, .82, .70], [0, 0, 0, 0, 0, 0]) },
   shelf: { name: 'Full bookshelf', size: '2 by 1 m of books', max: 6, add: area(2.4, [.3, .4, .4, .35, .3, .3], [0, 0, 0, 0, 0, 0]) },
-  panel: { name: 'Wall panels', size: 'four, 5 cm rockwool', max: 8, add: area(2.9, [.22, .60, .92, .90, .88, .88]) },
+  panel: { name: 'Wall panels', size: 'a set of four', max: 8, add: area(2.9, [.22, .60, .92, .90, .88, .88]) },
   people: { name: 'People', size: 'each one counts', max: 12, add: [.25, .35, .42, .46, .5, .5] },
 };
 export const soakOf = (rt, V) => rt.map(t => .161 * V / t);
