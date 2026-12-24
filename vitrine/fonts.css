@@ -1,8 +1,13 @@
-@font-face{font-family:"EB Garamond";font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/garamond.woff2) format("woff2")}
-@font-face{font-family:"EB Garamond";font-style:italic;font-weight:400 800;font-display:swap;src:url(fonts/garamond-italic.woff2) format("woff2")}
-@font-face{font-family:"Jost";font-style:normal;font-weight:300 700;font-display:swap;src:url(fonts/jost.woff2) format("woff2")}
+/* Vitrine: Basteleur (by Keussel, SIL Open Font License) for the wordmark and headlines, picked by Uddipan on 23 Dec 2026.
+   Everything small stays quiet in Schibsted Grotesk. Titles in other scripts fall back to the phone's own serif. */
+@font-face{font-family:"Basteleur";font-weight:400;font-display:swap;src:url(fonts/basteleur.woff2) format("woff2")}
+@font-face{font-family:"Schibsted Grotesk";font-weight:400 800;font-display:swap;src:url(fonts/schibsted.woff2) format("woff2")}
+/* Midnight and navy walls, ivory text, brushed gold as the one accent. */
 :root{
-  --bg:#14120f;--card:#1d1a16;--ink:#efe8db;--ink-soft:#d3cabb;--muted:#9a9082;--line:#332e27;
-  --accent:#c9a66b;--accent-deep:#b48f52;--on-accent:#17140f;--shadow-tint:rgba(0,0,0,.6);
-  --font-display:"EB Garamond",Georgia,serif;--font-body:"Jost",system-ui,sans-serif;--display-weight:400;--display-track:-.01em;
+  --deep:#0a1628;--navy:#13294b;--ivory:#f4efe6;--gold:#d9bd84;--brass:#b8975a;--ink-dark:#0a1628;
+  --bg:#0a1628;--card:#13294b;--ink:#f4efe6;--ink-soft:#d9d4ca;--muted:#a9b4c6;--line:#22395f;
+  --accent:#d9bd84;--accent-deep:#e6cf9e;--on-accent:#0a1628;--btn-radius:26px;
+  --font-display:"Basteleur","Kohinoor Devanagari","Nirmala UI","Noto Serif Devanagari",Georgia,serif;
+  --font-body:"Schibsted Grotesk","Kohinoor Devanagari","Nirmala UI",system-ui,sans-serif;--font-mono:var(--font-body);
+  --display-weight:400;--display-track:0;
 }

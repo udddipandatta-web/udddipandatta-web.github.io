@@ -1,107 +1,113 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-app="app/">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
-<title>Vitrine · a quiet museum in your pocket</title>
-<meta name="description" content="Vitrine is a free, ad-free museum app: great paintings, prints and sculpture, told plainly, with a one-minute way of looking.">
-<meta property="og:title" content="Vitrine · a quiet museum in your pocket">
-<meta property="og:description" content="Great art without ads or sign-ins. Free.">
+<title>Vitrine: hang your work in a museum</title>
+<meta name="description" content="Photograph what you made, put it in a frame, write its label, and hang it in a museum anyone can visit.">
+<meta property="og:title" content="Hang your work in a museum">
+<meta property="og:description" content="Photograph what you made, put it in a frame, write its label, and hang it in a museum anyone can visit.">
 <meta property="og:image" content="https://vitrine.finelytossed.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:url" content="https://vitrine.finelytossed.com/">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="Vitrine">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#14120f">
+<meta name="theme-color" content="#0a1628">
 <link rel="icon" href="favicon.svg">
+<link rel="preload" href="fonts/basteleur.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="lib/base.css">
-<link rel="stylesheet" href="lib/phone.css">
+<link rel="stylesheet" href="lib/wall.css">
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="nav wrap">
-  <a class="mark" href="./">Vitrine</a>
-  <nav aria-label="Page"><a href="#rooms">Rooms</a><a href="#minute">One minute</a><a href="#film">Film</a></nav>
-  <a class="btn" href="app/">Enter Vitrine</a>
+<header class="nav">
+  <a class="mark" href="./" aria-label="Vitrine"><svg class="logo" viewBox="0 0 200 200" aria-hidden="true"><g style="mix-blend-mode:multiply"><path d="M100 100 C78 60.4 87.9 20.799999999999997 100 12 C112.1 20.799999999999997 122 60.4 100 100Z" fill="#f5c542" opacity="0.55" transform="rotate(0.0 100 100)"/><path d="M100 100 C78 60.4 87.9 20.799999999999997 100 12 C112.1 20.799999999999997 122 60.4 100 100Z" fill="#f5c542" opacity="0.55" transform="rotate(20.0 100 100)"/><path d="M100 100 C78 60.4 87.9 20.799999999999997 100 12 C112.1 20.799999999999997 122 60.4 100 100Z" fill="#f5c542" opacity="0.55" transform="rotate(40.0 100 100)"/><path d="M100 100 C78 60.4 87.9 20.799999999999997 100 12 C112.1 20.799999999999997 122 60.4 100 100Z" fill="#f5c542" opacity="0.55" transform="rotate(60.0 100 100)"/><path d="M100 100 C78 60.4 87.9 20.799999999999997 100 12 C112.1 20.799999999999997 122 60.4 100 100Z" fill="#f5c542" opacity="0.55" transform="rotate(80.0 100 100)"/><path d="M100 100 C78 60.4 87.9 20.799999999999997 100 12 C112.1 20.799999999999997 122 60.4 100 100Z" fill="#f5c542" opacity="0.55" transform="rotate(100.0 100 100)"/><path d="M100 100 C78 60.4 87.9 20.799999999999997 100 12 C112.1 20.799999999999997 122 60.4 100 100Z" fill="#f5c542" opacity="0.55" transform="rotate(120.0 100 100)"/><path d="M100 100 C78 60.4 87.9 20.799999999999997 100 12 C112.1 20.799999999999997 122 60.4 100 100Z" fill="#f5c542" opacity="0.55" transform="rotate(140.0 100 100)"/><path d="M100 100 C78 60.4 87.9 20.799999999999997 100 12 C112.1 20.799999999999997 122 60.4 100 100Z" fill="#f5c542" opacity="0.55" transform="rotate(160.0 100 100)"/><path d="M100 100 C78 60.4 87.9 20.799999999999997 100 12 C112.1 20.799999999999997 122 60.4 100 100Z" fill="#f5c542" opacity="0.55" transform="rotate(180.0 100 100)"/><path d="M100 100 C78 60.4 87.9 20.799999999999997 100 12 C112.1 20.799999999999997 122 60.4 100 100Z" fill="#f5c542" opacity="0.55" transform="rotate(200.0 100 100)"/><path d="M100 100 C78 60.4 87.9 20.799999999999997 100 12 C112.1 20.799999999999997 122 60.4 100 100Z" fill="#f5c542" opacity="0.55" transform="rotate(220.0 100 100)"/><path d="M100 100 C78 60.4 87.9 20.799999999999997 100 12 C112.1 20.799999999999997 122 60.4 100 100Z" fill="#f5c542" opacity="0.55" transform="rotate(240.0 100 100)"/><path d="M100 100 C78 60.4 87.9 20.799999999999997 100 12 C112.1 20.799999999999997 122 60.4 100 100Z" fill="#f5c542" opacity="0.55" transform="rotate(260.0 100 100)"/><path d="M100 100 C78 60.4 87.9 20.799999999999997 100 12 C112.1 20.799999999999997 122 60.4 100 100Z" fill="#f5c542" opacity="0.55" transform="rotate(280.0 100 100)"/><path d="M100 100 C78 60.4 87.9 20.799999999999997 100 12 C112.1 20.799999999999997 122 60.4 100 100Z" fill="#f5c542" opacity="0.55" transform="rotate(300.0 100 100)"/><path d="M100 100 C78 60.4 87.9 20.799999999999997 100 12 C112.1 20.799999999999997 122 60.4 100 100Z" fill="#f5c542" opacity="0.55" transform="rotate(320.0 100 100)"/><path d="M100 100 C78 60.4 87.9 20.799999999999997 100 12 C112.1 20.799999999999997 122 60.4 100 100Z" fill="#f5c542" opacity="0.55" transform="rotate(340.0 100 100)"/><path d="M100 100 C82 70.3 90.1 40.6 100 34 C109.9 40.6 118 70.3 100 100Z" fill="#e8962a" opacity="0.5" transform="rotate(10.0 100 100)"/><path d="M100 100 C82 70.3 90.1 40.6 100 34 C109.9 40.6 118 70.3 100 100Z" fill="#e8962a" opacity="0.5" transform="rotate(30.0 100 100)"/><path d="M100 100 C82 70.3 90.1 40.6 100 34 C109.9 40.6 118 70.3 100 100Z" fill="#e8962a" opacity="0.5" transform="rotate(50.0 100 100)"/><path d="M100 100 C82 70.3 90.1 40.6 100 34 C109.9 40.6 118 70.3 100 100Z" fill="#e8962a" opacity="0.5" transform="rotate(70.0 100 100)"/><path d="M100 100 C82 70.3 90.1 40.6 100 34 C109.9 40.6 118 70.3 100 100Z" fill="#e8962a" opacity="0.5" transform="rotate(90.0 100 100)"/><path d="M100 100 C82 70.3 90.1 40.6 100 34 C109.9 40.6 118 70.3 100 100Z" fill="#e8962a" opacity="0.5" transform="rotate(110.0 100 100)"/><path d="M100 100 C82 70.3 90.1 40.6 100 34 C109.9 40.6 118 70.3 100 100Z" fill="#e8962a" opacity="0.5" transform="rotate(130.0 100 100)"/><path d="M100 100 C82 70.3 90.1 40.6 100 34 C109.9 40.6 118 70.3 100 100Z" fill="#e8962a" opacity="0.5" transform="rotate(150.0 100 100)"/><path d="M100 100 C82 70.3 90.1 40.6 100 34 C109.9 40.6 118 70.3 100 100Z" fill="#e8962a" opacity="0.5" transform="rotate(170.0 100 100)"/><path d="M100 100 C82 70.3 90.1 40.6 100 34 C109.9 40.6 118 70.3 100 100Z" fill="#e8962a" opacity="0.5" transform="rotate(190.0 100 100)"/><path d="M100 100 C82 70.3 90.1 40.6 100 34 C109.9 40.6 118 70.3 100 100Z" fill="#e8962a" opacity="0.5" transform="rotate(210.0 100 100)"/><path d="M100 100 C82 70.3 90.1 40.6 100 34 C109.9 40.6 118 70.3 100 100Z" fill="#e8962a" opacity="0.5" transform="rotate(230.0 100 100)"/><path d="M100 100 C82 70.3 90.1 40.6 100 34 C109.9 40.6 118 70.3 100 100Z" fill="#e8962a" opacity="0.5" transform="rotate(250.0 100 100)"/><path d="M100 100 C82 70.3 90.1 40.6 100 34 C109.9 40.6 118 70.3 100 100Z" fill="#e8962a" opacity="0.5" transform="rotate(270.0 100 100)"/><path d="M100 100 C82 70.3 90.1 40.6 100 34 C109.9 40.6 118 70.3 100 100Z" fill="#e8962a" opacity="0.5" transform="rotate(290.0 100 100)"/><path d="M100 100 C82 70.3 90.1 40.6 100 34 C109.9 40.6 118 70.3 100 100Z" fill="#e8962a" opacity="0.5" transform="rotate(310.0 100 100)"/><path d="M100 100 C82 70.3 90.1 40.6 100 34 C109.9 40.6 118 70.3 100 100Z" fill="#e8962a" opacity="0.5" transform="rotate(330.0 100 100)"/><path d="M100 100 C82 70.3 90.1 40.6 100 34 C109.9 40.6 118 70.3 100 100Z" fill="#e8962a" opacity="0.5" transform="rotate(350.0 100 100)"/></g><circle cx="100" cy="100" r="17" fill="#f4efe6"/></svg><span>vitrine</span></a>
+  <nav aria-label="Page"><a href="#how">How it works</a><a href="#rooms">Rooms</a><a href="terms.html#rules">House rules</a></nav>
+  <span class="nav-r"><button type="button" class="sound" id="sound" data-src="sound/waltz.mp3" aria-label="Turn music off"><i></i><i></i><i></i><i></i></button><a class="btn small" href="app/">Enter</a></span>
 </header>
 
 <main id="main">
-  <section class="zoom" id="zoom">
-    <div class="zoom-stage">
-      <div class="zoom-copy wrap">
-        <p class="kick" data-reveal>A museum app · free, no ads</p>
-        <h1 data-reveal="lines">Great art, and nothing in the way of it.</h1>
-      </div>
-      <figure class="zoom-frame" id="zoom-frame">
-        <img src="art/starry.jpg" alt="The Starry Night by Vincent van Gogh">
-      </figure>
-      <figcaption class="zoom-cap" id="zoom-cap"><em>The Starry Night</em><span>Vincent van Gogh, 1889. Painted from memory at the asylum in Saint-Rémy.</span></figcaption>
-    </div>
-  </section>
-
-  <section class="rooms" id="rooms">
-    <div class="wrap">
-      <h2 data-reveal="lines">Three rooms. Fourteen works to start, told in a paragraph each.</h2>
-      <div class="room-rows">
-        <a class="room-row" href="app/#/room/Paintings"><span class="ri"><img src="art/kiss.jpg" alt="The Kiss by Gustav Klimt" loading="lazy"></span><span class="rt"><b>Paintings</b><small>Vermeer, Leonardo, Klimt, Monet, Ravi Varma</small></span></a>
-        <a class="room-row" href="app/#/room/Prints"><span class="ri"><img src="art/redfuji.jpg" alt="Fine Wind, Clear Morning by Hokusai" loading="lazy"></span><span class="rt"><b>Prints</b><small>Hokusai’s views of Mount Fuji</small></span></a>
-        <a class="room-row" href="app/#/room/Sculpture"><span class="ri"><img src="art/milo.jpg" alt="Venus de Milo" loading="lazy"></span><span class="rt"><b>Sculpture</b><small>Venus de Milo, more coming</small></span></a>
+  <section class="hero" aria-labelledby="hero-h">
+    <div class="hero-copy">
+      <h1 id="hero-h">Hang your work in a museum.</h1>
+      <div class="hero-side">
+        <p>Photograph what you made, put it in a frame and write its label. It hangs where anyone can walk up to it.</p>
+        <div class="row"><a class="btn" href="app/#/hang">Hang a work</a><a class="link" href="app/#/rooms">Walk the rooms</a></div>
       </div>
     </div>
+    <div class="three" id="three"></div>
   </section>
 
-  <section class="minute" id="minute">
-    <div class="minute-in">
-      <img src="art/milkmaid.jpg" alt="The Milkmaid by Johannes Vermeer" class="minute-img">
-      <div class="minute-copy">
-        <p class="kick">One minute</p>
-        <h2>Look for sixty seconds.</h2>
-        <ol class="prompts" id="prompts">
-          <li>Where does the light come from?</li>
-          <li>Find the brightest spot. Now the darkest.</li>
-          <li>Look at the bread. It glitters.</li>
-          <li>What is happening just outside the frame?</li>
-          <li>That’s a minute. Stay as long as you like.</li>
-        </ol>
+  <section class="make" id="how" aria-labelledby="how-h">
+    <div class="make-view">
+      <div class="st-wall"></div>
+      <div class="make-text">
+        <h2 id="how-h">From your table to the wall</h2>
+        <div class="says"><div class="say"><h3>Take a photo of it</h3><p>Lay it on the table, or lean it against a wall. Any phone will do, and it doesn’t matter if you’re a little off to one side.</p></div><div class="say"><h3>Pull it straight</h3><p>Drag the corners to the edges of your work. The photo turns flat, as if you’d stood right in front of it.</p></div><div class="say"><h3>Pick a frame</h3><p>Gold leaf, black, walnut, gallery white, thin brass, or none at all. Add a mount if it needs room to breathe.</p></div><div class="say"><h3>Write its label</h3><p>The title, your name, what it’s made of, and what you’d say to someone standing in front of it.</p></div><div class="say"><h3>Hang it</h3><p>It goes up on a wall of your own. When you’re ready, show it to everyone.</p></div></div>
+      </div>
+      <div class="stage" id="stage" role="img" aria-label="A painting of a blue jug and two pears, photographed at an angle on a table, is pulled straight, framed in walnut, labelled and lit on a dark blue wall.">
+        <img class="st-photo" src="how/table.webp" width="1120" height="1400" alt="">
+        <div class="st-pool"></div>
+        <div class="st-lamp lamp"></div>
+        <div class="st-frame"><i></i><i></i><i></i><i></i></div>
+        <div class="st-mount"></div>
+        <img class="st-flat" src="how/flat.webp" width="960" height="1200" alt="">
+        <div class="st-shade"></div>
+        <svg class="st-lines"><polygon/><g></g></svg>
+        <div class="st-label plaque"><b>Blue Jug, Two Pears</b><span>Your name, 2026</span></div>
       </div>
     </div>
   </section>
 
-  <section class="wall">
+  <section class="drawer" aria-labelledby="drawer-h">
     <div class="wrap">
-      <h2 data-reveal="lines">Save what stops you. Write down why.</h2>
-      <p class="sub" data-reveal>Your saved works and notes live on your phone. No account, no feed, no one counting likes.</p>
-      <div class="wall-grid" id="wall-grid"></div>
+      <div><h2 id="drawer-h">Most of what people make never gets a wall.</h2>
+      <p>The watercolour in a drawer. The quilt that took a winter. The cake that was gone by nine. Museums can’t hang everything, so this one keeps adding rooms.</p></div>
+      <div class="drawer-pic" id="drawer-pic"></div>
     </div>
   </section>
 
-  <section class="film" id="film">
+  <section class="rooms" id="rooms" aria-labelledby="rooms-h">
+    <div class="wrap"><h2 id="rooms-h">Every maker gets a room.</h2><p class="lede">Step inside, walk along the wall, and stop wherever something stops you.</p><div class="doors" id="doors"></div></div>
+  </section>
+
+  <section class="quiet-house" aria-labelledby="house-h">
     <div class="wrap">
-      <h2 data-reveal="lines">Vitrine, in forty seconds.</h2>
-      <video controls playsinline preload="none" poster="film-poster.jpg" src="vitrine-film.mp4"></video>
+      <h2 id="house-h">Quiet, like a museum should be</h2>
+      <dl>
+        <div><dt>Someone looks first</dt><dd>The curator sees every work before it goes on public view.</dd></div>
+        <div><dt>Nobody keeps score</dt><dd>There are no likes, no follower counts and no adverts.</dd></div>
+        <div><dt>Your work stays yours</dt><dd>Take it down whenever you like, and its pictures are deleted from the museum.</dd></div>
+        <div><dt>No password</dt><dd>Your room opens with a secret link that lives on your phone.</dd></div>
+      </dl>
     </div>
   </section>
 
-  <section class="end">
-    <div class="wrap">
-      <h2 data-reveal="chars">The galleries are open.</h2>
-      <a class="btn" href="app/" data-reveal>Enter Vitrine</a>
-    </div>
+  <section class="space dark" id="space" aria-labelledby="space-h">
+    <div id="space-frame"></div>
+    <div class="space-copy"><h2 id="space-h">There’s a space on the wall.</h2><a class="btn" href="app/#/hang">Hang a work</a></div>
   </section>
 </main>
 
 <footer class="foot">
-  <div class="wrap"><span>Vitrine, made by <a href="https://finelytossed.com">Finely Tossed</a>. Images: public domain works via Wikimedia Commons.</span><nav><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></nav></div>
+  <div class="wrap"><span>Vitrine is made by <a href="https://finelytossed.com">Finely Tossed</a>, India.</span><nav aria-label="About"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></nav></div>
 </footer>
 
 <script src="lib/gsap.min.js"></script>
 <script src="lib/ScrollTrigger.min.js"></script>
-<script src="lib/SplitText.min.js"></script>
 <script src="lib/lenis.min.js"></script>
 <script src="lib/motion.js"></script>
 <script src="works.js"></script>
+<script src="rooms.js"></script>
+<script src="app/api.js"></script>
+<script src="app/wall.js"></script>
+<script src="app/museum.js"></script>
 <script src="site.js"></script>
+<script src="lib/sound.js"></script>
 </body>
 </html>

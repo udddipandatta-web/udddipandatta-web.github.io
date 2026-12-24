@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "vitrine-museum",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "account_id": "d0e361ecefdcfd3c2567ec4a7617cd50",
+  "workers_dev": false,
+  "preview_urls": false,
+  // Only these two paths come here. Everything else on the host stays with finelytossed-sites.
+  "routes": [
+    { "pattern": "vitrine.finelytossed.com/api/*", "zone_name": "finelytossed.com" },
+    { "pattern": "vitrine.finelytossed.com/r/*", "zone_name": "finelytossed.com" }
+  ],
+  "d1_databases": [{ "binding": "DB", "database_name": "vitrine-museum", "database_id": "2712f929-4807-4ada-b369-b7db92f002ee" }],
+  "kv_namespaces": [{ "binding": "PICS", "id": "23dfa1ab5d844a1abdff9db4784a89e0" }],
+  "ratelimits": [
+    { "name": "WRITES", "namespace_id": "7101", "simple": { "limit": 30, "period": 60 } },
+    { "name": "READS", "namespace_id": "7102", "simple": { "limit": 900, "period": 60 } }
+  ],
+  "triggers": { "crons": ["17 21 * * *"] },
+  // Secrets, set with `wrangler secret put`: DESK_HASH, SALT and TURNSTILE_SECRET. Optional, for email alerts: RESEND_KEY and ALERT_TO.
+  "vars": { "TURNSTILE_KEY": "0x4AAAAAAG_LRvFSZoOeg3CM" },
+  // Errors are logged. Visits are not, so no visitor's address is kept.
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } }
+}

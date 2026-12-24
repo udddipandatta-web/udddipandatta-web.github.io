@@ -1,0 +1,70 @@
+/* The gallery wall, shared by the website, the app and the curator's desk: frames, picture lights, labels and the rooms you look into. */
+.on-wall{background-color:var(--wall,#17315a)}
+
+/* A hung picture. --r is width/height, --maxw and --maxh the space it may take up. */
+.hung{--fw:13px;--mw:0px;--maxw:74vw;--maxh:46svh;
+  --iw:min(calc(var(--maxw) - 2*var(--fw) - 2*var(--mw)),calc((var(--maxh) - 2*var(--fw) - 2*var(--mw))*var(--r)));
+  position:relative;margin:0;display:flex;flex-direction:column;align-items:center;width:max-content;max-width:100%}
+.hung[data-mount="1"]{--mw:calc(var(--maxw)*.045)}
+.hung[data-mount="2"]{--mw:calc(var(--maxw)*.1)}
+.frame{--f1:#e6cf9a;--f2:#b8975a;--f3:#87693a;--f4:#cfb076;--lip:#5f4826;
+  position:relative;display:block;border:var(--fw) solid;border-color:var(--f1) var(--f2) var(--f3) var(--f4);
+  outline:1.5px solid rgba(255,244,214,.42);outline-offset:calc(var(--fw)*-.5);
+  box-shadow:0 2px 3px rgba(1,6,14,.45),0 calc(var(--fw)*1.9) calc(var(--fw)*2.3) calc(var(--fw)*-.9) rgba(1,6,14,.85);text-decoration:none;color:inherit}
+.mount{display:block;padding:var(--mw);background:#f6f2ea}
+.frame img{display:block;width:var(--iw);height:auto;aspect-ratio:var(--r);object-fit:cover;background:#0d1b32}
+.hung:not([data-mount="0"]) .frame img{box-shadow:0 0 0 1px #cfc6b4,-1px -1px 0 1px #b9ae99}
+/* the lip of the moulding, and the shadow it throws on the picture */
+.frame::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;box-shadow:inset 0 0 0 1.5px var(--lip),inset 0 5px 9px rgba(1,6,14,.42)}
+/* unlit pictures sit in the dark until their lamp comes on */
+.frame::after{content:"";position:absolute;inset:calc(var(--fw)*-1 - 1px);z-index:2;pointer-events:none;background:#040a14;opacity:0;transition:opacity .9s cubic-bezier(.4,0,.2,1)}
+.hung[data-frame="black"] .frame{--f1:#454a54;--f2:#1f232a;--f3:#0c0e11;--f4:#30343c;--lip:#c4a566;outline-color:rgba(255,255,255,.1)}
+.hung[data-frame="walnut"] .frame{--f1:#936a4c;--f2:#5f402c;--f3:#3d281a;--f4:#7c563d;--lip:#26180f;outline-color:rgba(255,226,196,.16)}
+.hung[data-frame="white"] .frame{--f1:#fff;--f2:#dde2e8;--f3:#b9c2cd;--f4:#eef1f5;--lip:#a6b0bd;outline-color:rgba(12,26,48,.09)}
+.hung[data-frame="brass"]{--fw:5px}
+.hung[data-frame="brass"] .frame{outline:0}
+.hung[data-frame="none"]{--fw:0px}
+.hung[data-frame="none"] .frame{outline:0;box-shadow:0 2px 3px rgba(1,6,14,.5),0 24px 30px -14px rgba(1,6,14,.9)}
+.hung[data-frame="none"] .frame::before{box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+
+/* The picture light: a brass bar on an arm, and the warm pool it throws on the wall. */
+.lamp{position:relative;width:min(44%,150px);height:8px;margin-bottom:14px;border-radius:5px;background:linear-gradient(#f3e2b4,#cdac6b 52%,#8f7040);flex:none}
+.lamp::after{content:"";position:absolute;left:50%;top:7px;width:3px;height:16px;margin-left:-1.5px;background:linear-gradient(90deg,#cdac6b,#8f7040)}
+.lamp::before{content:"";position:absolute;left:6%;right:6%;top:5px;height:9px;border-radius:50%;background:#ffeec4;filter:blur(5px);opacity:1;transition:opacity .9s}
+.pool{position:absolute;left:50%;top:-12%;width:175%;height:118%;translate:-50% 0;pointer-events:none;transition:opacity .9s cubic-bezier(.4,0,.2,1);
+  background:radial-gradient(closest-side at 50% 40%,rgba(255,231,184,.52),rgba(255,231,184,.41) 22%,rgba(255,231,184,.25) 44%,rgba(255,231,184,.115) 66%,rgba(255,231,184,.035) 85%,rgba(255,231,184,0))}
+.hung>*{position:relative}
+.hung>.pool{position:absolute}
+.dark .frame::after{opacity:.56}
+.dark .pool,.dark .lamp::before{opacity:0}
+.lamp{transition:opacity .9s}.dark .lamp{opacity:.6}
+
+/* A frame with nothing in it yet */
+.empty-frame{display:grid;place-items:center;width:var(--iw);aspect-ratio:var(--r);background:color-mix(in oklab,var(--wall,#17315a),#000 34%);color:var(--ink-soft);font-size:15px;text-align:center}
+
+/* The label beside a work, printed on ivory card. */
+.plaque{display:block;width:max-content;max-width:min(230px,100%);margin-top:20px;align-self:flex-start;padding:9px 12px 10px;background:var(--ivory);color:var(--ink-dark);font:400 13px/1.38 var(--font-body);text-decoration:none;text-align:left;box-shadow:0 2px 4px rgba(1,6,14,.45);transition:opacity .9s}
+.plaque b{display:block;font-weight:700;font-size:14px;line-height:1.28;overflow-wrap:anywhere}
+.plaque span{display:block;margin-top:2px;color:#40506b;overflow-wrap:anywhere}
+.dark .plaque{opacity:.45}
+
+/* Looking into a room: five planes in perspective. */
+.box{position:relative;display:block;container-type:size;overflow:hidden;aspect-ratio:16/10.4;perspective:150cqw;perspective:calc(100cqw*1.5);perspective-origin:var(--px,50%) var(--py,44%);background:#050b15}
+.scene,.scene>*{position:absolute;display:block}
+.scene{inset:0;transform-style:preserve-3d;transform:translateZ(0)}
+.scene{--d:74cqw;--w0:var(--wall,#17315a)}
+.pl-back{inset:0;transform:translateZ(calc(var(--d)*-1));background:radial-gradient(62% 74% at 50% 44%,color-mix(in oklab,var(--w0),#ffe7b8 26%),color-mix(in oklab,var(--w0),#ffe7b8 9%) 58%,var(--w0));display:flex!important;align-items:center;justify-content:center;gap:5cqw;padding-bottom:7cqh}
+.pl-left,.pl-right{top:0;height:100%;width:var(--d);background:linear-gradient(90deg,color-mix(in oklab,var(--w0),#000 46%),color-mix(in oklab,var(--w0),#000 16%));display:flex!important;align-items:center;justify-content:center;padding-bottom:7cqh}
+.pl-left{left:0;transform-origin:0 50%;transform:rotateY(90deg)}
+.pl-right{right:0;transform-origin:100% 50%;transform:rotateY(-90deg);background:linear-gradient(270deg,color-mix(in oklab,var(--w0),#000 46%),color-mix(in oklab,var(--w0),#000 16%))}
+.pl-floor{left:0;width:100%;height:var(--d);bottom:0;transform-origin:50% 100%;transform:rotateX(90deg);background:radial-gradient(70% 60% at 50% 0,rgba(255,231,184,.16),rgba(255,231,184,.06) 50%,rgba(255,231,184,0)),linear-gradient(color-mix(in oklab,var(--w0),#000 26%),color-mix(in oklab,var(--w0),#000 58%))}
+.pl-ceil{left:0;width:100%;height:var(--d);top:0;transform-origin:50% 0;transform:rotateX(-90deg);background:linear-gradient(color-mix(in oklab,var(--w0),#000 72%),color-mix(in oklab,var(--w0),#000 44%))}
+.scene .mini{display:block;flex:none;border:max(3px,1.15cqw) solid;border-color:#e6cf9a #b8975a #87693a #cfb076;box-shadow:0 1.4cqw 2.4cqw -.6cqw rgba(1,6,14,.8)}
+.scene .mini img{display:block;height:var(--mh,38cqh);width:auto;aspect-ratio:var(--r);object-fit:cover}
+.scene .mini[data-frame="black"]{border-color:#454a54 #1f232a #0c0e11 #30343c}
+.scene .mini[data-frame="walnut"]{border-color:#936a4c #5f402c #3d281a #7c563d}
+.scene .mini[data-frame="white"]{border-color:#fff #dde2e8 #b9c2cd #eef1f5}
+.scene .mini[data-frame="brass"]{border-width:2px}
+.scene .mini[data-frame="none"]{border-width:0}
+
+@media (prefers-reduced-motion:reduce){.frame::after,.pool,.lamp::before,.plaque{transition:none}}
