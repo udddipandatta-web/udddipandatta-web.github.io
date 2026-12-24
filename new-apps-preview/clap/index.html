@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clap</title>
+<meta name="claude:search" content="Clap measures how echoey a room is from one hand clap. It listens through the microphone, times how long the echo takes to die away, and draws the sound as a sheet of red velvet in 3D. Add a rug, curtains or a bookshelf and hear the same voice in the room before and after. Also known as a room echo, reverb time or RT60 meter.">
+<meta name="description" content="Clap once. See how long your room holds the echo, and hear what a rug would do.">
+<meta name="theme-color" content="#d91c41">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="app">
+  <section class="stage" aria-label="Your room’s echo">
+    <canvas id="cloth" aria-hidden="true"></canvas>
+    <header>
+      <h1><svg viewBox="0 0 32 32" aria-hidden="true" id="mark"><path d="M14.500 4v24A12 12 0 0 1 14.500 4z"/><path d="M17.500 4v24A12 12 0 0 0 17.500 4z"/></svg>Clap</h1>
+      <span id="room"></span>
+    </header>
+    <div class="answer"><p id="big" aria-live="polite"><span id="num"></span><small id="was"></small></p><p id="sub" aria-live="polite"></p></div>
+    <span class="tick" id="t0">clap</span><span class="tick" id="t1">½ s</span><span class="tick" id="t2">1 s</span><span class="tick" id="t3">2 s</span><span class="tick" id="lo">low notes</span><span class="tick" id="hi">high notes</span>
+    <div class="bar"><button type="button" id="mic" class="main">Measure my room</button><label class="file" id="fl"><input type="file" id="file" accept="audio/*,video/*">or use a recording of a clap</label></div>
+  </section>
+  <section class="panel">
+    <h2>Hear it</h2>
+    <div class="ab" id="ab"><button type="button" data-v="0">Now</button><button type="button" data-v="1">With soft things</button></div>
+    <div class="src" id="src"><button type="button" data-s="voice">Voice</button><button type="button" data-s="guitar">Guitar</button><button type="button" data-s="clap">Clap</button></div>
+    <h2>What’s the room for?</h2>
+    <div class="uses" id="uses"></div>
+    <div class="tip" id="tip"></div>
+    <div class="hd"><h2>Put in soft things</h2><button type="button" class="quiet" id="none">Take all out</button></div>
+    <div id="soft"></div>
+    <h2>Size of the room</h2>
+    <div class="three" id="size"></div>
+    <h2>What hangs on</h2>
+    <div id="bands"></div>
+    <h2>No room handy?</h2>
+    <div class="rooms" id="rooms"></div>
+    <p class="note">For a true reading: windows shut, fan off, stand in the middle and clap once, hard. Sound is measured on this device and never leaves it.</p>
+  </section>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

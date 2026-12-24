@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nightwatt</title>
+<meta name="claude:search" content="Nightwatt is a power cut planner. A rendered cutaway house at night shows which lamps, fans and machines are running on the home inverter; tap things in the house or drag their switch-off times and it works out what time the battery gives up and what to switch off to reach morning. Also known as an inverter battery backup time calculator.">
+<meta name="description" content="Plan a power cut. See what time your inverter battery runs out, and what to switch off to reach morning.">
+<meta name="theme-color" content="#07212a">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="app">
+  <section class="stage" aria-label="The house tonight">
+    <canvas id="house"></canvas>
+    <canvas id="fans" aria-hidden="true"></canvas>
+    <div id="hot"></div>
+    <header>
+      <h1><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 29V13.5L16 4l13 9.5V29z" fill="#ffd257"/><path d="M18.2 9.5 10 19.4h5.2L13.4 27l8.6-10.6h-5.4z" fill="#07212a"/></svg>Nightwatt</h1>
+      <button id="open-battery" type="button" class="quiet"></button>
+    </header>
+    <div class="answer" aria-live="polite">
+      <p id="big"></p>
+      <p id="sub"></p>
+    </div>
+    <p id="toast" role="status"></p>
+  </section>
+
+  <section class="panel" aria-label="Plan">
+    <div class="when">
+      <label>Power goes <input type="time" id="start" step="900"></label>
+      <label>Last until <input type="time" id="goal" step="900"></label>
+    </div>
+    <div class="curve">
+      <svg id="curve" aria-hidden="true" preserveAspectRatio="none"></svg>
+      <input type="range" id="play" min="0" max="100" step="1" aria-label="Look ahead through the night">
+      <output id="at"></output>
+    </div>
+    <div id="advice"></div>
+    <div class="rowhead"><h2>What’s running</h2><p>Drag to set when it goes off</p></div>
+    <div id="rows"></div>
+    <div class="live">
+      <button id="live" type="button" class="main"></button>
+      <button id="open-log" type="button" class="quiet">Past cuts</button>
+    </div>
+    <p class="note">Times are estimates. An old battery or a hot room can take an hour off them.</p>
+  </section>
+</div>
+
+<dialog id="battery" aria-labelledby="bt">
+  <form method="dialog">
+    <div class="dh"><h2 id="bt">Your battery</h2><button class="quiet" value="ok">Done</button></div>
+    <fieldset><legend>Type</legend><div class="seg" id="type">
+      <label><input type="radio" name="type" value="tubular">Tubular</label>
+      <label><input type="radio" name="type" value="flat">Flat plate</label>
+      <label><input type="radio" name="type" value="lithium">Lithium</label>
+    </div></fieldset>
+    <label class="sl">Size <output id="ah-o"></output><input type="range" id="ah" min="40" max="260" step="10"></label>
+    <fieldset><legend>How many, joined together</legend><div class="seg" id="count">
+      <label><input type="radio" name="count" value="1">One</label>
+      <label><input type="radio" name="count" value="2">Two</label>
+      <label><input type="radio" name="count" value="4">Four</label>
+    </div></fieldset>
+    <label class="sl">Age <output id="age-o"></output><input type="range" id="age" min="0" max="8" step="0.5"></label>
+    <label class="sl">Charge right now <output id="soc-o"></output><input type="range" id="soc" min="20" max="100" step="5"></label>
+    <label class="sl">Inverter <output id="va-o"></output><input type="range" id="va" min="400" max="3500" step="50"></label>
+    <h3>Tonight’s plan on a new battery</h3>
+    <div id="compare"></div>
+  </form>
+</dialog>
+
+<dialog id="item" aria-labelledby="it">
+  <form method="dialog">
+    <div class="dh"><h2 id="it"></h2><button class="quiet" value="ok">Done</button></div>
+    <label class="sl">Uses <output id="w-o"></output><input type="range" id="w" min="1" max="2000" step="1"></label>
+    <div id="presets" class="presets"></div>
+    <p id="item-note"></p>
+  </form>
+</dialog>
+
+<dialog id="log" aria-labelledby="lt">
+  <form method="dialog">
+    <div class="dh"><h2 id="lt">Past cuts</h2><button class="quiet" value="ok">Done</button></div>
+    <div id="log-list"></div>
+  </form>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>

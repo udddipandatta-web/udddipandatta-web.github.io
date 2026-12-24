@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Squeeze</title>
+<meta name="claude:search" content="Squeeze works out whether a sofa, bed, fridge or wardrobe will go through a door, round a hallway corner or into a lift, and shows how to carry it. It searches every position and angle, then plays the move in 3D with step by step instructions and the gap left on each side. Also known as a furniture fit checker or sofa door calculator.">
+<meta name="description" content="Will the sofa go through the door? Type the sizes and watch how to carry it in.">
+<meta name="theme-color" content="#17a864">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="app">
+  <section class="stage" aria-label="The move">
+    <canvas id="view" aria-label="3D view of the way in, with the thing being carried through it"></canvas>
+    <header>
+      <h1><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 3h8v26H2zM22 3h8v26h-8z" fill="#04281a"/><path d="M12 6.500a3 3 0 0 1 3-3h2a3 3 0 0 1 3 3v19a3 3 0 0 1-3 3h-2a3 3 0 0 1-3-3z" fill="#ff8fbc"/></svg><span id="word">Squeeze</span></h1>
+      <button type="button" id="unit" class="quiet"></button>
+    </header>
+    <div class="answer" aria-live="polite"><p id="big"></p><p id="sub"></p></div>
+    <span class="dim" id="g0" hidden></span><span class="dim" id="g1" hidden></span>
+    <div class="play"><button type="button" id="go" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="go-i" d="M6 4l14 8-14 8z"/></svg></button><input type="range" id="at" min="0" max="1000" value="0" aria-label="Move through the carry"></div>
+  </section>
+  <section class="panel">
+    <div id="fix"></div>
+    <div id="how"><h2>How to carry it</h2><ol id="steps"></ol></div>
+    <h2>What’s coming in</h2>
+    <div class="things" id="things"></div>
+    <div class="two" id="sizes"></div>
+    <h2>The way in</h2>
+    <div class="ways" id="ways"></div>
+    <div class="two" id="place"></div>
+    <fieldset id="hinge"><legend>The door itself</legend><div class="seg">
+      <label><input type="radio" name="hinge" value="left">Hinges left</label><label><input type="radio" name="hinge" value="right">Hinges right</label><label><input type="radio" name="hinge" value="off">Taken off</label></div></fieldset>
+    <p class="note">Measure the narrowest part: the door opening without its frame, the hall between skirting boards, the sofa with its feet on.</p>
+  </section>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
