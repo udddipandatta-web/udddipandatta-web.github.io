@@ -206,7 +206,7 @@ body > main > section { position: relative; }
 .rail__bar { height: 26px; margin-top: clamp(36px, 6vh, 72px); background: linear-gradient(#f3f3f1, #a9abad 38%, #6b6d70 62%, #c6c8ca); }
 .rail__track { display: flex; gap: clamp(20px, 3vw, 56px); padding: 0 var(--pad); }
 .ticket { flex: 0 0 clamp(290px, 31vw, 460px); background: var(--bone); color: var(--ink); padding: 34px 30px 48px; margin-top: -10px; min-height: clamp(300px, 42vh, 420px); transform-origin: 50% 0; transform: rotate(var(--sw, 0deg)); --t: 9px; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), 95% 100%, 90% calc(100% - 10px), 85% 100%, 80% calc(100% - 10px), 75% 100%, 70% calc(100% - 10px), 65% 100%, 60% calc(100% - 10px), 55% 100%, 50% calc(100% - 10px), 45% 100%, 40% calc(100% - 10px), 35% 100%, 30% calc(100% - 10px), 25% 100%, 20% calc(100% - 10px), 15% 100%, 10% calc(100% - 10px), 5% 100%, 0 calc(100% - 10px)); }
-.ticket__n { font: 400 clamp(64px, 6vw, 104px)/.9 var(--serif); color: var(--coral); letter-spacing: -.04em; }
+.ticket__n { font: 400 clamp(64px, 6vw, 104px)/.9 var(--serif); color: var(--green); letter-spacing: -.04em; }
 .ticket h3 { font-size: clamp(28px, 2.4vw, 38px); margin: 22px 0 10px; }
 @media (min-width: 861px) {
   .js .rail.is-live { height: 230vh; }
