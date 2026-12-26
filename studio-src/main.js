@@ -19,15 +19,26 @@ if (!calm && mouse) {
   gsap.ticker.add((t) => lenis.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
 }
+window.__go = (y) => (lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : scrollTo({ top: y, behavior: "auto" }));
 const goTo = (y) => (lenis ? lenis.scrollTo(y) : scrollTo({ top: y, behavior: calm ? "auto" : "smooth" }));
 
 /* header hides on the way down, returns on the way up */
 const nav = $("#nav");
 let last = 0;
+// over the pinned hero there is nothing for the bar to cover, so it stays clear and the steam can rise past it
+const live = document.documentElement.classList.contains("live") && $("#hero");
+const clear = () => (live && wide.matches ? live.offsetHeight - innerHeight : 40);
+const menu = $("#menuBtn");
+const shut = () => { nav.classList.remove("is-open"); menu.setAttribute("aria-expanded", "false"); menu.textContent = "Menu"; };
+if (menu) {
+  menu.onclick = () => { if (nav.classList.contains("is-open")) return shut(); nav.classList.add("is-open"); menu.setAttribute("aria-expanded", "true"); menu.textContent = "Close"; };
+  $("#links").addEventListener("click", (e) => e.target.closest("a") && shut());
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && nav.classList.contains("is-open")) { shut(); menu.focus(); } });
+}
 addEventListener("scroll", () => {
   const y = scrollY;
-  nav.classList.toggle("is-solid", y > 40);
-  if (Math.abs(y - last) > 6) { nav.classList.toggle("is-up", y > last && y > 500); last = y; }
+  nav.classList.toggle("is-solid", y > clear());
+  if (Math.abs(y - last) > 6) { nav.classList.toggle("is-up", y > last && y > Math.max(500, clear()) && !nav.classList.contains("is-open")); last = y; }
 }, { passive: true });
 
 /* headlines rise from behind their mask */
@@ -114,23 +125,42 @@ if (!calm) {
   const lead = $(".film--lead .film__box");
   if (lead) gsap.fromTo(lead, { clipPath: "inset(12% 9% 12% 9%)" }, { clipPath: "inset(0% 0% 0% 0%)", ease: "none", scrollTrigger: { trigger: lead, start: "top 95%", end: "top 35%", scrub: 0.6 } });
   const face = $(".founder figure img");
-  if (face) gsap.fromTo(face, { yPercent: 0 }, { yPercent: -15, ease: "none", scrollTrigger: { trigger: face, start: "top bottom", end: "bottom top", scrub: true } });
+  if (face) gsap.fromTo(face, { yPercent: 0 }, { yPercent: -9, ease: "none", scrollTrigger: { trigger: face, start: "top bottom", end: "bottom top", scrub: true } });
 
-  /* tickets slide along the rail and swing as they go */
+  /* the cloche lifts off the work */
+  const cloche = $("#cloche");
+  if (cloche) gsap.fromTo(".cloche__dome", { yPercent: 0, rotation: 0 }, { yPercent: -46, rotation: 5, ease: "power1.inOut", scrollTrigger: { trigger: cloche, start: "center 82%", end: "center 42%", scrub: 0.6 } });
+
+  /* tickets slide along the rail one behind the other, swing to a stop and get their stamp */
   const rail = $(".rail"), track = $("#track");
   if (rail) {
-    const tickets = $$(".ticket", track);
-    const mm = gsap.matchMedia();
+    const tickets = $$(".ticket", track), mm = gsap.matchMedia();
     mm.add("(min-width: 861px)", () => {
       rail.classList.add("is-live");
-      const swing = tickets.map((t) => (v) => gsap.to(t, { "--sw": `${v}deg`, duration: 0.9, ease: "elastic.out(1, .45)", overwrite: "auto" }));
-      const dist = () => Math.max(0, track.scrollWidth - innerWidth);
-      gsap.fromTo(track, { x: () => innerWidth * 0.5 }, { x: () => -dist(), ease: "none", scrollTrigger: { trigger: rail, start: "top top", end: "bottom bottom", scrub: 0.4, invalidateOnRefresh: true, onUpdate: (s) => { const v = gsap.utils.clamp(-7, 7, s.getVelocity() / 260); swing.forEach((q, i) => q(v * (1 - i * 0.12))); }, onScrubComplete: () => swing.forEach((q) => q(0)) } });
+      const tl = gsap.timeline({ scrollTrigger: { trigger: rail, start: "top 40%", end: "bottom bottom", scrub: 0.5, invalidateOnRefresh: true } });
+      tickets.forEach((t, i) => {
+        const at = i * 0.2;
+        tl.fromTo(t, { x: () => innerWidth * 1.05 - t.offsetLeft }, { x: 0, duration: 0.2, ease: "power2.out" }, at)
+          .fromTo(t, { "--sw": "7deg" }, { "--sw": "-3deg", duration: 0.15, ease: "power1.inOut" }, at).to(t, { "--sw": "0deg", duration: 0.07, ease: "power1.out" }, at + 0.15)
+          .fromTo($(".stamp", t), { scale: 1.9, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.05, ease: "power3.in" }, at + 0.2);
+      });
+      tl.to({}, { duration: 0.12 });
       return () => rail.classList.remove("is-live");
     });
-    mm.add("(max-width: 860px)", () => tickets.forEach((t) => gsap.fromTo(t, { "--sw": "-5deg" }, { "--sw": "0deg", duration: 1.1, ease: "elastic.out(1, .5)", scrollTrigger: { trigger: t, start: "top 82%" } })));
+    mm.add("(max-width: 860px)", () => {
+      const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); gsap.fromTo($(".stamp", e.target), { scale: 1.9, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.35, delay: 0.35, ease: "power3.in" }); } }), { threshold: 0.7 });
+      tickets.forEach((t) => io.observe(t));
+      return () => io.disconnect();
+    });
   }
 }
+
+/* rows that scroll sideways on a phone can be reached with the keyboard */
+const reach = () => $$("#track, .looks--up").forEach((el) => (el.scrollWidth > el.clientWidth + 4 ? (el.tabIndex = 0) : el.removeAttribute("tabindex")));
+reach(); addEventListener("resize", reach);
+
+/* before and after */
+$$("[data-cmp]").forEach((f) => { const i = $("input", f); i.addEventListener("input", () => f.style.setProperty("--x", `${i.value}%`)); });
 
 /* contact: the form prints a kitchen ticket */
 const order = $("#order");
@@ -141,8 +171,8 @@ if (order) {
     e.preventDefault();
     const name = order.who.value.trim(), brief = order.brief.value.trim();
     const need = $$("[name=need]:checked", order).map((x) => x.value).join(", ");
-    if (!brief && !need) { $("#err").textContent = "Pick what you need, or tell us in a line, and we'll print it."; order.brief.focus(); return; }
-    $("#err").textContent = "";
+    if (!brief && !need) { $("#err").textContent = "Pick what you need, or tell us in a line, and we'll print it."; order.brief.setAttribute("aria-invalid", "true"); $(".chips", order).classList.add("is-bad"); order.brief.focus(); return; }
+    $("#err").textContent = ""; order.brief.removeAttribute("aria-invalid"); $(".chips", order).classList.remove("is-bad");
     const now = new Date();
     $("#slipMeta").textContent = now.toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
     const rows = [["Name", name], ["Order", need], ["Notes", brief]].filter((r) => r[1]);

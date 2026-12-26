@@ -1,32 +1,46 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
-<meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Privacy · Finely Tossed</title>
-<meta name="description" content="How the Finely Tossed site handles your data: no cookies, no tracking.">
-<style>
-:root{color-scheme:light;--bg:#f7f6f2;--ink:#131215;--mute:#5f5f64;--line:rgba(29,29,31,.12);--accent:#087c55}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
-a{color:var(--accent)}
-header,main,footer{max-width:720px;margin:0 auto;padding:0 22px}
-header{display:flex;justify-content:space-between;align-items:center;height:56px;border-bottom:1px solid var(--line);font-size:14px}
-header a{color:var(--ink);text-decoration:none;font-weight:600}
-h1{font-size:clamp(36px,6vw,56px);line-height:1.05;letter-spacing:-.03em;margin:64px 0 8px}
-.updated{color:var(--mute);font-size:14px;margin:0 0 40px}
-h2{font-size:21px;letter-spacing:-.015em;margin:36px 0 8px}
-p,li{color:#3a3a3d}
-ul{padding-left:20px}
-footer{margin-top:72px;padding-top:20px;padding-bottom:48px;border-top:1px solid var(--line);font-size:13px;color:var(--mute);display:flex;gap:18px;flex-wrap:wrap}
-footer a{color:var(--mute)}
-</style>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gHLlEGkh0jDduA4o9sYfCihHyLbZnN9Nq8XjDuzbGPQ=' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self'; connect-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests" />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+<title>Privacy | Finely Tossed</title>
+<meta name="claude:search" content="How the Finely Tossed site handles your data: no cookies, no tracking." />
+<meta name="description" content="How the Finely Tossed site handles your data: no cookies, no tracking." />
+<link rel="canonical" href="https://finelytossed.com/privacy/" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Finely Tossed" />
+<meta property="og:title" content="Privacy | Finely Tossed" />
+<meta property="og:description" content="How the Finely Tossed site handles your data: no cookies, no tracking." />
+<meta property="og:url" content="https://finelytossed.com/privacy/" />
+<meta property="og:image" content="https://finelytossed.com/studio/og/home.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="A steel pan tossing a chat bubble, a QR code, a coin and a book, beside the words We build the software a business actually opens every day" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="theme-color" content="#131215" />
+<link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+<link rel="preload" href="../studio/fonts/young-serif.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="../studio/site.css" />
+<script>(function(d,n){d.add("js");n=navigator.connection||{};if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&!n.saveData&&!/(^|-)[23]g$/.test(n.effectiveType||""))d.add("live")})(document.documentElement.classList)</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Privacy | Finely Tossed","publisher":{"@type":"Organization","name":"Finely Tossed","url":"https://finelytossed.com/"}}</script>
 </head>
-<body>
-<header><a href="../">Finely Tossed</a><a href="../terms/" style="font-weight:400">Terms of use</a></header>
-<main>
+<body class="case" id="top">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="nav" id="nav">
+  <a class="nav__home" href="../" aria-label="Finely Tossed, home"><svg class="mark" viewBox="185 380 710 320" aria-hidden="true"><path fill="#f7f6f2" d="M266.954 385H673.198L639.683 443.867H543.819L481.202 695H422.304L484.919 443.867H311.318L294.298 512.133H396.591L369.52 571H279.619L248.702 695H189.817Z"/><path fill="#ff5d37" d="M722.799 385H781.698L605.205 695H546.307Z"/><path fill="#087c55" d="M831.299 385H890.198L713.705 695H654.806Z"/></svg><span>Finely Tossed</span></a>
+  <nav class="nav__links" id="links" aria-label="Main">
+    <a href="../#films">Films</a>
+    <a href="../#services">Services</a>
+    <a href="../#work">Work</a>
+    <a href="../#founder">Founder</a>
+  </nav>
+  <a class="nav__ig" href="https://www.instagram.com/finely_tossed" target="_blank" rel="noopener" aria-label="Finely Tossed on Instagram, @finely_tossed"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.2"/><circle cx="12" cy="12" r="4.1"/><circle cx="17.2" cy="6.8" r=".7" class="f"/></svg><span>@finely_tossed</span></a>
+  <a class="btn btn--coral nav__cta" href="../#contact">Start a project</a>
+  <button class="nav__menu" id="menuBtn" type="button" aria-expanded="false" aria-controls="links">Menu</button>
+</header>
+<main id="main"><section class="text "><div class="wrap">
 <h1>Privacy</h1>
 <p class="updated">Last updated 27 December 2026</p>
 <p>This is the website of Finely Tossed, an app studio in India, founded by Uddipan Datta. It is a plain website: there are no accounts, no sign-up forms and nothing to buy here. Each product we have built (such as Taxtray) has its own privacy policy on its own site.</p>
@@ -41,7 +55,27 @@ footer a{color:var(--mute)}
 <p>If you write to <a href="mailto:udddipandatta@gmail.com">udddipandatta@gmail.com</a>, we use your message and address only to reply. We do not share or sell them. Ask at the same address and we will delete our correspondence.</p>
 <h2>Changes</h2>
 <p>If this page changes, the date at the top will change with it.</p>
-</main>
-<footer><a href="../">Back to the site</a><a href="../terms/">Terms of use</a></footer>
+
+</div></section></main>
+<footer class="foot">
+  <div class="foot__steel" aria-hidden="true" data-steel><div class="sprite sprite--ft" data-src="../studio/art/ft.webp"></div></div>
+  <div class="foot__row">
+    <p class="foot__name">Finely Tossed<br /><span>App studio, India, since 2019</span></p>
+    <ul>
+      <li><a href="https://www.instagram.com/finely_tossed" target="_blank" rel="noopener">Instagram @finely_tossed</a></li>
+      <li><a href="mailto:udddipandatta@gmail.com">udddipandatta@gmail.com</a></li>
+      
+      <li><a href="https://www.linkedin.com/in/uddipandatta-694a212a2" target="_blank" rel="noopener">LinkedIn</a></li>
+    </ul>
+    <ul>
+      <li><a href="../#work">All the work</a></li>
+      <li><a href="../privacy/">Privacy</a></li>
+      <li><a href="../terms/">Terms</a></li>
+      <li><a href="#top">Back to top</a></li>
+    </ul>
+  </div>
+  <p class="foot__c">© 2026 Finely Tossed</p>
+</footer>
+<script src="../studio/main.js" type="module"></script>
 </body>
 </html>

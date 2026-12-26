@@ -95,6 +95,16 @@ export default {
       }
     }
 
+    // The studio site has its own page for a wrong address.
+    if (res.status === 404 && !prefix && request.headers.get("Accept")?.includes("text/html")) {
+      const lost = await env.ASSETS.fetch(new URL("/404", url));
+      if (lost.ok) {
+        const page = new Response(lost.body, { status: 404, headers: { "Content-Type": "text/html; charset=utf-8" } });
+        for (const [k, v] of Object.entries(BASE_HEADERS)) page.headers.set(k, v);
+        return page;
+      }
+    }
+
     if (res.status === 404 && !assetRes.headers.get("Content-Type")?.includes("html")) {
       res.headers.set("Content-Type", "text/plain; charset=utf-8");
     }
