@@ -2,248 +2,418 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gHLlEGkh0jDduA4o9sYfCihHyLbZnN9Nq8XjDuzbGPQ=' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self'; connect-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 <title>Finely Tossed · App studio in India, since 2019</title>
-<meta name="claude:search" content="Website for Finely Tossed, an app studio. Big tossable letters in the hero, a sideways-scrolling gallery of five live projects with screenshots and video, a founder section and one-click contact links. Warm paper background with one red accent." />
-<meta name="description" content="Finely Tossed is an app studio in India. Since 2019 we have designed and built apps, websites and automations for hotels, restaurants, salons and accounting firms." />
-<meta property="og:title" content="Finely Tossed · App studio in India" />
-<meta property="og:description" content="Apps, websites and automations for businesses with real work to do. Founded 2019 by Uddipan Datta." />
-<meta property="og:image" content="studio/work/taxtray-d.webp" />
-<meta name="theme-color" content="#f4f1ea" />
+<meta name="claude:search" content="Website of an app studio. A 3D frying pan tosses a chat bubble, a QR code, a coin, a book, a painting and a game controller, which land in a row of projects as you scroll. Films, a menu of services, nine live projects, kitchen-ticket process, founder and a contact form that prints a ticket." />
+<meta name="description" content="Finely Tossed is an app studio in India. We design and build apps, websites, WhatsApp automations, launch films and games for people who would rather be running their business." />
+<link rel="canonical" href="https://finelytossed.com/" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Finely Tossed" />
+<meta property="og:title" content="Finely Tossed · App studio in India, since 2019" />
+<meta property="og:description" content="Finely Tossed is an app studio in India. We design and build apps, websites, WhatsApp automations, launch films and games for people who would rather be running their business." />
+<meta property="og:url" content="https://finelytossed.com/" />
+<meta property="og:image" content="https://finelytossed.com/studio/og.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="The Finely Tossed logo: a slanted F and T with an orange and a green slash" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="theme-color" content="#131215" />
 <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+<link rel="preload" href="studio/fonts/young-serif.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="studio/site.css" />
+<script>(function(d,n){d.add("js");n=navigator.connection||{};if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&!n.saveData&&!/(^|-)[23]g$/.test(n.effectiveType||""))d.add("live")})(document.documentElement.classList)</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://finelytossed.com/#studio","name":"Finely Tossed","url":"https://finelytossed.com/","logo":"https://finelytossed.com/studio/logo.png","foundingDate":"2019","areaServed":"IN","email":"udddipandatta@gmail.com","sameAs":["https://www.instagram.com/finely_tossed"],"description":"App studio in India. Apps, websites, automations, launch films and games.","founder":{"@id":"https://finelytossed.com/#founder"}},{"@type":"Person","@id":"https://finelytossed.com/#founder","name":"Uddipan Datta","jobTitle":"Founder, Finely Tossed","knowsLanguage":["English","Hindi","Bengali"],"worksFor":[{"@id":"https://finelytossed.com/#studio"},{"@type":"Organization","name":"The Oberoi Group"}],"sameAs":["https://www.linkedin.com/in/uddipandatta-694a212a2","https://cooks.finelytossed.com"]},{"@type":"WebSite","@id":"https://finelytossed.com/#site","url":"https://finelytossed.com/","name":"Finely Tossed","publisher":{"@id":"https://finelytossed.com/#studio"}}]}</script>
 </head>
-<body>
-<a class="skip" href="#work">Skip to the work</a>
-
+<body class="home" id="top">
+<a class="skip" href="#main">Skip to the content</a>
 <header class="nav" id="nav">
-  <a class="nav__mark" href="#top" aria-label="Finely Tossed, back to top">Finely Tossed</a>
-  <nav class="nav__links" aria-label="Sections">
+  <a class="nav__home" href="#top" aria-label="Finely Tossed, home"><svg class="mark" viewBox="185 380 710 320" aria-hidden="true"><path fill="#f7f6f2" d="M266.954 385H673.198L639.683 443.867H543.819L481.202 695H422.304L484.919 443.867H311.318L294.298 512.133H396.591L369.52 571H279.619L248.702 695H189.817Z"/><path fill="#ff5d37" d="M722.799 385H781.698L605.205 695H546.307Z"/><path fill="#087c55" d="M831.299 385H890.198L713.705 695H654.806Z"/></svg><span>Finely Tossed</span></a>
+  <nav class="nav__links" aria-label="Main">
+    <a href="#films">Films</a>
+    <a href="#services">Services</a>
     <a href="#work">Work</a>
-    <a href="#studio">Studio</a>
     <a href="#founder">Founder</a>
-    <a href="#contact">Contact</a>
   </nav>
-  <a class="btn btn--ink nav__cta" href="#contact">Start a project</a>
+  <a class="nav__ig" href="https://www.instagram.com/finely_tossed" target="_blank" rel="noopener" aria-label="Finely Tossed on Instagram, @finely_tossed"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.2"/><circle cx="12" cy="12" r="4.1"/><circle cx="17.2" cy="6.8" r=".7" class="f"/></svg><span>@finely_tossed</span></a>
+  <a class="btn btn--coral nav__cta" href="#contact">Start a project</a>
 </header>
+<main id="main">
 
-<main id="top">
-
-<!-- 1. Hero: the letters and the work get tossed, then land -->
-<section class="hero" aria-label="Finely Tossed">
-  <p class="hero__meta"><span>App studio</span><span>India</span><span>Since 2019</span></p>
-  <h1 class="hero__word" id="toss" aria-label="Finely Tossed">
-    <span class="hero__line" aria-hidden="true">Finely</span>
-    <span class="hero__line hero__line--2" aria-hidden="true">Tossed<span class="dot">.</span></span>
-  </h1>
-  <div class="hero__foot">
-    <p class="hero__lede">We design and build apps, websites and automations for people who would rather be running their business than wrestling with software.</p>
-    <div class="hero__stack" id="stack" aria-hidden="true">
-      <img src="studio/work/taxtray-m.webp" alt="" width="600" height="1298" />
-      <img src="studio/work/trident-m.webp" alt="" width="600" height="1298" />
-      <img src="studio/work/salon-m.webp" alt="" width="600" height="1298" />
-      <img src="studio/work/gangagomti-m.webp" alt="" width="600" height="1298" />
-      <img src="studio/work/cooks-m.webp" alt="" width="600" height="1298" />
+<section class="hero" id="hero" aria-labelledby="h1">
+  <div class="stage" id="stage">
+    <canvas id="gl" aria-hidden="true"></canvas>
+    <div class="art" id="art">
+      <img class="art__still" id="still" src="studio/art/toss.webp" srcset="studio/art/toss-600.webp 600w, studio/art/toss.webp 1000w" sizes="(max-width: 860px) 46vh, 48vw" alt="A steel frying pan mid-toss. In the air above it: a chat bubble, a QR code, a rupee coin, an open book, a framed painting, a game controller and four app icons." width="1000" height="1000" fetchpriority="high" />
+      <button class="art__toss" id="toss" type="button">Toss the pan</button>
+    </div>
+    <div class="hero__txt" id="heroTxt">
+      <h1 id="h1" class="mask mask--load"><span class="w"><span style="--i:0">We</span></span> <span class="w"><span style="--i:1">build</span></span> <span class="w"><span style="--i:2">the</span></span> <span class="w"><span style="--i:3">software</span></span> <span class="w"><span style="--i:4">a</span></span> <span class="w"><span style="--i:5">business</span></span> <span class="w"><span style="--i:6">actually</span></span> <span class="w"><span style="--i:7">opens</span></span> <span class="w"><span style="--i:8">every</span></span> <span class="w"><span style="--i:9">day.</span></span></h1>
+      <p class="hero__sub">We design and build apps, websites, automations, launch films and games for people who would rather be running their business than wrestling with software. The menu a guest scans, the booking page a client taps, the system that chases a missing document so a person doesn't have to.</p>
+      <div class="hero__cta"><a class="btn btn--coral" href="#work">See live work</a><a class="btn btn--line" href="#contact">Start a project</a></div>
+      <p class="hero__trust">App studio, India, since 2019. 9 projects live. Founder-led.</p>
+    </div>
+    <p class="hero__chef" id="heroChef">The name comes from the kitchen. Uddipan Datta, who founded the studio, is a trained chef. He designs and builds every product himself, and he still cooks.</p>
+    <div class="pass" id="pass">
+      <h2 class="pass__h">Everything in the pan is something we built.</h2>
+      <p class="pass__s">Pick one up to see how it was made. The controller is waiting for yours.</p>
+      <ul class="pass__row">
+        <li><a href="work/taxtray/"><i class="slot" data-obj="bubble"></i><span>Taxtray</span></a></li>
+        <li><a href="work/trident-agra/"><i class="slot" data-obj="qr"></i><span>Trident Agra</span></a></li>
+        <li><a href="work/momentum/"><i class="slot" data-obj="coin"></i><span>Momentum</span></a></li>
+        <li><a href="work/folio/"><i class="slot" data-obj="page"></i><span>Folio</span></a></li>
+        <li><a href="work/vitrine/"><i class="slot" data-obj="painting"></i><span>Vitrine</span></a></li>
+        <li><a href="work/shoebox/"><i class="slot" data-obj="shoebox"></i><span>Shoebox</span></a></li>
+        <li><a href="work/fresh-cut-salon/"><i class="slot" data-obj="salon"></i><span>Fresh Cut salon</span></a></li>
+        <li><a href="work/uddipan-cooks/"><i class="slot" data-obj="cooks"></i><span>Uddipan Cooks</span></a></li>
+        <li><a href="work/ganga-to-gomti/"><i class="slot" data-obj="ganga"></i><span>Ganga to Gomti</span></a></li>
+        <li><a href="#contact" class="is-you"><i class="slot" data-obj="pad"></i><span>Yours, next</span></a></li>
+      </ul>
     </div>
   </div>
-  <button class="hero__again" id="tossAgain" type="button">Toss it again</button>
 </section>
 
-<!-- 2. What Finely Tossed is -->
-<section class="intro" id="studio" aria-labelledby="intro-h">
-  <p class="eyebrow">01 &nbsp;The studio</p>
-  <h2 id="intro-h" class="reveal-words">Finely Tossed is a small app studio. We build the software a business actually opens every day: the menu a guest scans, the booking page a client taps, the system that chases a missing document so a person doesn't have to.</h2>
-  <dl class="facts">
-    <div><dt>Founded</dt><dd>2019</dd></div>
-    <div><dt>Years making things</dt><dd data-years>7</dd></div>
-    <div><dt>Projects live today</dt><dd>5</dd></div>
-    <div><dt>Based in</dt><dd>India</dd></div>
-  </dl>
-</section>
-
-<!-- 3. What we make: scroll highlights one line at a time -->
-<section class="make" aria-labelledby="make-h">
-  <p class="eyebrow">02 &nbsp;What we make</p>
-  <h2 id="make-h" class="sr">What we make</h2>
-  <div class="make__grid">
-    <ol class="make__list" id="makeList">
-      <li data-img="studio/work/taxtray-d.webp"><span class="n">A</span><span class="t">Apps and web apps</span><span class="d">Dashboards, ordering systems and tools your staff use all day. Taxtray and the Trident ordering app are both this.</span></li>
-      <li data-img="studio/work/salon-d.webp"><span class="n">B</span><span class="t">Websites</span><span class="d">Fast, hand-built sites that load on a weak signal and look like you, not like a template.</span></li>
-      <li data-img="studio/work/trident-op-d.webp"><span class="n">C</span><span class="t">Automations</span><span class="d">WhatsApp reminders, document collection, kitchen tickets. The repetitive work, done by software.</span></li>
-      <li data-img="studio/work/gangagomti-poster.jpg"><span class="n">D</span><span class="t">Films and digital menus</span><span class="d">Motion films, explainer videos and QR menus that make people stop scrolling.</span></li>
-    </ol>
-    <figure class="make__view" aria-hidden="true">
-      <div class="frame frame--desk"><img id="makeImg" src="studio/work/taxtray-d.webp" alt="" width="1600" height="1000" /></div>
+<section class="films" id="films" aria-labelledby="films-h">
+  <div class="films__grid">
+    <figure class="film film--lead">
+      <div class="film__box"><video class="loop " data-src="studio/media/trilogy-loop.mp4" poster="studio/media/trilogy.webp" muted loop playsinline preload="none" aria-label="Clips from the Godrej Trilogy concept film: the Worli coast, the Sea Link and the tower, no sound"></video>
+      <button class="film__play" type="button" data-film="studio/media/trilogy-film.mp4" data-title="Godrej Trilogy concept film"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15L20 12z"/></svg><span>Watch with sound<span class="sr">, Godrej Trilogy concept film</span></span></button></div>
+      <figcaption><b>Concept film. Not an official Godrej Properties film.</b><span class="credit"><svg class="mark" viewBox="185 380 710 320" aria-hidden="true"><path fill="#f7f6f2" d="M266.954 385H673.198L639.683 443.867H543.819L481.202 695H422.304L484.919 443.867H311.318L294.298 512.133H396.591L369.52 571H279.619L248.702 695H189.817Z"/><path fill="#ff5d37" d="M722.799 385H781.698L605.205 695H546.307Z"/><path fill="#087c55" d="M831.299 385H890.198L713.705 695H654.806Z"/></svg>Film by Finely Tossed</span></figcaption>
+    </figure>
+    <figure class="film film--up">
+      <div class="film__box"><video class="loop " data-src="studio/media/momentum-loop.mp4" poster="studio/media/momentum.webp" muted loop playsinline preload="none" aria-label="Clips from the Momentum launch film, no sound"></video>
+      <button class="film__play" type="button" data-film="studio/media/momentum-film.mp4" data-title="Momentum launch film"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15L20 12z"/></svg><span class="sr">Watch the Momentum launch film with sound</span></button></div>
+      <figcaption><b>Momentum.</b> Launch film, 36 seconds.</figcaption>
+    </figure>
+    <div class="films__say">
+      <h2 id="films-h" class="mask"><span class="w"><span style="--i:0">We</span></span> <span class="w"><span style="--i:1">make</span></span> <span class="w"><span style="--i:2">the</span></span> <span class="w"><span style="--i:3">film,</span></span> <span class="w"><span style="--i:4">too.</span></span></h2>
+      <p>You've built something. Now somebody has to stop scrolling and understand it. We write, animate and render the film in the same studio that builds the product.</p>
+      <button class="lnk films__pause" id="pause" type="button" aria-pressed="false">Pause the films</button>
+    </div>
+    <figure class="film film--tax">
+      <div class="film__box"><video class="loop " data-src="studio/media/taxtray-loop.mp4" poster="studio/media/taxtray.webp" muted loop playsinline preload="none" aria-label="Clips from the Taxtray explainer, no sound"></video>
+      <button class="film__play" type="button" data-film="studio/media/taxtray-film.mp4" data-title="Taxtray explainer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15L20 12z"/></svg><span class="sr">Watch the Taxtray explainer with sound</span></button></div>
+      <figcaption><b>Taxtray.</b> Explainer, 48 seconds.</figcaption>
     </figure>
   </div>
 </section>
 
-<!-- 4. The work: pinned, moves sideways on desktop -->
+<section class="menu" id="services" aria-labelledby="menu-h">
+  <div class="wrap">
+    <h2 id="menu-h" class="mask"><span class="w"><span style="--i:0">What</span></span> <span class="w"><span style="--i:1">we</span></span> <span class="w"><span style="--i:2">make</span></span></h2>
+    <ol class="menu__list">
+      <li class="dish">
+        <div class="sprite sprite--16" data-src="studio/art/s_apps.webp" aria-hidden="true"><img src="studio/art/s_apps-0.webp" alt="" width="256" height="256" loading="lazy" decoding="async" /></div>
+        <h3>Apps and web apps</h3>
+        <p>Dashboards, ordering systems and tools your staff use all day.</p>
+        <p class="dish__proof"><span>See it live</span><a class="lnk" href="work/taxtray/">Taxtray</a><a class="lnk" href="work/trident-agra/">Trident Agra</a></p>
+      </li>
+      <li class="dish">
+        <div class="sprite sprite--16" data-src="studio/art/s_web.webp" aria-hidden="true"><img src="studio/art/s_web-0.webp" alt="" width="256" height="256" loading="lazy" decoding="async" /></div>
+        <h3>Websites</h3>
+        <p>Fast, hand-built sites that load on a weak signal and look like you, not like a template. Bookings go to WhatsApp.</p>
+        <p class="dish__proof"><span>See it live</span><a class="lnk" href="work/fresh-cut-salon/">Fresh Cut N' Skin Care</a></p>
+      </li>
+      <li class="dish">
+        <div class="sprite sprite--16" data-src="studio/art/s_auto.webp" aria-hidden="true"><img src="studio/art/s_auto-0.webp" alt="" width="256" height="256" loading="lazy" decoding="async" /></div>
+        <h3>Automations</h3>
+        <p>WhatsApp reminders, document collection, kitchen tickets, and Instagram comments answered by DM, only for people who follow you. The repetitive work, done by software.</p>
+        <p class="dish__proof"><span>See it live</span><a class="lnk" href="work/taxtray/">Taxtray</a></p>
+      </li>
+      <li class="dish">
+        <div class="sprite sprite--16" data-src="studio/art/s_clap.webp" aria-hidden="true"><img src="studio/art/s_clap-0.webp" alt="" width="256" height="256" loading="lazy" decoding="async" /></div>
+        <h3>Product launch videos</h3>
+        <p>SaaS launch films, app launch reels, motion graphics, UI animation and 3D product films.</p>
+        <p class="dish__proof"><span>See it live</span><a class="lnk" href="work/momentum/">Momentum</a><a class="lnk" href="work/vitrine/">Vitrine</a><a class="lnk" href="work/shoebox/">Shoebox</a><a class="lnk" href="work/folio/">Folio</a></p>
+      </li>
+      <li class="dish">
+        <div class="sprite sprite--16" data-src="studio/art/s_reel.webp" aria-hidden="true"><img src="studio/art/s_reel-0.webp" alt="" width="256" height="256" loading="lazy" decoding="async" /></div>
+        <h3>Concept and brand films</h3>
+        <p>Real-estate concept films, explainers, and motion films shot from real plates and real places.</p>
+        <p class="dish__proof"><span>See it live</span><a class="lnk" href="work/godrej-trilogy/">Godrej Trilogy, Worli</a><a class="lnk" href="work/ganga-to-gomti/">Ganga to Gomti</a></p>
+      </li>
+      <li class="dish">
+        <div class="sprite sprite--16" data-src="studio/art/s_qr.webp" aria-hidden="true"><img src="studio/art/s_qr-0.webp" alt="" width="256" height="256" loading="lazy" decoding="async" /></div>
+        <h3>Digital menus and QR</h3>
+        <p>Tasting menus, table ordering, and a QR that opens the menu on the phone.</p>
+        <p class="dish__proof"><span>See it live</span><a class="lnk" href="work/trident-agra/">Trident Agra</a><a class="lnk" href="work/ganga-to-gomti/">Ganga to Gomti</a></p>
+      </li>
+      <li class="dish">
+        <div class="sprite sprite--16" data-src="studio/art/s_pad.webp" aria-hidden="true"><img src="studio/art/s_pad-0.webp" alt="" width="256" height="256" loading="lazy" decoding="async" /></div>
+        <h3>Games and interactive pieces</h3>
+        <p>Browser games, playful brand games and portfolio pieces people actually play with.</p>
+        <p class="dish__proof"><span>See it live</span><a class="lnk" href="#top" data-toss>Toss the pan at the top of this page</a></p>
+      </li>
+      <li class="dish">
+        <div class="sprite sprite--16" data-src="studio/art/s_3d.webp" aria-hidden="true"><img src="studio/art/s_3d-0.webp" alt="" width="256" height="256" loading="lazy" decoding="async" /></div>
+        <h3>3D and Blender artifacts</h3>
+        <p>Product renders, website scenes that move as you scroll, and 3D objects for apps and films.</p>
+        <p class="dish__proof"><span>See it live</span><a class="lnk" href="work/momentum/">Momentum's 3D objects</a><a class="lnk" href="work/uddipan-cooks/">Uddipan Cooks dish carousel</a></p>
+      </li>
+      <li class="dish">
+        <div class="sprite sprite--16" data-src="studio/art/s_brand.webp" aria-hidden="true"><img src="studio/art/s_brand-0.webp" alt="" width="256" height="256" loading="lazy" decoding="async" /></div>
+        <h3>Launch branding</h3>
+        <p>Logo, Instagram launch pack, captions, thumbnails and comment-to-DM set-up, so a launch earns followers from day one.</p>
+        <p class="dish__proof"><span>See it live</span><a class="lnk" href="https://www.instagram.com/finely_tossed" target="_blank" rel="noopener">@finely_tossed</a></p>
+      </li>
+    </ol>
+  </div>
+</section>
+
 <section class="work" id="work" aria-labelledby="work-h">
-  <div class="work__head">
-    <p class="eyebrow">03 &nbsp;Selected work</p>
-    <h2 id="work-h">Five things we built, all of them live. <span class="muted">Open any one and use it.</span></h2>
-  </div>
-
-  <div class="rail" id="rail">
-    <div class="rail__sticky">
-      <div class="rail__track" id="track">
-
-        <article class="case" data-i="1">
-          <div class="case__text">
-            <p class="case__num">01 <span>/ 05</span></p>
-            <h3>Taxtray</h3>
-            <p class="case__kind">Our own product · SaaS for CA firms · 2026</p>
-            <p>A chartered accountant's office spends tax season chasing clients for Form 16s and bank statements. Taxtray asks for them on WhatsApp, files what comes in, reminds the people who forget and confirms the filing when it's done.</p>
-            <p class="case__built">WhatsApp Cloud API, encrypted document store, staff dashboard, AI import from PDF and Excel</p>
-            <a class="link" href="https://taxtray.finelytossed.com" target="_blank" rel="noopener">taxtray.finelytossed.com</a>
-          </div>
-          <div class="case__visual">
-            <div class="frame frame--desk" data-depth="0.6"><video src="studio/work/taxtray.mp4" poster="studio/work/taxtray-poster.jpg" muted loop playsinline preload="none"></video></div>
-            <div class="frame frame--phone" data-depth="1.4"><img src="studio/work/taxtray-m.webp" alt="Taxtray home page on a phone" loading="lazy" width="600" height="1298" /></div>
-          </div>
-        </article>
-
-        <article class="case" data-i="2">
-          <div class="case__text">
-            <p class="case__num">02 <span>/ 05</span></p>
-            <h3>Trident Agra, table ordering</h3>
-            <p class="case__kind">Working demo for The Restaurant · Web app · 2026</p>
-            <p>Guests scan the QR on their table, browse the real menu with prices, allergens and calories, and order. The kitchen screen picks it up, a calm voice calls the table and the nearest waiter is assigned on their own.</p>
-            <p class="case__built">Guest app, kitchen display, waiter assignment, 77-dish menu, recorded voice calls</p>
-            <a class="link" href="https://trident.finelytossed.com" target="_blank" rel="noopener">trident.finelytossed.com</a>
-          </div>
-          <div class="case__visual">
-            <div class="frame frame--desk" data-depth="0.6"><img src="studio/work/trident-op-d.webp" alt="Trident kitchen display with live orders" loading="lazy" width="1600" height="1000" /></div>
-            <div class="frame frame--phone" data-depth="1.4"><img src="studio/work/trident-m.webp" alt="Trident guest ordering app on a phone" loading="lazy" width="600" height="1298" /></div>
-          </div>
-        </article>
-
-        <article class="case" data-i="3">
-          <div class="case__text">
-            <p class="case__num">03 <span>/ 05</span></p>
-            <h3>Fresh Cut N' Skin Care</h3>
-            <p class="case__kind">Client website · Unisex salon · 2026</p>
-            <p>A 4.9-star salon on Fatehabad Road with no website. We gave it one that plays a film as you scroll, shows its real Google reviews and turns a booking into a ready-written WhatsApp message.</p>
-            <p class="case__built">Scroll film, services and prices, booking to WhatsApp, privacy and terms</p>
-            <a class="link" href="https://salon.finelytossed.com" target="_blank" rel="noopener">salon.finelytossed.com</a>
-          </div>
-          <div class="case__visual">
-            <div class="frame frame--desk" data-depth="0.6"><img src="studio/work/salon-d.webp" alt="Fresh Cut salon website on a laptop" loading="lazy" width="1600" height="1000" /></div>
-            <div class="frame frame--phone" data-depth="1.4"><img src="studio/work/salon-m.webp" alt="Fresh Cut salon website on a phone" loading="lazy" width="600" height="1298" /></div>
-          </div>
-        </article>
-
-        <article class="case" data-i="4">
-          <div class="case__text">
-            <p class="case__num">04 <span>/ 05</span></p>
-            <h3>Ganga to Gomti</h3>
-            <p class="case__kind">Tasting menu and film · 2026</p>
-            <p>A seven-course Bengali and Awadhi menu, from the Hooghly to Lucknow. Each table got a QR that opens the menu on the phone, and a motion film shot from the real plates.</p>
-            <p class="case__built">Digital menu, motion film, QR codes, original dish photography</p>
-            <a class="link" href="https://gangagomti.finelytossed.com" target="_blank" rel="noopener">gangagomti.finelytossed.com</a>
-          </div>
-          <div class="case__visual">
-            <div class="frame frame--desk" data-depth="0.6"><video src="studio/work/gangagomti.mp4" poster="studio/work/gangagomti-poster.jpg" muted loop playsinline preload="none"></video></div>
-            <div class="frame frame--phone" data-depth="1.4"><img src="studio/work/gangagomti-m.webp" alt="Ganga to Gomti menu on a phone" loading="lazy" width="600" height="1298" /></div>
-          </div>
-        </article>
-
-        <article class="case" data-i="5">
-          <div class="case__text">
-            <p class="case__num">05 <span>/ 05</span></p>
-            <h3>Uddipan Cooks</h3>
-            <p class="case__kind">Founder's culinary portfolio · 2026</p>
-            <p>Plates, platters and live stations from luxury hotel kitchens. A dish table you can turn with your finger, an inspector for every plate and reels straight from service.</p>
-            <p class="case__built">3D dish carousel, dish inspector, scroll-scrubbed chapters, video reels</p>
-            <a class="link" href="https://cooks.finelytossed.com" target="_blank" rel="noopener">cooks.finelytossed.com</a>
-          </div>
-          <div class="case__visual">
-            <div class="frame frame--desk" data-depth="0.6"><img src="studio/work/cooks-d.webp" alt="Uddipan Cooks portfolio on a laptop" loading="lazy" width="1600" height="1000" /></div>
-            <div class="frame frame--phone" data-depth="1.4"><img src="studio/work/cooks-m.webp" alt="Uddipan Cooks portfolio on a phone" loading="lazy" width="600" height="1298" /></div>
-          </div>
-        </article>
-
-      </div>
-      <div class="rail__progress" aria-hidden="true"><span id="railBar"></span></div>
+  <div class="wrap">
+    <h2 id="work-h" class="mask"><span class="w"><span style="--i:0">Nine</span></span> <span class="w"><span style="--i:1">things</span></span> <span class="w"><span style="--i:2">we</span></span> <span class="w"><span style="--i:3">built,</span></span> <span class="w"><span style="--i:4">all</span></span> <span class="w"><span style="--i:5">of</span></span> <span class="w"><span style="--i:6">them</span></span> <span class="w"><span style="--i:7">live.</span></span> <span class="w"><span style="--i:8">Open</span></span> <span class="w"><span style="--i:9">any</span></span> <span class="w"><span style="--i:10">one</span></span> <span class="w"><span style="--i:11">and</span></span> <span class="w"><span style="--i:12">use</span></span> <span class="w"><span style="--i:13">it.</span></span></h2>
+    <p class="work__sub">And one concept film, which you can only watch.</p>
+    <div class="filters" role="group" aria-label="Filter the work">
+      <button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="hospitality" aria-pressed="false">Hospitality</button><button type="button" data-f="business" aria-pressed="false">Business tools</button><button type="button" data-f="apps" aria-pressed="false">Our apps</button><button type="button" data-f="films" aria-pressed="false">Films</button>
     </div>
-  </div>
-</section>
-
-<!-- 5. How a project runs -->
-<section class="process" aria-labelledby="process-h">
-  <p class="eyebrow">04 &nbsp;How a project runs</p>
-  <h2 id="process-h">You see it working before anyone writes a brochure about it.</h2>
-  <ol class="steps">
-    <li><span class="steps__n">01</span><h3>We visit</h3><p>We sit where the work happens, at the pass, the front desk or the filing cabinet, and watch how the day actually runs.</p></li>
-    <li><span class="steps__n">02</span><h3>We draft</h3><p>You get a working preview on your own phone. Tap it, break it, tell us what's wrong.</p></li>
-    <li><span class="steps__n">03</span><h3>We build</h3><p>We finish it with you screen by screen, then put it live on your own address.</p></li>
-    <li><span class="steps__n">04</span><h3>We stay</h3><p>Hosting, fixes and changes after launch. The person who built it is the person who answers.</p></li>
-  </ol>
-</section>
-
-<!-- 6. Founder -->
-<section class="founder" id="founder" aria-labelledby="founder-h">
-  <figure class="founder__photo">
-    <img src="studio/work/chef-bw.webp" alt="Uddipan Datta, founder of Finely Tossed" loading="lazy" width="720" height="1280" />
-  </figure>
-  <div class="founder__text">
-    <p class="eyebrow">05 &nbsp;The founder</p>
-    <h2 id="founder-h">Uddipan Datta</h2>
-    <p class="founder__role">Founder, Finely Tossed · India</p>
-    <p>Uddipan started Finely Tossed in 2019. He is also a trained chef, a Culinary Associate with The Oberoi Group, which is why so much of the studio's work is for hotels, restaurants and the businesses around them.</p>
-    <p>He designs and builds every product himself, and he still cooks. The name comes from the kitchen.</p>
-    <p class="founder__langs">Works in English, Hindi and Bengali.</p>
-    <div class="founder__links">
-      <a class="link" href="https://cooks.finelytossed.com" target="_blank" rel="noopener">See his cooking</a>
-      <a class="link" href="https://www.linkedin.com/in/uddipandatta-694a212a2" target="_blank" rel="noopener">LinkedIn</a>
+    <p class="sr" id="count" role="status"></p>
+    <ul class="cards" id="cards">
+<li class="card card--wide" data-cats="films">
+  <article>
+    <a class="card__pic" href="work/godrej-trilogy/" tabindex="-1" aria-hidden="true">
+      <video class="loop " data-src="studio/media/trilogy-loop.mp4" poster="studio/media/trilogy.webp" muted loop playsinline preload="none" aria-label=""></video>
+      
+    </a>
+    <div class="card__txt">
+      <h3><a href="work/godrej-trilogy/">Godrej Trilogy concept film</a></h3>
+      <span class="tag tag--concept">Concept film</span>
+      <p>A 57-second flight down the Worli coast to one tower, built in 3D from open map data. <strong>Concept film. Not an official Godrej Properties film.</strong></p>
+      <button class="lnk" type="button" data-film="studio/media/trilogy-film.mp4" data-title="Godrej Trilogy concept film">Watch with sound</button>
     </div>
-  </div>
-</section>
-
-<!-- 7. Contact, one click each -->
-<section class="contact" id="contact" aria-labelledby="contact-h">
-  <p class="eyebrow">06 &nbsp;Contact</p>
-  <h2 id="contact-h">Got something<br />to build?</h2>
-
-  <div class="contact__grid">
-    <div class="composer" id="composer">
-      <p class="composer__q">What do you need?</p>
-      <div class="chips" role="group" aria-label="What do you need">
-        <button type="button" class="chip" aria-pressed="false">An app</button>
-        <button type="button" class="chip" aria-pressed="false">A website</button>
-        <button type="button" class="chip" aria-pressed="false">An automation</button>
-        <button type="button" class="chip" aria-pressed="false">A film or menu</button>
-      </div>
-      <label class="composer__label" for="brief">Tell us in a line</label>
-      <textarea id="brief" rows="3" maxlength="600" placeholder="We run a 20-room guest house and want guests to book direct."></textarea>
-      <button type="button" class="btn btn--accent" id="send">Send it by email</button>
-      <p class="composer__note">Opens your email app with this filled in. Nothing is stored on this site.</p>
+  </article>
+</li>
+<li class="card" data-cats="business apps films">
+  <article>
+    <a class="card__pic" href="work/taxtray/" tabindex="-1" aria-hidden="true">
+      <img src="studio/media/taxtray-d.webp" alt="Taxtray on a laptop screen" width="1200" height="750" loading="lazy" decoding="async" />
+      <video class="peek" data-src="studio/media/taxtray-loop.mp4" muted loop playsinline preload="none"></video>
+    </a>
+    <div class="card__txt">
+      <h3><a href="work/taxtray/">Taxtray</a></h3>
+      <span class="tag tag--own">Own product</span>
+      <p>WhatsApp document collection for CA firms. Try it for 24 hours with a firm we set up for you.</p>
+      <a class="lnk" href="https://taxtray.finelytossed.com" target="_blank" rel="noopener">taxtray.finelytossed.com</a>
     </div>
-
-    <ul class="oneclick" aria-label="Reach us in one click">
-      <li><a href="https://www.instagram.com/finely_tossed" target="_blank" rel="noopener"><span class="oneclick__k">Instagram</span><span class="oneclick__v">@finely_tossed</span></a></li>
-      <li><a href="mailto:udddipandatta@gmail.com?subject=Hello%20Finely%20Tossed"><span class="oneclick__k">Email</span><span class="oneclick__v">udddipandatta@gmail.com</span></a></li>
-      <li><a href="https://cooks.finelytossed.com" target="_blank" rel="noopener"><span class="oneclick__k">Uddipan Cooks</span><span class="oneclick__v">cooks.finelytossed.com</span></a></li>
-      <li><a href="https://www.linkedin.com/in/uddipandatta-694a212a2" target="_blank" rel="noopener"><span class="oneclick__k">LinkedIn</span><span class="oneclick__v">Uddipan Datta</span></a></li>
+  </article>
+</li>
+<li class="card" data-cats="hospitality business">
+  <article>
+    <a class="card__pic" href="work/trident-agra/" tabindex="-1" aria-hidden="true">
+      <img src="studio/media/trident-d.webp" alt="Trident Agra, table ordering on a laptop screen" width="1200" height="750" loading="lazy" decoding="async" />
+      <video class="peek" data-src="studio/media/trident-peek.mp4" muted loop playsinline preload="none"></video>
+    </a>
+    <div class="card__txt">
+      <h3><a href="work/trident-agra/">Trident Agra, table ordering</a></h3>
+      <span class="tag tag--demo">Demo</span>
+      <p>A 77-dish QR menu with a kitchen screen and voice calls. A working demo for The Restaurant.</p>
+      <a class="lnk" href="https://trident.finelytossed.com" target="_blank" rel="noopener">trident.finelytossed.com</a>
+    </div>
+  </article>
+</li>
+<li class="card" data-cats="apps films">
+  <article>
+    <a class="card__pic" href="work/momentum/" tabindex="-1" aria-hidden="true">
+      <img src="studio/media/momentum-d.webp" alt="Momentum on a laptop screen" width="1200" height="750" loading="lazy" decoding="async" />
+      <video class="peek peek--up" data-src="studio/media/momentum-loop.mp4" muted loop playsinline preload="none"></video>
+    </a>
+    <div class="card__txt">
+      <h3><a href="work/momentum/">Momentum</a></h3>
+      <span class="tag tag--own">Own product</span>
+      <p>What can I spend today? Reads your statement on your phone. Never asks for a bank login.</p>
+      <a class="lnk" href="https://momentum.finelytossed.com" target="_blank" rel="noopener">momentum.finelytossed.com</a>
+    </div>
+  </article>
+</li>
+<li class="card" data-cats="hospitality films">
+  <article>
+    <a class="card__pic" href="work/ganga-to-gomti/" tabindex="-1" aria-hidden="true">
+      <img src="studio/media/ganga.webp" alt="A frame from the Ganga to Gomti film" width="1200" height="675" loading="lazy" decoding="async" />
+      <video class="peek" data-src="studio/media/ganga-peek.mp4" muted loop playsinline preload="none"></video>
+    </a>
+    <div class="card__txt">
+      <h3><a href="work/ganga-to-gomti/">Ganga to Gomti</a></h3>
+      <span class="tag tag--own">Own product</span>
+      <p>A seven-course Bengali and Awadhi tasting menu, a QR for each table and a motion film.</p>
+      <a class="lnk" href="https://gangagomti.finelytossed.com" target="_blank" rel="noopener">gangagomti.finelytossed.com</a>
+    </div>
+  </article>
+</li>
+<li class="card" data-cats="hospitality">
+  <article>
+    <a class="card__pic" href="work/uddipan-cooks/" tabindex="-1" aria-hidden="true">
+      <img src="studio/media/cooks-d.webp" alt="Uddipan Cooks on a laptop screen" width="1200" height="750" loading="lazy" decoding="async" />
+      <video class="peek" data-src="studio/media/cooks-peek.mp4" muted loop playsinline preload="none"></video>
+    </a>
+    <div class="card__txt">
+      <h3><a href="work/uddipan-cooks/">Uddipan Cooks</a></h3>
+      <span class="tag tag--own">Own product</span>
+      <p>The founder's culinary portfolio, with a 3D dish carousel you turn with your finger.</p>
+      <a class="lnk" href="https://cooks.finelytossed.com" target="_blank" rel="noopener">cooks.finelytossed.com</a>
+    </div>
+  </article>
+</li>
+<li class="card" data-cats="business">
+  <article>
+    <a class="card__pic" href="work/fresh-cut-salon/" tabindex="-1" aria-hidden="true">
+      <img src="studio/media/salon-d.webp" alt="Fresh Cut N' Skin Care on a laptop screen" width="1200" height="750" loading="lazy" decoding="async" />
+      <video class="peek" data-src="studio/media/salon-peek.mp4" muted loop playsinline preload="none"></video>
+    </a>
+    <div class="card__txt">
+      <h3><a href="work/fresh-cut-salon/">Fresh Cut N' Skin Care</a></h3>
+      <span class="tag tag--client">Client</span>
+      <p>A 4.9-star salon that had no website. Now a film plays as you scroll and bookings go to WhatsApp.</p>
+      <a class="lnk" href="https://salon.finelytossed.com" target="_blank" rel="noopener">salon.finelytossed.com</a>
+    </div>
+  </article>
+</li>
+<li class="card" data-cats="apps">
+  <article>
+    <a class="card__pic" href="work/vitrine/" tabindex="-1" aria-hidden="true">
+      <img src="studio/media/vitrine-d.webp" alt="Vitrine on a laptop screen" width="1200" height="750" loading="lazy" decoding="async" />
+      <video class="peek peek--up" data-src="studio/media/vitrine-peek.mp4" muted loop playsinline preload="none"></video>
+    </a>
+    <div class="card__txt">
+      <h3><a href="work/vitrine/">Vitrine</a></h3>
+      <span class="tag tag--own">Own product</span>
+      <p>A pocket museum. Photograph what you made, frame it, and hang it where people can walk up to it.</p>
+      <a class="lnk" href="https://vitrine.finelytossed.com" target="_blank" rel="noopener">vitrine.finelytossed.com</a>
+    </div>
+  </article>
+</li>
+<li class="card" data-cats="apps">
+  <article>
+    <a class="card__pic" href="work/shoebox/" tabindex="-1" aria-hidden="true">
+      <img src="studio/media/shoebox-d.webp" alt="Shoebox on a laptop screen" width="1200" height="750" loading="lazy" decoding="async" />
+      <video class="peek peek--up" data-src="studio/media/shoebox-peek.mp4" muted loop playsinline preload="none"></video>
+    </a>
+    <div class="card__txt">
+      <h3><a href="work/shoebox/">Shoebox</a></h3>
+      <span class="tag tag--own">Own product</span>
+      <p>Search inside your screenshots. Nothing leaves your phone.</p>
+      <a class="lnk" href="https://shoebox.finelytossed.com" target="_blank" rel="noopener">shoebox.finelytossed.com</a>
+    </div>
+  </article>
+</li>
+<li class="card" data-cats="apps">
+  <article>
+    <a class="card__pic" href="work/folio/" tabindex="-1" aria-hidden="true">
+      <img src="studio/media/folio-d.webp" alt="Folio on a laptop screen" width="1200" height="750" loading="lazy" decoding="async" />
+      <video class="peek peek--up" data-src="studio/media/folio-peek.mp4" muted loop playsinline preload="none"></video>
+    </a>
+    <div class="card__txt">
+      <h3><a href="work/folio/">Folio</a></h3>
+      <span class="tag tag--own">Own product</span>
+      <p>A book scanner. Photograph a spread, get it flat, read, and ready to copy or save as a PDF.</p>
+      <a class="lnk" href="https://folio.finelytossed.com" target="_blank" rel="noopener">folio.finelytossed.com</a>
+    </div>
+  </article>
+</li>
     </ul>
   </div>
 </section>
 
-</main>
-
-<footer class="foot">
-  <p class="foot__big" aria-hidden="true">Finely Tossed</p>
-  <div class="foot__row">
-    <span>© <span data-year>2026</span> Finely Tossed, India</span>
-    <a href="privacy/">Privacy</a>
-    <a href="terms/">Terms</a>
-    <a href="#top">Back to top</a>
+<section class="rail" id="process" aria-labelledby="rail-h">
+  <div class="rail__pin">
+    <h2 id="rail-h" class="mask"><span class="w"><span style="--i:0">You</span></span> <span class="w"><span style="--i:1">see</span></span> <span class="w"><span style="--i:2">it</span></span> <span class="w"><span style="--i:3">working</span></span> <span class="w"><span style="--i:4">before</span></span> <span class="w"><span style="--i:5">anyone</span></span> <span class="w"><span style="--i:6">writes</span></span> <span class="w"><span style="--i:7">a</span></span> <span class="w"><span style="--i:8">brochure</span></span> <span class="w"><span style="--i:9">about</span></span> <span class="w"><span style="--i:10">it.</span></span></h2>
+    <div class="rail__bar" aria-hidden="true"></div>
+    <ol class="rail__track" id="track">
+      <li class="ticket"><span class="ticket__n">01</span><h3>We visit</h3><p>We sit where the work happens, at the pass, the front desk or the filing cabinet, and watch how the day actually runs.</p></li>
+      <li class="ticket"><span class="ticket__n">02</span><h3>We draft</h3><p>You get a working preview on your own phone. Tap it, break it, tell us what's wrong.</p></li>
+      <li class="ticket"><span class="ticket__n">03</span><h3>We build</h3><p>We finish it with you screen by screen, then put it live on your own address.</p></li>
+      <li class="ticket"><span class="ticket__n">04</span><h3>We stay</h3><p>Hosting, fixes and changes after launch. The person who built it is the person who answers.</p></li>
+    </ol>
   </div>
-</footer>
+</section>
 
-<script src="studio/site.js" defer></script>
+<section class="founder" id="founder" aria-labelledby="founder-h">
+  <div class="wrap founder__grid">
+    <figure><img src="studio/media/chef.webp" alt="Uddipan Datta in chef's whites, black and white photograph" width="720" height="1280" loading="lazy" decoding="async" /></figure>
+    <div>
+      <h2 id="founder-h" class="mask"><span class="w"><span style="--i:0">Uddipan</span></span> <span class="w"><span style="--i:1">Datta</span></span></h2>
+      <p class="founder__role">Founder, Finely Tossed. India.</p>
+      <p>Uddipan is a trained chef and a Culinary Associate with The Oberoi Group, which is why so much of the studio's work is for hotels, restaurants and the businesses around them.</p>
+      <p>He designs and builds every product himself, and he still cooks. He works in English, Hindi and Bengali.</p>
+      <p class="founder__links"><a class="lnk" href="https://cooks.finelytossed.com" target="_blank" rel="noopener">See his cooking</a><a class="lnk" href="https://www.linkedin.com/in/uddipandatta-694a212a2" target="_blank" rel="noopener">LinkedIn</a></p>
+      <ol class="years">
+        <li><b>2019</b><p>Finely Tossed starts.</p></li>
+        <li><b>2024</b><p>Uddipan joins the kitchens of The Oberoi Group: high-volume service and live stations, in full view of the guest. He is still there.</p></li>
+        <li><b>2026</b><p>All nine live projects on this page, and the Trilogy film, are from this year. The studio is older than the work you can open today.</p></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="proof" aria-labelledby="proof-h">
+  <div class="wrap">
+    <h2 id="proof-h"><span class="proof__n">9</span> <span>projects live today</span></h2>
+    <dl>
+      <div><dt>Hospitality</dt><dd><a href="work/trident-agra/">Trident Agra</a>, <a href="work/ganga-to-gomti/">Ganga to Gomti</a>, <a href="work/uddipan-cooks/">Uddipan Cooks</a></dd></div>
+      <div><dt>CA firms</dt><dd><a href="work/taxtray/">Taxtray</a></dd></div>
+      <div><dt>Salons</dt><dd><a href="work/fresh-cut-salon/">Fresh Cut N' Skin Care</a></dd></div>
+      <div><dt>Personal apps</dt><dd><a href="work/momentum/">Momentum</a>, <a href="work/vitrine/">Vitrine</a>, <a href="work/shoebox/">Shoebox</a>, <a href="work/folio/">Folio</a></dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="contact" id="contact" aria-labelledby="contact-h">
+  <div class="wrap contact__grid">
+    <div class="contact__l">
+      <h2 id="contact-h" class="mask"><span class="w"><span style="--i:0">Got</span></span> <span class="w"><span style="--i:1">something</span></span> <span class="w"><span style="--i:2">to</span></span> <span class="w"><span style="--i:3">build?</span></span></h2>
+      <form id="order" novalidate>
+        <label for="who">Your name</label>
+        <input id="who" name="who" type="text" autocomplete="name" maxlength="60" />
+        <fieldset><legend>What do you need?</legend>
+          <div class="chips"><label><input type="checkbox" id="need0" name="need" value="An app" /><span>An app</span></label><label><input type="checkbox" id="need1" name="need" value="A website" /><span>A website</span></label><label><input type="checkbox" id="need2" name="need" value="An automation" /><span>An automation</span></label><label><input type="checkbox" id="need3" name="need" value="A film" /><span>A film</span></label><label><input type="checkbox" id="need4" name="need" value="A menu or QR" /><span>A menu or QR</span></label><label><input type="checkbox" id="need5" name="need" value="A game" /><span>A game</span></label></div>
+        </fieldset>
+        <label for="brief">Tell us in a line</label>
+        <textarea id="brief" name="brief" rows="3" maxlength="400" aria-describedby="err" placeholder="We run a 20-room guest house and want guests to book direct."></textarea>
+        <p class="err" id="err" role="alert"></p>
+        <button class="btn btn--ink" type="submit">Print the ticket</button>
+      </form>
+    </div>
+    <div class="printer" id="printer">
+      <div class="printer__box" aria-hidden="true"><i></i></div>
+      <div class="printer__out"><div class="slip" id="slip" tabindex="-1" aria-live="polite">
+        <p class="slip__t">Finely Tossed</p>
+        <p class="slip__m" id="slipMeta">Your ticket prints here</p>
+        <div id="slipBody"><p>Fill in the form and we'll print your order. You send it from your own email, so nothing you type is stored on this site.</p></div>
+        <div class="slip__go" id="slipGo" hidden>
+          
+          <a class="btn btn--ink" id="sendMail" data-to="udddipandatta@gmail.com" href="mailto:udddipandatta@gmail.com">Send it by email</a>
+          <button class="lnk" type="button" id="copy">Copy the ticket</button>
+        </div>
+      </div></div>
+      <ul class="direct">
+        
+        <li><a class="lnk" href="https://www.instagram.com/finely_tossed" target="_blank" rel="noopener">Instagram @finely_tossed</a></li>
+        <li><a class="lnk" href="mailto:udddipandatta@gmail.com?subject=Hello%20Finely%20Tossed">udddipandatta@gmail.com</a></li>
+      </ul>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="foot">
+  <div class="foot__steel" aria-hidden="true" data-steel><div class="sprite sprite--ft" data-src="studio/art/ft.webp"></div></div>
+  <div class="foot__row">
+    <p class="foot__name">Finely Tossed<br /><span>App studio, India, since 2019</span></p>
+    <ul>
+      <li><a href="https://www.instagram.com/finely_tossed" target="_blank" rel="noopener">Instagram @finely_tossed</a></li>
+      <li><a href="mailto:udddipandatta@gmail.com">udddipandatta@gmail.com</a></li>
+      
+      <li><a href="https://www.linkedin.com/in/uddipandatta-694a212a2" target="_blank" rel="noopener">LinkedIn</a></li>
+    </ul>
+    <ul>
+      <li><a href="#work">All the work</a></li>
+      <li><a href="privacy/">Privacy</a></li>
+      <li><a href="terms/">Terms</a></li>
+      <li><a href="#top">Back to top</a></li>
+    </ul>
+  </div>
+  <p class="foot__c">© 2026 Finely Tossed</p>
+</footer>
+<dialog class="cinema" id="cinema" aria-labelledby="cinema-t"><div class="cinema__bar"><p id="cinema-t"></p><button type="button" class="btn btn--line" id="cinemaX">Close</button></div><video id="cinemaV" controls playsinline preload="none"></video><p class="cinema__note" id="cinemaN"></p></dialog>
+<script src="studio/main.js" type="module"></script>
 </body>
 </html>
