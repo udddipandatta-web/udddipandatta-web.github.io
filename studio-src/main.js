@@ -1,162 +1,152 @@
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 
-gsap.registerPlugin(ScrollTrigger);
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const net = navigator.connection || {};
 const slow = !!net.saveData || /(^|-)[23]g$/.test(net.effectiveType || "");
-const wide = matchMedia("(min-width: 861px)");
+const small = matchMedia("(max-width: 860px)").matches;
 const mouse = matchMedia("(hover: hover) and (pointer: fine)").matches;
+const root = document.documentElement;
+const ICON = { play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15L20 12z"/></svg>', pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg>' };
 
-/* smooth scroll */
+/* smooth wheel scrolling, on a mouse only. It rests when nothing moves. */
 let lenis;
 if (!calm && mouse) {
-  lenis = new Lenis({ lerp: 0.12, anchors: { offset: 0 } });
-  lenis.on("scroll", ScrollTrigger.update);
-  gsap.ticker.add((t) => lenis.raf(t * 1000));
-  gsap.ticker.lagSmoothing(0);
+  lenis = new Lenis({ lerp: 0.14 });
+  let on = 0;
+  const tick = (t) => { lenis.raf(t); on = lenis.isScrolling ? requestAnimationFrame(tick) : 0; };
+  const wake = () => { if (!on) on = requestAnimationFrame(tick); };
+  ["wheel", "scroll", "keydown", "pointerdown"].forEach((e) => addEventListener(e, wake, { passive: true }));
+  lenis.wake = wake;
 }
-window.__go = (y) => (lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : scrollTo({ top: y, behavior: "auto" }));
-const goTo = (y) => (lenis ? lenis.scrollTo(y) : scrollTo({ top: y, behavior: calm ? "auto" : "smooth" }));
+const bar = () => $("#nav").offsetHeight;
+const goTo = (el) => {
+  const y = el.id === "top" ? 0 : Math.max(0, Math.round(el.getBoundingClientRect().top + scrollY - bar()));
+  if (lenis) { lenis.resize(); lenis.scrollTo(y, { duration: 0.9 }); lenis.wake(); } else scrollTo({ top: y, behavior: calm ? "auto" : "smooth" });
+};
+document.addEventListener("click", (e) => {
+  const a = e.target.closest('a[href*="#"]');
+  if (!a || a.origin + a.pathname !== location.origin + location.pathname || e.metaKey || e.ctrlKey) return;
+  const to = document.getElementById(a.hash.slice(1));
+  if (!to) return;
+  e.preventDefault();
+  if (menu?.open) { menu.close(); lenis?.start(); }
+  history.pushState(null, "", a.hash);
+  goTo(to);
+  if (to.id !== "top") { to.tabIndex = -1; to.focus({ preventScroll: true }); to.style.outline = "none"; }
+  if ("toss" in a.dataset) setTimeout(() => toss?.(), 700);
+});
 
-/* header hides on the way down, returns on the way up */
-const nav = $("#nav");
-let last = 0;
-// over the pinned hero there is nothing for the bar to cover, so it stays clear and the steam can rise past it
-const live = document.documentElement.classList.contains("live") && $("#hero");
-const clear = () => (live && wide.matches ? live.offsetHeight - innerHeight : 40);
-const menu = $("#menuBtn");
-const shut = () => { nav.classList.remove("is-open"); menu.setAttribute("aria-expanded", "false"); menu.textContent = "Menu"; };
-if (menu) {
-  menu.onclick = () => { if (nav.classList.contains("is-open")) return shut(); nav.classList.add("is-open"); menu.setAttribute("aria-expanded", "true"); menu.textContent = "Close"; };
-  $("#links").addEventListener("click", (e) => e.target.closest("a") && shut());
-  addEventListener("keydown", (e) => { if (e.key === "Escape" && nav.classList.contains("is-open")) { shut(); menu.focus(); } });
-}
-addEventListener("scroll", () => {
-  const y = scrollY;
-  nav.classList.toggle("is-solid", y > clear());
-  if (Math.abs(y - last) > 6) { nav.classList.toggle("is-up", y > last && y > Math.max(500, clear()) && !nav.classList.contains("is-open")); last = y; }
-}, { passive: true });
+/* header: always there. The coral button waits while the same one is in view beside the pan. */
+const nav = $("#nav"), menu = $("#menu");
+addEventListener("scroll", () => nav.classList.toggle("is-off", scrollY > 8), { passive: true });
+const heroCta = $("#heroCta");
+if (heroCta) { document.body.classList.add("js-cta"); new IntersectionObserver(([e]) => document.body.classList.toggle("js-cta", e.isIntersecting), { rootMargin: "-60px 0px 0px" }).observe(heroCta); }
+$("#menuBtn").onclick = () => { menu.showModal(); lenis?.stop(); };
+$("#menuX").onclick = () => menu.close();
+menu.addEventListener("close", () => lenis?.start());
 
-/* headlines rise from behind their mask */
-const seen = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("is-in"); seen.unobserve(e.target); } }), { rootMargin: "0px 0px -12% 0px" });
-$$(".mask:not(.mask--load)").forEach((el) => seen.observe(el));
+/* things that happen once, when they come into view */
+const once = (els, opt, fn) => { const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); fn(e.target); } }), opt); els.forEach((el) => el && io.observe(el)); };
+once($$(".mask:not(.mask--load)"), { rootMargin: "0px 0px -8% 0px" }, (el) => el.classList.add("is-in"));
+once([$("#row"), $("#track")], { rootMargin: "0px 0px -22% 0px" }, (el) => el.classList.add("is-in"));
 
-/* films: load and play only while on screen */
+/* looping film clips: fetched and played only while on screen */
 let paused = calm || slow;
-const loops = $$("video.loop");
-const vis = new Set();
-const play = (v) => { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); };
-const sync = () => loops.forEach((v) => (vis.has(v) && !paused ? play(v) : v.pause()));
+const loops = $$("video.loop"), vis = new Set();
+const sync = () => loops.forEach((v) => { if (vis.has(v) && !paused) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); } else v.pause(); });
 const vo = new IntersectionObserver((es) => { es.forEach((e) => (e.isIntersecting ? vis.add(e.target) : vis.delete(e.target))); sync(); }, { threshold: 0.2 });
 loops.forEach((v) => vo.observe(v));
 const pause = $("#pause");
 if (pause) {
-  const label = () => { pause.textContent = paused ? "Play the films" : "Pause the films"; pause.setAttribute("aria-pressed", paused); };
+  const label = () => { pause.innerHTML = `${paused ? ICON.play : ICON.pause}<span>${paused ? "Play the films" : "Pause the films"}</span>`; pause.setAttribute("aria-pressed", paused); };
   pause.onclick = () => { paused = !paused; label(); sync(); };
   label();
 }
 
-/* the film player */
+/* rendered clips: loaded whole, so they never stop halfway */
+const src = (v) => (small && v.dataset.small) || v.dataset.src;
+const ready = (v) => new Promise((ok, no) => { if (v.readyState > 3) return ok(); v.addEventListener("canplaythrough", ok, { once: true }); v.addEventListener("error", no, { once: true }); v.preload = "auto"; if (!v.src) v.src = src(v); v.load(); });
+/* the cloche and the steel mark play once, then hold their last frame */
+$$("video[data-once]").forEach((v) => {
+  if (calm || slow) { if (v.dataset.end) v.poster = v.dataset.end; return; }
+  once([v], { rootMargin: "900px 0px" }, () => { const got = ready(v); once([v], { threshold: 0.55 }, () => got.then(() => v.play()).catch(() => {})); });
+  if (mouse) v.addEventListener("click", () => { if (v.ended) { v.currentTime = 0; v.play(); } });
+});
+
+/* the pan. The clip holds: the fall you see first, then the whole toss from rest to rest. */
+let toss;
+const pan = $("#pan");
+if (pan) {
+  const v = $("#panV"), REST = +v.dataset.rest || 2.3333;
+  let got, stop = 0, again = false;
+  const load = () => (got ||= ready(v));
+  const show = () => pan.classList.add("is-live");
+  const watch = () => { if (stop && v.currentTime >= stop) { v.pause(); v.currentTime = stop; stop = 0; if (again) { again = false; toss(); } return; } if (!v.paused) requestAnimationFrame(watch); };
+  const run = (from, to) => { stop = to; const go = () => v.play().then(() => { show(); requestAnimationFrame(watch); }); if (Math.abs(v.currentTime - from) < 0.02) return go(); v.addEventListener("seeked", go, { once: true }); v.currentTime = from; };
+  toss = () => load().then(() => { if (!v.paused && !v.ended && pan.classList.contains("is-live")) { again = true; return; } run(REST, 0); }).catch(() => {});
+  v.addEventListener("ended", () => { if (again) { again = false; toss(); } });
+  $("#toss").onclick = toss; v.onclick = toss; $(".pan__still").onclick = toss;
+  if (!calm && !slow) { const start = () => load().then(() => { if (!pan.classList.contains("is-live")) run(0, REST); }).catch(() => {}); document.readyState === "complete" ? start() : addEventListener("load", start, { once: true }); }
+}
+
+/* shelf: things turn a little under the cursor */
+if (mouse && !calm) $$(".shelf__row li").forEach((li) => {
+  const o = $(".obj__o", li); let f = 4, want = 4, on = 0, ok = false;
+  const step = () => { f += (want - f) * 0.22; if (Math.abs(want - f) < 0.04) f = want; o.style.backgroundPositionX = `${(Math.round(f) / 8) * 100}%`; if (f !== want) on = requestAnimationFrame(step); else { on = 0; if (want === 4) o.classList.remove("is-turn"); } };
+  const go = (n) => { want = n; if (ok) { o.classList.add("is-turn"); if (!on) on = requestAnimationFrame(step); } };
+  li.addEventListener("pointerenter", () => { if (!ok) { const im = new Image(); im.onload = () => { o.style.backgroundImage = `url("${im.src}")`; ok = true; go(want); }; im.src = o.dataset.turn; } });
+  li.addEventListener("pointermove", (e) => { const r = li.getBoundingClientRect(); go(Math.max(0, Math.min(8, Math.round(((e.clientX - r.left) / r.width) * 8)))); });
+  li.addEventListener("pointerleave", () => go(4));
+});
+
+/* the work: how many are shown decides how they sit, so no row is left half empty */
+const cards = $$(".card");
+const rows = { 3: [3], 4: [2, 2], 5: [2, 3], 6: [3, 3], 7: [2, 3, 2], 8: [2, 3, 3], 10: [2, 3, 2, 3] };
+const seat = (on) => {
+  if (small) return on.forEach((c, i) => c.classList.toggle("is-two", !i || (on.length % 2 === 0 && i === on.length - 1)));
+  let i = 0; for (const n of rows[on.length] || [3]) for (let k = 0; k < n; k++) on[i++]?.classList.toggle("is-two", n === 2);
+};
+seat(cards);
+$$(".filters button").forEach((b) => (b.onclick = () => {
+  $$(".filters button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+  const on = cards.filter((c) => { c.hidden = b.dataset.f !== "all" && !c.dataset.cats.split(" ").includes(b.dataset.f); return !c.hidden; });
+  seat(on);
+  $("#count").textContent = `${on.length} projects shown`;
+  const list = $("#cards"); list.classList.remove("is-in"); void list.offsetWidth; list.classList.add("is-in");
+  lenis?.resize();
+}));
+
+/* the film player, with small controls of our own */
 const box = $("#cinema");
 if (box) {
-  const v = $("#cinemaV");
+  const v = $("#cinemaV"), seek = $("#cSeek"), btn = $("#cPlay"), mute = $("#cMute");
+  let y = 0, from, held = false;
+  const mm = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+  const paint = () => { const d = v.duration || 0, p = d ? v.currentTime / d : 0; if (!held) seek.value = Math.round(p * 1000); seek.style.setProperty("--p", `${p * 100}%`); seek.setAttribute("aria-valuetext", `${mm(v.currentTime)} of ${mm(d)}`); $("#cTime").textContent = `${mm(v.currentTime)} / ${mm(d)}`; };
+  const state = () => { btn.innerHTML = v.paused ? ICON.play : ICON.pause; btn.setAttribute("aria-label", v.paused ? "Play" : "Pause"); };
+  const flip = () => (v.paused ? v.play().catch(() => {}) : v.pause());
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-film]");
     if (!b) return;
-    v.src = b.dataset.film;
-    $("#cinema-t").textContent = b.dataset.title;
-    $("#cinemaN").textContent = /Godrej/.test(b.dataset.title) ? "Concept film. Not an official Godrej Properties film. Film by Finely Tossed." : "";
-    lenis?.stop();
-    box.showModal();
-    v.play().catch(() => {});
+    y = scrollY; from = b;
+    v.poster = b.dataset.poster; v.src = b.dataset.film; v.muted = false; box.style.removeProperty("--r"); $(".cinema__in").classList.toggle("is-up", /vitrine|shoebox|folio|momentum/.test(b.dataset.film)); v.style.setProperty("--r", $(".cinema__in").classList.contains("is-up") ? "9 / 16" : "16 / 9");
+    $("#cinema-t").textContent = b.dataset.title; $("#cinemaN").textContent = b.dataset.note || "";
+    mute.hidden = "mute" in b.dataset; mute.textContent = "Sound on"; mute.setAttribute("aria-pressed", "false");
+    lenis?.stop(); box.showModal(); btn.focus(); v.play().catch(() => {}); state();
   });
+  btn.onclick = flip; v.onclick = flip;
+  mute.onclick = () => { v.muted = !v.muted; mute.textContent = v.muted ? "Sound off" : "Sound on"; mute.setAttribute("aria-pressed", v.muted); };
+  seek.addEventListener("input", () => { held = true; if (v.duration) v.currentTime = (seek.value / 1000) * v.duration; paint(); });
+  seek.addEventListener("change", () => (held = false));
+  ["timeupdate", "loadedmetadata", "seeked"].forEach((e) => v.addEventListener(e, paint)); ["play", "pause", "ended"].forEach((e) => v.addEventListener(e, state));
   $("#cinemaX").onclick = () => box.close();
-  box.addEventListener("click", (e) => e.target === box && box.close());
-  box.addEventListener("close", () => { v.pause(); v.removeAttribute("src"); v.load(); lenis?.start(); });
+  box.addEventListener("close", () => { v.pause(); v.removeAttribute("src"); v.load(); lenis?.start(); from?.focus({ preventScroll: true }); if (scrollY !== y) scrollTo({ top: y, behavior: "instant" }); });
 }
 
-/* turntable sprites rendered in Blender */
-function sprite(el, cols, rows, still) {
-  const n = cols * rows;
-  let ready = 0;
-  const cur = { f: still };
-  const draw = () => { const i = Math.round(cur.f); el.style.backgroundPosition = `${((i % cols) / (cols - 1)) * 100}% ${(Math.floor(i / cols) / (rows - 1)) * 100}%`; };
-  const load = () => ready || (ready = new Promise((ok) => { const im = new Image(); im.onload = () => { el.style.backgroundImage = `url("${im.src}")`; draw(); el.classList.add("is-on"); ok(); }; im.src = el.dataset.src; }));
-  return { n, load, to: (f, d = 0.7) => load().then(() => gsap.to(cur, { f, duration: d, ease: "power2.out", overwrite: true, onUpdate: draw })) };
-}
-$$(".dish").forEach((li) => {
-  const s = sprite($(".sprite", li), 4, 4, 0);
-  if (mouse && !calm) { li.addEventListener("pointerenter", () => s.to(s.n - 1, 0.9)); li.addEventListener("pointerleave", () => s.to(0, 0.9)); }
-  else if (!calm && !slow) ScrollTrigger.create({ trigger: li, start: "top 95%", end: "bottom 15%", onUpdate: (t) => s.to(t.progress * (s.n - 1), 0.3) });
-});
-const steel = $("[data-steel]");
-if (steel) {
-  const s = sprite($(".sprite", steel), 6, 4, 12);
-  ScrollTrigger.create({ trigger: steel, start: "top bottom+=600", once: true, onEnter: () => s.load() });
-  if (!calm) ScrollTrigger.create({ trigger: steel, start: "top bottom", end: "max", onUpdate: (t) => s.to(t.progress * (s.n - 1), 0.4) });
-}
-
-/* work: filters, tilt and film preview */
-const cards = $$(".card");
-$$(".filters button").forEach((b) => (b.onclick = () => {
-  $$(".filters button").forEach((x) => x.setAttribute("aria-pressed", x === b));
-  const f = b.dataset.f;
-  const on = cards.filter((c) => { const show = f === "all" || c.dataset.cats.split(" ").includes(f); c.hidden = !show; return show; });
-  $("#count").textContent = `${on.length} projects shown`;
-  if (!calm) gsap.fromTo(on, { y: 36, clipPath: "inset(0 0 14% 0)" }, { y: 0, clipPath: "inset(0 0 0% 0)", duration: 0.7, stagger: 0.05, ease: "power3.out", clearProps: "all" });
-  ScrollTrigger.refresh();
-}));
-if (mouse && !calm) cards.forEach((c) => {
-  const pic = $(".card__pic", c), peek = $(".peek", c);
-  c.addEventListener("pointermove", (e) => {
-    const r = pic.getBoundingClientRect();
-    pic.style.setProperty("--ry", `${((e.clientX - r.left) / r.width - 0.5) * 5}deg`);
-    pic.style.setProperty("--rx", `${(0.5 - (e.clientY - r.top) / r.height) * 5}deg`);
-  });
-  c.addEventListener("pointerenter", () => { if (!peek || slow) return; if (!peek.src) peek.src = peek.dataset.src; peek.play().then(() => c.matches(":hover") && c.classList.add("is-peek")).catch(() => {}); });
-  c.addEventListener("pointerleave", () => { pic.style.removeProperty("--rx"); pic.style.removeProperty("--ry"); c.classList.remove("is-peek"); peek?.pause(); });
-});
-
-if (!calm) {
-  const lead = $(".film--lead .film__box");
-  if (lead) gsap.fromTo(lead, { clipPath: "inset(12% 9% 12% 9%)" }, { clipPath: "inset(0% 0% 0% 0%)", ease: "none", scrollTrigger: { trigger: lead, start: "top 95%", end: "top 35%", scrub: 0.6 } });
-  const face = $(".founder figure img");
-  if (face) gsap.fromTo(face, { yPercent: 0 }, { yPercent: -9, ease: "none", scrollTrigger: { trigger: face, start: "top bottom", end: "bottom top", scrub: true } });
-
-  /* the cloche lifts off the work */
-  const cloche = $("#cloche");
-  if (cloche) gsap.fromTo(".cloche__dome", { yPercent: 0, rotation: 0 }, { yPercent: -46, rotation: 5, ease: "power1.inOut", scrollTrigger: { trigger: cloche, start: "center 82%", end: "center 42%", scrub: 0.6 } });
-
-  /* tickets slide along the rail one behind the other, swing to a stop and get their stamp */
-  const rail = $(".rail"), track = $("#track");
-  if (rail) {
-    const tickets = $$(".ticket", track), mm = gsap.matchMedia();
-    mm.add("(min-width: 861px)", () => {
-      rail.classList.add("is-live");
-      const tl = gsap.timeline({ scrollTrigger: { trigger: rail, start: "top 40%", end: "bottom bottom", scrub: 0.5, invalidateOnRefresh: true } });
-      tickets.forEach((t, i) => {
-        const at = i * 0.2;
-        tl.fromTo(t, { x: () => innerWidth * 1.05 - t.offsetLeft }, { x: 0, duration: 0.2, ease: "power2.out" }, at)
-          .fromTo(t, { "--sw": "7deg" }, { "--sw": "-3deg", duration: 0.15, ease: "power1.inOut" }, at).to(t, { "--sw": "0deg", duration: 0.07, ease: "power1.out" }, at + 0.15)
-          .fromTo($(".stamp", t), { scale: 1.9, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.05, ease: "power3.in" }, at + 0.2);
-      });
-      tl.to({}, { duration: 0.12 });
-      return () => rail.classList.remove("is-live");
-    });
-    mm.add("(max-width: 860px)", () => {
-      const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); gsap.fromTo($(".stamp", e.target), { scale: 1.9, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.35, delay: 0.35, ease: "power3.in" }); } }), { threshold: 0.7 });
-      tickets.forEach((t) => io.observe(t));
-      return () => io.disconnect();
-    });
-  }
-}
-
-/* rows that scroll sideways on a phone can be reached with the keyboard */
-const reach = () => $$("#track, .looks--up").forEach((el) => (el.scrollWidth > el.clientWidth + 4 ? (el.tabIndex = 0) : el.removeAttribute("tabindex")));
+/* rows that scroll sideways can be reached with the keyboard */
+const reach = () => $$("#track, #row, .strip, .looks").forEach((el) => (el.scrollWidth > el.clientWidth + 4 ? (el.tabIndex = 0) : el.removeAttribute("tabindex")));
 reach(); addEventListener("resize", reach);
 
 /* before and after */
@@ -165,37 +155,55 @@ $$("[data-cmp]").forEach((f) => { const i = $("input", f); i.addEventListener("i
 /* contact: the form prints a kitchen ticket */
 const order = $("#order");
 if (order) {
-  const slip = $("#slip"), body = $("#slipBody");
+  const slip = $("#slip"), body = $("#slipBody"), f = (n) => order.elements[n];
   let text = "";
+  const reachable = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s) || (/^[+\d][\d\s().-]*$/.test(s) && s.replace(/\D/g, "").length >= 8 && s.replace(/\D/g, "").length <= 15);
+  const wrong = (el, id, msg) => { $(id).textContent = msg; msg ? el.setAttribute("aria-invalid", "true") : el.removeAttribute("aria-invalid"); return !!msg; };
   order.addEventListener("submit", (e) => {
     e.preventDefault();
-    const name = order.who.value.trim(), brief = order.brief.value.trim();
+    const name = f("who").value.trim(), at = f("reach").value.trim(), brief = f("brief").value.trim();
     const need = $$("[name=need]:checked", order).map((x) => x.value).join(", ");
-    if (!brief && !need) { $("#err").textContent = "Pick what you need, or tell us in a line, and we'll print it."; order.brief.setAttribute("aria-invalid", "true"); $(".chips", order).classList.add("is-bad"); order.brief.focus(); return; }
-    $("#err").textContent = ""; order.brief.removeAttribute("aria-invalid"); $(".chips", order).classList.remove("is-bad");
-    const now = new Date();
-    $("#slipMeta").textContent = now.toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
-    const rows = [["Name", name], ["Order", need], ["Notes", brief]].filter((r) => r[1]);
+    const a = wrong(f("reach"), "#err-reach", !at ? "Leave an email or a WhatsApp number, so we can answer you." : reachable(at) ? "" : "That doesn't look like an email or a phone number. Check it once?");
+    const b = wrong(f("brief"), "#err", brief || need ? "" : "Pick what you need, or tell us in a line, and we'll print it.");
+    if (a || b) return f(a ? "reach" : "brief").focus();
+    $("#slipMeta").textContent = new Date().toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+    const list = [["Name", name], ["Reply to", at], ["Order", need], ["Notes", brief]].filter((r) => r[1]);
     const dl = document.createElement("dl");
-    rows.forEach(([k, v]) => { const d = document.createElement("div"), t = document.createElement("dt"), x = document.createElement("dd"); t.textContent = k; x.textContent = v; d.append(t, x); dl.append(d); });
+    list.forEach(([k, v]) => { const d = document.createElement("div"), t = document.createElement("dt"), x = document.createElement("dd"); t.textContent = k; x.textContent = v; d.append(t, x); dl.append(d); });
     body.replaceChildren(dl);
-    text = `Hello Finely Tossed,\n\n${rows.map(([k, v]) => `${k}: ${v}`).join("\n")}\n`;
+    text = `Hello Finely Tossed,\n\n${list.map(([k, v]) => `${k}: ${v}`).join("\n")}\n`;
     const mail = $("#sendMail"), wa = $("#sendWa");
     mail.href = `mailto:${mail.dataset.to}?subject=${encodeURIComponent("New project" + (need ? ": " + need : ""))}&body=${encodeURIComponent(text)}`;
     if (wa) wa.href = `https://wa.me/${wa.dataset.n}?text=${encodeURIComponent(text)}`;
     $("#slipGo").hidden = false;
     slip.classList.remove("is-print"); void slip.offsetWidth; slip.classList.add("is-print");
-    if (!wide.matches) goTo($("#printer").getBoundingClientRect().top + scrollY - 80);
+    if (small) goTo($("#printer"));
     slip.focus({ preventScroll: true });
   });
   $("#copy").onclick = async (e) => { try { await navigator.clipboard.writeText(text); e.target.textContent = "Copied"; } catch { e.target.textContent = "Couldn't copy. Select the text above."; } setTimeout(() => (e.target.textContent = "Copy the ticket"), 2200); };
 }
 
-/* the pan. The picture stays if the visitor prefers less motion, is on a slow line, or has no WebGL. */
-const hero = $("#hero");
-if (hero && !calm && !slow) {
-  const start = () => import("./scene.js").then((m) => m.start({ gsap, ScrollTrigger, hero, wide })).catch(() => { hero.classList.remove("is-gl"); document.documentElement.classList.remove("live"); ScrollTrigger.refresh(); });
-  if (mouse) { const go = () => (window.requestIdleCallback || ((f) => setTimeout(f, 300)))(start, { timeout: 1500 }); document.readyState === "complete" ? go() : addEventListener("load", go, { once: true }); }
-  else { const once = () => { ["touchstart", "scroll", "pointerdown", "keydown"].forEach((t) => removeEventListener(t, once)); start(); }; ["touchstart", "scroll", "pointerdown", "keydown"].forEach((t) => addEventListener(t, once, { passive: true })); }
+/* the cursor: your own arrow stays, a ring follows it. Buttons pull it in, work turns it into a label. */
+if (mouse && !calm) {
+  const cur = document.createElement("div"); cur.className = "cur"; cur.setAttribute("aria-hidden", "true"); cur.innerHTML = '<b class="cur__ring"><span></span></b>';
+  const dots = [0, 1, 2, 3].map((i) => { const d = document.createElement("div"); d.className = "dot"; d.setAttribute("aria-hidden", "true"); return { el: d, x: 0, y: 0 }; });
+  document.body.append(...dots.map((d) => d.el), cur);
+  const say = $("span", cur); let mx = 0, my = 0, x = 0, y = 0, on = 0, hold = null, last = 0;
+  const frame = (t) => {
+    const dt = Math.min(3, (t - last) / 16.7 || 1); last = t;
+    let tx = mx, ty = my;
+    if (hold) { const r = hold.getBoundingClientRect(); tx = r.left + r.width / 2 + (mx - r.left - r.width / 2) * 0.35; ty = r.top + r.height / 2 + (my - r.top - r.height / 2) * 0.35; }
+    const k = 1 - Math.pow(0.74, dt); x += (tx - x) * k; y += (ty - y) * k;
+    cur.style.transform = `translate3d(${x}px,${y}px,0)`;
+    let px = mx, py = my, far = 0;
+    dots.forEach((d, i) => { const q = 1 - Math.pow(0.5 + i * 0.09, dt); d.x += (px - d.x) * q; d.y += (py - d.y) * q; const gap = Math.hypot(mx - d.x, my - d.y); far = Math.max(far, gap); d.el.style.transform = `translate3d(${d.x}px,${d.y}px,0)`; d.el.style.opacity = Math.min(0.5 - i * 0.1, gap / 60); px = d.x; py = d.y; });
+    on = Math.abs(tx - x) + Math.abs(ty - y) + far > 0.3 ? requestAnimationFrame(frame) : 0;
+  };
+  const look = (el) => {
+    const lab = el?.closest?.("[data-label]"), btn = lab ? null : el?.closest?.(".btn, .mini, .filters button, .ctl__b");
+    hold = btn; cur.classList.toggle("is-pull", !!btn); cur.classList.toggle("is-say", !!lab); if (lab) say.textContent = lab.dataset.label;
+  };
+  addEventListener("pointermove", (e) => { if (e.pointerType !== "mouse") return; if (!cur.classList.contains("is-on")) { x = mx = e.clientX; y = my = e.clientY; dots.forEach((d) => { d.x = x; d.y = y; }); cur.classList.add("is-on"); } mx = e.clientX; my = e.clientY; look(e.target); if (!on) { last = performance.now(); on = requestAnimationFrame(frame); } }, { passive: true });
+  addEventListener("scroll", () => { if (cur.classList.contains("is-on")) look(document.elementFromPoint(mx, my)); }, { passive: true });
+  root.addEventListener("pointerleave", () => cur.classList.remove("is-on"));
 }
-document.fonts?.ready.then(() => ScrollTrigger.refresh());
