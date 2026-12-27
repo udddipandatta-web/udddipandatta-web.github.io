@@ -26,7 +26,7 @@ const logo = (light) => `<svg class="mark" viewBox="185 380 710 320" aria-hidden
 const icon = { play: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15L20 12z"/></svg>`, pause: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg>` };
 
 const early = `document.documentElement.classList.add("js")`;
-const csp = `default-src 'self'; script-src 'self' 'sha256-${createHash("sha256").update(early).digest("base64")}'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests`;
+const csp = `default-src 'self'; script-src 'self' 'sha256-${createHash("sha256").update(early).digest("base64")}'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests`;
 
 const head = ({ title, desc, path, r, ld, search, og = "home", ogAlt = "A steel pan tossing a chat bubble, a QR card, a coin and a book, beside the words We build the software a business actually opens every day", index = true, pre = "" }) => `<!doctype html>
 <html lang="en">
@@ -49,9 +49,8 @@ const head = ({ title, desc, path, r, ld, search, og = "home", ogAlt = "A steel 
 <meta property="og:image:height" content="630" />
 <meta property="og:image:alt" content="${esc(ogAlt)}" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="theme-color" content="#f4f1ea" />
+<meta name="theme-color" content="#131215" />
 <link rel="icon" href="${r}favicon.svg" type="image/svg+xml" />
-<link rel="preload" href="${r}studio/fonts/young-serif.woff2" as="font" type="font/woff2" crossorigin />
 ${pre}${index ? "" : '<meta name="robots" content="noindex" />\n'}<link rel="stylesheet" href="${r}studio/site.css" />
 <script>${early}</script>
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>
@@ -60,18 +59,20 @@ ${pre}${index ? "" : '<meta name="robots" content="noindex" />\n'}<link rel="sty
 const sections = [["films", "Films"], ["services", "Services"], ["work", "Work"], ["process", "Process"], ["founder", "Founder"], ["contact", "Contact"]];
 const header = (home) => { const h = home ? "" : LINKS || "../../"; return `<a class="skip" href="#main">Skip to the content</a>
 <header class="nav" id="nav">
-  <a class="nav__home" href="${home ? "#top" : h}" aria-label="Finely Tossed, home">${logo()}<span>Finely Tossed</span></a>
+  <a class="nav__home" href="${home ? "#top" : h}" aria-label="Finely Tossed, home">${logo(true)}<span>Finely Tossed</span></a>
+  <nav class="nav__links" aria-label="Sections">${sections.slice(0, 5).map(([id, t]) => `<a href="${h}#${id}">${t}</a>`).join("")}</nav>
   <a class="btn btn--coral nav__cta" href="${h}#contact">Start a project</a>
   <button class="btn btn--line nav__menu" id="menuBtn" type="button" aria-haspopup="dialog" aria-controls="menu"><i aria-hidden="true"></i>Menu</button>
 </header>
 <dialog class="over" id="menu" aria-label="Menu">
-  <div class="over__bar"><a class="nav__home" href="${home ? "#top" : h}" aria-label="Finely Tossed, home">${logo()}<span>Finely Tossed</span></a><button class="btn btn--line" id="menuX" type="button">Close</button></div>
+  <div class="over__bar"><a class="nav__home" href="${home ? "#top" : h}" aria-label="Finely Tossed, home">${logo(true)}<span>Finely Tossed</span></a><button class="btn btn--line" id="menuX" type="button">Close</button></div>
   <nav aria-label="Main"><ol>${sections.map(([id, t]) => `<li><a href="${h}#${id}">${t}</a></li>`).join("")}</ol></nav>
   <p class="over__foot"><a class="lnk" href="${mail(EMAIL)}">${EMAIL}</a><a class="lnk" href="${IG}" target="_blank" rel="noopener">@finely_tossed</a></p>
 </dialog>`; };
 
 const footer = (r, home) => { const h = home ? "" : LINKS || r, l = LINKS || r; return `<footer class="foot">
   <div class="foot__steel"><noscript><img src="${r}studio/art/ft.webp" alt="The Finely Tossed mark in brushed steel, with a coral and a green slash" /></noscript><video data-once data-src="${r}studio/art/ft.mp4" data-small="${r}studio/art/ft-m.mp4" data-poster="${r}studio/art/ft.webp" width="1440" height="660" muted playsinline preload="none" aria-label="The Finely Tossed mark in brushed steel, with a coral and a green slash"></video></div>
+  <p class="word word--foot" aria-hidden="true"><span class="word__l">Finely</span> <span class="word__l">Tossed<i>.</i></span></p>
   <div class="foot__row">
     <p class="foot__name">Finely Tossed<br /><span>App studio, India, since 2019</span></p>
     <ul>
@@ -98,14 +99,18 @@ const person = { "@type": "Person", "@id": SITE + "#founder", name: "Uddipan Dat
 const A = "studio/media/";
 const film = (p, r = "") => `data-film="${r}${A}${p.film}" data-poster="${r}${A}${p.poster}" data-title="${esc(p.name)}"${p.note ? ` data-note="${esc(p.note)}"` : ""}${p.sound ? "" : " data-mute"}`;
 const loop = (p, r, alt) => `<noscript><img src="${r}${A}${p.poster}" alt="${esc(alt)}" /></noscript><video class="loop" data-src="${r}${A}${p.loop}" data-poster="${r}${A}${p.poster}" muted loop playsinline preload="none" aria-label="${esc(alt)}"></video>`;
-const set = (p, r, sizes, extra = 'loading="lazy"', alt = "") => p.key === "trilogy" ? `<img src="${r}${A}trilogy.webp" alt="${esc(alt)}" width="1440" height="810" ${extra} decoding="async" />` : `<img src="${r}${A}${p.key}-set.webp" srcset="${r}${A}${p.key}-set-720.webp 720w, ${r}${A}${p.key}-set.webp 1440w" sizes="${sizes}" alt="${esc(alt)}" width="1440" height="960" ${extra} decoding="async" />`;
+const set = (p, r, sizes, extra = 'loading="lazy"', alt = "") => p.key === "trilogy" ? `<img src="${r}${A}trilogy.webp" alt="${esc(alt)}" width="1440" height="810" ${extra} decoding="async" />` : scene(p.key, r, sizes, extra, alt);
+const scene = (k, r, sizes, extra = 'loading="lazy"', alt = "") => `<img src="${r}${A}s-${k}.webp" srcset="${r}${A}s-${k}-960.webp 960w, ${r}${A}s-${k}.webp 1920w" sizes="${sizes}" alt="${esc(alt)}" width="1920" height="1080" ${extra} decoding="async" />`;
 
+// every project gets a screen of its own
 const card = (p) => `<li class="card" data-k="${p.key}" data-cats="${p.cats.join(" ")}">
-  <a class="card__pic" href="${LINKS}work/${p.slug}/" tabindex="-1" aria-hidden="true" data-label="Open">${set(p, "", "(max-width: 700px) 92vw, (max-width: 1100px) 46vw, 640px")}</a>
+  <div class="card__pic">${p.key === "trilogy" ? loop(p, "", "Clips from the Godrej Trilogy concept film, no sound") : set(p, "", "(max-width: 860px) 160vw, 100vw")}</div>
   <div class="card__txt">
-    <h3><a href="${LINKS}work/${p.slug}/">${esc(p.name)}</a></h3>
+    <span class="tag tag--${p.tag.split(" ")[0].toLowerCase()}">${p.tag}</span>
+    <h3><a href="${LINKS}work/${p.slug}/">${esc(p.short || p.name)}</a></h3>
     <p>${esc(p.line)}${p.note ? ` <strong>${esc(p.note)}</strong>` : ""}</p>
-    <p class="card__go"><span class="tag">${p.tag}</span>${p.live ? `<a class="lnk" href="${p.live}" target="_blank" rel="noopener"><span class="wide">${p.live.replace("https://", "")}</span><span class="slim">Open it<span class="sr">, ${esc(p.name)}</span></span></a>` : ""}${p.film ? `<button class="mini" type="button" ${film(p)}>${icon.play}<span class="wide">Film,</span>${secs(p.secs)}<span class="sr"> film, ${esc(p.name)}</span></button>` : ""}</p>
+    <p class="card__go">${p.live ? `<a class="btn btn--coral" href="${p.live}" target="_blank" rel="noopener">Open it<span class="sr">, ${esc(p.name)}</span></a>` : `<button class="btn btn--coral" type="button" ${film(p)}>Watch with sound</button>`}<a class="btn btn--line" href="${LINKS}work/${p.slug}/">How we made it<span class="sr">, ${esc(p.name)}</span></a></p>
+    ${p.live ? `<p class="card__more"><a class="lnk" href="${p.live}" target="_blank" rel="noopener">${p.live.replace("https://", "")}</a>${p.film ? `<button class="lnk" type="button" ${film(p)}>Watch the film, ${secs(p.secs)}<span class="sr">, ${esc(p.name)}</span></button>` : ""}</p>` : ""}
   </div>
 </li>`;
 
@@ -121,113 +126,131 @@ const filters = [["all", "All"], ["hospitality", "Hospitality"], ["business", "B
 const films = projects.filter((p) => p.film);
 const obj = (k, r = "") => `<span class="obj"><img class="obj__s" src="${r}studio/shelf/${k}-s.webp" alt="" width="400" height="400" loading="lazy" decoding="async" /><span class="obj__o" data-turn="${r}studio/shelf/${k}-turn.webp"><img src="${r}studio/shelf/${k}.webp" alt="" width="400" height="400" loading="lazy" decoding="async" /></span></span>`;
 
-const home = `${head({ title: "Finely Tossed: app studio in India. Apps, websites, launch films", desc: "Finely Tossed is an app studio in India. We design and build apps, websites, WhatsApp automations, launch films and games for people who would rather be running their business.", path: "", r: "", search: "Website of an app studio. A steel frying pan tosses a chat pin, a QR card, a coin, a book, a painting and a game controller and catches them again. A shelf of the same objects, films, a menu of services in four courses, nine live projects, the process as kitchen tickets, the founder's story and a contact form that prints a ticket.", pre: `<link rel="preload" as="image" href="studio/art/toss.webp" imagesrcset="studio/art/toss-600.webp 600w, studio/art/toss.webp 1000w" imagesizes="(max-width: 860px) 88vw, 48vw" fetchpriority="high" />\n`, ld: { "@context": "https://schema.org", "@graph": [org, person, { "@type": "WebSite", "@id": SITE + "#site", url: SITE, name: "Finely Tossed", publisher: { "@id": SITE + "#studio" } }] } })}
+const home = `${head({ title: "Finely Tossed: app studio in India. Apps, websites, launch films", desc: "Finely Tossed is an app studio in India. We design and build apps, websites, WhatsApp automations, launch films and games for people who would rather be running their business.", path: "", r: "", search: "Website of an app studio. A steel frying pan on wet black stone tosses a chat pin, a QR card, a coin, a book, a painting and a game controller, and catches them as you scroll. A shelf of the same objects, films, a menu of services in four courses, nine live projects, the process as kitchen tickets, the founder's story and a contact form that prints a ticket.", pre: `<link rel="preload" as="image" href="studio/art/hero.webp" imagesrcset="studio/art/hero-1120.webp 1120w, studio/art/hero.webp 2240w" imagesizes="(max-width: 860px) 200vw, 100vw" fetchpriority="high" />\n`, ld: { "@context": "https://schema.org", "@graph": [org, person, { "@type": "WebSite", "@id": SITE + "#site", url: SITE, name: "Finely Tossed", publisher: { "@id": SITE + "#studio" } }] } })}
 <body class="home" id="top">
 ${header(true)}
 <main id="main">
 
-<section class="hero" aria-labelledby="h1">
-  <div class="hero__txt">
-    <h1 id="h1" class="mask mask--load">${words("We build the software a business actually opens every day.")}</h1>
-    <p class="hero__sub">We design and build apps, websites, automations, launch films and games for people who would rather be running their business than wrestling with software. The menu a guest scans, the booking page a client taps, the system that chases a missing document so a person doesn't have to.</p>
-    <div class="hero__cta" id="heroCta"><a class="btn btn--coral" href="#work">See live work</a><a class="btn btn--line" href="${WHATSAPP ? `https://wa.me/${WHATSAPP}?text=Hello%20Finely%20Tossed` : "#contact"}">Start a project</a></div>
-    <p class="hero__trust">App studio, India, since 2019. 9 projects live. Founder-led.</p>
-  </div>
-  <div class="pan" id="pan">
-    <img class="pan__still" src="studio/art/toss.webp" srcset="studio/art/toss-600.webp 600w, studio/art/toss.webp 1000w" sizes="(max-width: 860px) 88vw, 48vw" alt="A brushed steel frying pan mid-toss. In the air above it: a green chat pin, a QR card, a rupee coin, an open book, a framed painting, a box of screenshots, scissors, a small cloche, a red menu and a game controller." width="1000" height="1000" fetchpriority="high" />
-    <video id="panV" data-src="studio/art/toss.mp4" data-small="studio/art/toss-m.mp4" width="1000" height="1000" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-    <button class="btn btn--line pan__go" id="toss" type="button" data-label="Toss">Toss the pan</button>
+<section class="hero" id="hero" aria-labelledby="h1">
+  <div class="stage">
+    <div class="film0" id="pan">
+      <img class="film0__still" src="studio/art/hero.webp" srcset="studio/art/hero-1120.webp 1120w, studio/art/hero.webp 2240w" sizes="(max-width: 860px) 200vw, 100vw" alt="A steel frying pan on wet black stone, mid-toss. In the air above it: a green chat pin, a QR card, an open book, a framed painting, a rupee coin, a box of screenshots, scissors, a red menu, a game controller and a small cloche, with salt, chilli and basil leaves." width="2240" height="1260" fetchpriority="high" />
+      <video id="panV" data-src="studio/art/hero.mp4" data-small="studio/art/hero-m.mp4" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+      <img class="film0__end" id="panEnd" data-src="studio/art/hero-end.webp" alt="" width="2240" height="1260" />
+    </div>
+    <div class="hero__txt" id="heroTxt">
+      <p class="word" id="word" role="img" aria-label="Finely Tossed"><span class="word__l" aria-hidden="true">Finely</span><span class="word__l word__l--2" aria-hidden="true">Tossed<i>.</i></span></p>
+      <h1 id="h1">We build the software a business actually opens every day.</h1>
+      <p class="hero__sub">We design and build apps, websites, automations, launch films and games for people who would rather be running their business than wrestling with software. The menu a guest scans, the booking page a client taps, the system that chases a missing document so a person doesn't have to.</p>
+      <div class="hero__cta"><a class="btn btn--coral" href="#work">See live work</a><a class="btn btn--line" href="${WHATSAPP ? `https://wa.me/${WHATSAPP}?text=Hello%20Finely%20Tossed` : "#contact"}">Start a project</a></div>
+      <p class="hero__trust">App studio, India, since 2019. 9 projects live. Founder-led.</p>
+    </div>
+    <button class="lnk hero__toss" id="toss" type="button">Toss it again</button>
+    <div class="hero__story" id="heroStory">
+      <h2>The name comes from the kitchen.</h2>
+      <p>Uddipan Datta, who founded the studio, is a trained chef. He designs and builds every product himself, and he still cooks.</p>
+    </div>
   </div>
 </section>
 
 <section class="shelf" id="shelf" aria-labelledby="shelf-h">
   <div class="wrap">
-    <div class="shelf__top"><h2 id="shelf-h">Everything in the pan is something we built.</h2><p>Pick one up to see how it was made. Nine are ours. The tenth place is yours.</p></div>
+    <div class="shelf__top"><h2 id="shelf-h" class="mask">${words("Everything in the pan is something we built.")}</h2><p>Pick one up to see how it was made. Nine are ours. The tenth place is yours.</p></div>
     <ul class="shelf__row" id="row">
-      ${slots.map((s, i) => `<li style="--i:${i}"><a href="${LINKS}work/${s}/" data-label="Pick up">${obj(by[s].obj)}<span class="tick"><b>${esc(by[s].short || by[s].name)}</b><span>${by[s].cats.includes("hospitality") ? "Hospitality" : by[s].cats.includes("business") ? "Business tool" : "App"}</span></span></a></li>`).join("\n      ")}
-      <li class="is-you" style="--i:9"><a href="#contact" data-label="Take it">${obj("yours")}<span class="tick"><b>Yours, next</b><span>This place is kept for you</span></span></a></li>
+      ${slots.map((s, i) => `<li style="--i:${i}"><a href="${LINKS}work/${s}/" data-label="Pick up">${obj(by[s].obj)}<span class="tick">${esc(by[s].short || by[s].name)}</span></a></li>`).join("\n      ")}
+      <li class="is-you" style="--i:9"><a href="#contact" data-label="Take it">${obj("yours")}<span class="tick">Yours, next</span></a></li>
     </ul>
   </div>
 </section>
 
-<section class="films" id="films" aria-labelledby="films-h">
-  <div class="wrap">
-    <div class="films__top">
-      <h2 id="films-h" class="mask">${words("We make the film, too.")}</h2>
-      <p>You've built something. Now somebody has to stop scrolling and understand it. We write, animate and render the film in the same studio that builds the product.</p>
-      <button class="mini films__pause" id="pause" type="button" aria-pressed="false">${icon.pause}<span>Pause the films</span></button>
-    </div>
-    <div class="films__two">
-      <figure class="film">
-        <div class="film__box">${loop(by["godrej-trilogy"], "", "Clips from the Godrej Trilogy concept film: the Worli coast, the Sea Link and the tower, no sound")}<button class="film__play" type="button" ${film(by["godrej-trilogy"])} data-label="Play">${icon.play}<span>Watch with sound<span class="sr">, Godrej Trilogy concept film</span></span></button></div>
-        <figcaption><b>Concept film. Not an official Godrej Properties film.</b> <span>Film by Finely Tossed</span></figcaption>
-      </figure>
-      <figure class="film film--up">
-        <div class="film__box">${loop(by.momentum, "", "Clips from the Momentum launch film, no sound")}<button class="film__play" type="button" ${film(by.momentum)} data-label="Play">${icon.play}<span class="sr">Watch the Momentum launch film with sound</span></button></div>
-        <figcaption><b>Momentum.</b> Launch film, 36 s</figcaption>
-      </figure>
-    </div>
-    <ul class="strip" aria-label="More films">
-      ${["taxtray", "ganga-to-gomti", "vitrine", "shoebox", "folio"].map((s) => by[s]).map((p) => `<li><button type="button" ${film(p)} data-label="Play"><img src="${A}${p.poster.replace(".webp", "-s.webp")}" alt="" width="320" height="180" loading="lazy" decoding="async" /><span><b>${esc(p.name)}</b> ${p.slug === "taxtray" ? "Explainer" : p.slug === "ganga-to-gomti" ? "Menu film" : "Launch film"}, ${secs(p.secs).replace(" ", "&nbsp;")}</span></button></li>`).join("\n      ")}
-    </ul>
+<section class="reel" id="films" aria-labelledby="films-h">
+  <div class="reel__v">${loop(by["godrej-trilogy"], "", "Clips from the Godrej Trilogy concept film: the Worli coast, the Sea Link and the tower, no sound")}</div>
+  <div class="wrap reel__txt">
+    <h2 id="films-h" class="mask">${words("We make the film, too.")}</h2>
+    <p>You've built something. Now somebody has to stop scrolling and understand it. We write, animate and render the film in the same studio that builds the product.</p>
+    <p class="card__go"><button class="btn btn--coral" type="button" ${film(by["godrej-trilogy"])}>Watch with sound<span class="sr">, Godrej Trilogy concept film</span></button><button class="btn btn--line" id="pause" type="button" aria-pressed="false">Pause the films</button></p>
+    <p class="reel__note"><b>Concept film. Not an official Godrej Properties film.</b> Film by Finely Tossed.</p>
   </div>
 </section>
 
-<section class="menu" id="services" aria-labelledby="menu-h">
-  <div class="wrap">
-    <h2 id="menu-h" class="mask">${words("What we make, in four courses")}</h2>
-    <div class="courses">
-      ${courses.map((c) => `<section class="course" aria-labelledby="c-${c.art}">
-        <img src="studio/art/c-${c.art}.webp" alt="${esc(c.alt)}" width="720" height="480" loading="lazy" decoding="async" />
-        <div class="course__h"><p class="mono">${c.no}</p><h3 id="c-${c.art}">${c.title}</h3><p>${c.say}</p></div>
-        <ul>${c.dishes.map(([n, t, pr]) => `<li><h4>${n}</h4><p${/official/.test(t) ? ' class="keep"' : ""}>${t}</p>${pr.length ? `<p class="dish__go">${pr.map(proof).join("")}</p>` : ""}</li>`).join("")}</ul>
-      </section>`).join("\n      ")}
-    </div>
-  </div>
-</section>
+<section class="reel reel--up" aria-labelledby="mo-h"><div class="wrap">
+  <div class="reel__say"><h2 id="mo-h" class="mask">${words("One idea. One number. 36 seconds.")}</h2>
+    <p>Momentum tells you what you can spend today. The launch film has to say it before a thumb moves on.</p>
+    <p class="card__go"><button class="btn btn--coral" type="button" ${film(by.momentum)}>Watch with sound<span class="sr">, Momentum launch film</span></button></p></div>
+  <div class="reel__box reel__box--up">${loop(by.momentum, "", "Clips from the Momentum launch film, no sound")}</div>
+</div></section>
+
+<section class="reel reel--tax" aria-labelledby="tx-h"><div class="wrap">
+  <div class="reel__box">${loop(by.taxtray, "", "Clips from the Taxtray explainer, no sound")}</div>
+  <div class="reel__say"><h2 id="tx-h" class="mask">${words("What it does, before anyone asks.")}</h2>
+    <p>The Taxtray explainer, 48 seconds. Written, animated and voiced here.</p>
+    <p class="card__go"><button class="btn btn--ink" type="button" ${film(by.taxtray)}>Watch with sound<span class="sr">, Taxtray explainer</span></button></p></div>
+  <ul class="strip" aria-label="More films">
+    ${["ganga-to-gomti", "vitrine", "shoebox", "folio"].map((s) => by[s]).map((p) => `<li><button type="button" ${film(p)} data-label="Play"><img src="${A}${p.poster.replace(".webp", "-s.webp")}" alt="" width="320" height="180" loading="lazy" decoding="async" /><span><b>${esc(p.name)}</b> ${p.slug === "ganga-to-gomti" ? "Menu film" : "Launch film"}, ${secs(p.secs).replace(" ", "&nbsp;")}</span></button></li>`).join("\n    ")}
+  </ul>
+</div></section>
+
+<div class="menu" id="services">
+  <div class="menu__top"><div class="wrap"><h2 class="mask">${words("What we make, in four courses")}</h2></div></div>
+  ${courses.map((c) => `<section class="course" aria-labelledby="c-${c.art}">
+    <div class="card__pic">${scene(c.art, "", "(max-width: 860px) 160vw, 100vw", undefined, c.alt)}</div>
+    <div class="course__in"><p class="course__no">${c.no}</p><h3 id="c-${c.art}">${c.title}</h3><p class="course__say">${c.say}</p>
+      <ul>${c.dishes.map(([n, t, pr]) => `<li><h4>${n}</h4><p>${t}</p>${pr.length ? `<p class="dish__go">${pr.map(proof).join("")}</p>` : ""}</li>`).join("")}</ul></div>
+  </section>`).join("\n  ")}
+</div>
 
 <section class="work" id="work" aria-labelledby="work-h">
-  <div class="work__top"><div class="wrap">
-    <div class="work__say"><h2 id="work-h">Nine things we built, all of them live. Open any one and use it.</h2>
+  <div class="lift" id="lift"><div class="lift__pin">
+    <div class="lid"><noscript><img src="studio/art/cloche.webp" alt="" /></noscript><video id="lidV" data-src="studio/art/cloche.mp4" data-small="studio/art/cloche-m.mp4" data-end="studio/art/cloche-open.webp" data-poster="studio/art/cloche.webp" width="1200" height="750" muted playsinline preload="none" aria-label="A steel cloche opens from one side. Under it, on a steel tray, are the ten things from the pan."></video></div>
+    <div class="wrap work__say"><h2 id="work-h" class="mask">${words("Nine things we built, all of them live. Open any one and use it.")}</h2>
     <p>The tenth is a concept film. That one you can only watch.</p></div>
-    <div class="lid" id="lid"><noscript><img src="studio/art/cloche.webp" alt="A steel cloche opens from one side. Under it, on a steel tray, are the ten things from the pan." /></noscript><video data-once data-src="studio/art/cloche.mp4" data-small="studio/art/cloche-m.mp4" data-end="studio/art/cloche-open.webp" data-poster="studio/art/cloche.webp" width="1200" height="750" muted playsinline preload="none" aria-label="A steel cloche opens from one side. Under it, on a steel tray, are the ten things from the pan."></video></div>
-    <div class="filters" role="group" aria-label="Filter the work">
-      ${filters.map(([k, t], i) => `<button type="button" data-f="${k}" aria-pressed="${!i}">${t} <span>${k === "all" ? projects.length : projects.filter((p) => p.cats.includes(k)).length}</span></button>`).join("")}
-    </div>
-    <p class="sr" id="count" role="status"></p>
   </div></div>
-  <div class="wrap"><ul class="cards" id="cards">
+  <div class="filters" role="group" aria-label="Filter the work"><div class="wrap">
+    ${filters.map(([k, t], i) => `<button type="button" data-f="${k}" aria-pressed="${!i}">${t} <span>${k === "all" ? projects.length : projects.filter((p) => p.cats.includes(k)).length}</span></button>`).join("")}
+  </div></div>
+  <p class="sr" id="count" role="status"></p>
+  <ul class="cards" id="cards">
 ${projects.map(card).join("\n")}
-  </ul></div>
+  </ul>
 </section>
 
-<section class="steps" id="process" aria-labelledby="steps-h">
-  <div class="wrap">
-    <h2 id="steps-h" class="mask">${words("You see it working before anyone writes a brochure about it.")}</h2>
-    <ol class="tickets" id="track">
-      ${steps.map(([n, t, d, st], i) => `<li class="ticket" style="--i:${i}"><span class="mono">${n}</span><h3>${t}</h3><p>${d}</p><span class="stamp" aria-hidden="true">${st}</span></li>`).join("\n      ")}
+<section class="rail" id="process" aria-labelledby="rail-h">
+  <div class="rail__pin">
+    <h2 id="rail-h" class="mask">${words("You see it working before anyone writes a brochure about it.")}</h2>
+    <div class="rail__bar" aria-hidden="true"></div>
+    <ol class="rail__track" id="track">
+      ${steps.map(([n, t, d, st]) => `<li class="ticket"><span class="ticket__n">${n}</span><h3>${t}</h3><p>${d}</p><span class="stamp" aria-hidden="true">${st}</span></li>`).join("\n      ")}
     </ol>
   </div>
 </section>
 
 <section class="founder" id="founder" aria-labelledby="founder-h">
-  <div class="wrap">
-    <div class="founder__grid">
-      <img class="founder__face" src="${A}founder.webp" alt="Uddipan Datta in chef's whites, leaning on a steel counter behind a plated dish" width="1000" height="1250" loading="lazy" decoding="async" />
-      <div class="founder__say">
-        <h2 id="founder-h" class="mask">${words("Uddipan Datta")}</h2>
-        <p class="mono">Founder, Finely Tossed. India.</p>
-        <p>Uddipan is a trained chef and a Culinary Associate with The Oberoi Group. He designs and builds every product himself, and he still cooks.</p>
-        <p>It's why we keep building for kitchens and dining rooms. He works in English, Hindi and Bengali.</p>
-        <p class="founder__links"><a class="lnk" href="https://cooks.finelytossed.com" target="_blank" rel="noopener">See his cooking</a><a class="lnk" href="${LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a></p>
-      </div>
-      <noscript><img src="${A}dough.webp" alt="Uddipan tossing pizza dough in front of a copper oven, no sound" class="founder__dough" /></noscript><video class="loop founder__dough" data-src="${A}dough.mp4" data-poster="${A}dough.webp" muted loop playsinline preload="none" aria-label="Uddipan tossing pizza dough in front of a copper oven, no sound"></video>
+  <div class="wrap founder__grid">
+    <div class="founder__pics">
+      <figure><img src="${A}founder.webp" alt="Uddipan Datta in chef's whites, leaning on a steel counter behind a plated dish" width="1000" height="1250" loading="lazy" decoding="async" /></figure>
+      <figure class="founder__toss"><noscript><img src="${A}dough.webp" alt="Uddipan tossing pizza dough in front of a copper oven" /></noscript><video class="loop" data-src="${A}dough.mp4" data-poster="${A}dough.webp" muted loop playsinline preload="none" aria-label="Uddipan tossing pizza dough in front of a copper oven, no sound"></video></figure>
     </div>
-    <ol class="years">
-      <li><b class="mono">2019</b><h3>A kitchen, and a name from it</h3><p>Finely Tossed begins as a culinary brand.</p></li>
-      <li><b class="mono">2019 to 2024</b><h3>Cooking, on camera</h3><p>The brand is built and fed through cooking videos and videography: culinary skill, a chef's craft and training with Oberoi.</p></li>
-      <li><b class="mono">2024 to 2026</b><h3>The same eye, turned to software</h3><p>Apps, websites, automations, films and games for businesses. Nine projects are live.</p></li>
-    </ol>
+    <div>
+      <h2 id="founder-h" class="mask">${words("Uddipan Datta")}</h2>
+      <p class="founder__role">Founder, Finely Tossed. India.</p>
+      <p>Uddipan is a trained chef and a Culinary Associate with The Oberoi Group. He designs and builds every product himself, and he still cooks.</p>
+      <p>It's why we keep building for kitchens and dining rooms. He works in English, Hindi and Bengali.</p>
+      <p class="founder__links"><a class="lnk" href="https://cooks.finelytossed.com" target="_blank" rel="noopener">See his cooking</a><a class="lnk" href="${LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a></p>
+      <ol class="years">
+        <li><b>2019</b><p>Finely Tossed begins as a culinary brand.</p></li>
+        <li><b>2019 to 2024</b><p>The brand is built and fed through cooking videos and videography: culinary skill, a chef's craft and training with Oberoi.</p></li>
+        <li><b>2024 to 2026</b><p>The same eye, turned to software: apps, websites, automations, films and games for businesses. Nine projects are live.</p></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="proof" aria-labelledby="proof-h">
+  <div class="wrap">
+    <h2 id="proof-h"><span class="proof__n">9</span> <span>projects live today</span></h2>
+    <dl>
+      ${[["Hospitality", ["trident-agra", "ganga-to-gomti", "uddipan-cooks"]], ["CA firms", ["taxtray"]], ["Salons", ["fresh-cut-salon"]], ["Personal apps", ["momentum", "vitrine", "shoebox", "folio"]]].map(([t, l]) => `<div><dt>${t}</dt><dd>${l.map((x) => `<a href="${LINKS}work/${x}/">${esc(by[x].short || by[x].name)}</a>`).join(", ")}</dd></div>`).join("\n      ")}
+    </dl>
   </div>
 </section>
 
@@ -248,7 +271,7 @@ ${projects.map(card).join("\n")}
         <label for="brief">Tell us in a line</label>
         <textarea id="brief" name="brief" rows="2" maxlength="400" aria-describedby="err" placeholder="We run a small guest house and want guests to book direct."></textarea>
         <p class="err" id="err" role="alert"></p>
-        <button class="btn btn--coral" type="submit">Print the ticket</button>
+        <button class="btn btn--ink" type="submit">Print the ticket</button>
       </form>
     </div>
     <div class="printer" id="printer">

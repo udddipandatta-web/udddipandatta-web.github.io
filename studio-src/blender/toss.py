@@ -1,7 +1,7 @@
 # The toss: pan dips, flicks, ten things go up, come down under gravity (rigid bodies) and settle.
 # python toss.py sim | prev | render a b step size spp out
 from props import *
-import json, numpy as np
+import json, numpy as np, random
 from mathutils import Quaternion, Matrix, Euler
 FPS=48; UP=14; TA=UP+34            # frame the pan throws; frame of the top
 SIM=112; NF=TA+SIM                 # frames

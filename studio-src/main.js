@@ -20,9 +20,10 @@ if (!calm && mouse) {
   ["wheel", "scroll", "keydown", "pointerdown"].forEach((e) => addEventListener(e, wake, { passive: true }));
   lenis.wake = wake;
 }
-const bar = () => $("#nav").offsetHeight;
+/* a stacked panel reports where it is stuck, not where it lives, so ask the flow */
+const topOf = (el) => { let y = 0; const p = getComputedStyle(el).position === "sticky"; if (p) el.style.position = "relative"; y = el.getBoundingClientRect().top + scrollY; if (p) el.style.position = ""; return y; };
 const goTo = (el) => {
-  const y = el.id === "top" ? 0 : Math.max(0, Math.round(el.getBoundingClientRect().top + scrollY - bar()));
+  const y = el.id === "top" ? 0 : Math.max(0, Math.round(topOf(el)));
   if (lenis) { lenis.resize(); lenis.scrollTo(y, { duration: 0.9 }); lenis.wake(); } else scrollTo({ top: y, behavior: calm ? "auto" : "smooth" });
 };
 document.addEventListener("click", (e) => {
@@ -38,11 +39,14 @@ document.addEventListener("click", (e) => {
   if ("toss" in a.dataset) setTimeout(() => toss?.(), 700);
 });
 
-/* header: always there. The coral button waits while the same one is in view beside the pan. */
-const nav = $("#nav"), menu = $("#menu");
-addEventListener("scroll", () => nav.classList.toggle("is-off", scrollY > 8), { passive: true });
-const heroCta = $("#heroCta");
-if (heroCta) new IntersectionObserver(([e]) => document.body.classList.toggle("cta-out", !e.isIntersecting), { rootMargin: "-60px 0px 0px" }).observe(heroCta);
+/* header: clear over the film, solid after it, away on the way down and back on the way up */
+const nav = $("#nav"), menu = $("#menu"), hero = $("#hero");
+let lastY = 0;
+const heroEnd = () => (hero ? hero.offsetHeight - innerHeight : 0);
+addEventListener("scroll", () => {
+  const y = scrollY; nav.classList.toggle("is-solid", y > Math.max(8, heroEnd()));
+  if (Math.abs(y - lastY) > 6) { nav.classList.toggle("is-up", y > lastY && y > Math.max(400, heroEnd())); lastY = y; }
+}, { passive: true });
 $("#menuBtn").onclick = () => { menu.showModal(); lenis?.stop(); };
 $("#menuX").onclick = () => menu.close();
 menu.addEventListener("close", () => lenis?.start());
@@ -50,7 +54,7 @@ menu.addEventListener("close", () => lenis?.start());
 /* things that happen once, when they come into view */
 const once = (els, opt, fn) => { const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); fn(e.target); } }), opt); els.forEach((el) => el && io.observe(el)); };
 once($$(".mask:not(.mask--load)"), { rootMargin: "0px 0px -8% 0px" }, (el) => el.classList.add("is-in"));
-once([$("#row"), $("#track")], { rootMargin: "0px 0px -22% 0px" }, (el) => el.classList.add("is-in"));
+once([$("#row")], { rootMargin: "0px 0px -22% 0px" }, (el) => el.classList.add("is-in"));
 
 /* poster pictures wait until they are nearly on screen */
 once($$("video[data-poster]"), { rootMargin: "1100px 0px" }, (v) => (v.poster = ((calm || slow) && v.dataset.end) || v.dataset.poster));
@@ -63,7 +67,7 @@ const vo = new IntersectionObserver((es) => { es.forEach((e) => (e.isIntersectin
 loops.forEach((v) => vo.observe(v));
 const pause = $("#pause");
 if (pause) {
-  const label = () => { pause.innerHTML = `${paused ? ICON.play : ICON.pause}<span>${paused ? "Play the films" : "Pause the films"}</span>`; pause.setAttribute("aria-pressed", paused); };
+  const label = () => { pause.textContent = paused ? "Play the films" : "Pause the films"; pause.setAttribute("aria-pressed", paused); };
   pause.onclick = () => { paused = !paused; label(); sync(); };
   label();
 }
@@ -78,21 +82,98 @@ $$("video[data-once]").forEach((v) => {
   if (mouse) v.addEventListener("click", () => { if (v.ended) { v.currentTime = 0; v.play(); } });
 });
 
-/* the pan. The clip holds: the fall you see first, then the whole toss from rest to rest. */
+/* scroll scenes: how far through a tall section the reader is, 0 to 1 */
+const scenes = [];
+let due = 0;
+const run = () => { due = 0; scenes.forEach((f) => f()); };
+const ask = () => (due ||= requestAnimationFrame(run));
+addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask);
+const scene = (el, fn) => scenes.push(() => { const r = el.getBoundingClientRect(); if (r.top < innerHeight * 1.2 && r.bottom > -innerHeight * 0.2) fn(Math.max(0, Math.min(1, -r.top / Math.max(1, r.height - innerHeight))), r); });
+const span = (p, a, b) => Math.max(0, Math.min(1, (p - a) / (b - a)));
+const still = calm || slow;
+if (still) root.classList.add("is-still");
+
+/* a clip that follows the scroll: every frame is a key frame, held in memory, so it can be stepped either way */
+const follow = (v) => {
+  let want = 0, at = -1, on = 0, got;
+  const load = () => (got ||= fetch(src(v)).then((r) => (r.ok ? r.blob() : Promise.reject())).then((b) => { v.src = URL.createObjectURL(b); v.preload = "auto"; v.load(); return new Promise((ok, no) => { v.addEventListener("loadeddata", ok, { once: true }); v.addEventListener("error", no, { once: true }); }); }));
+  const step = () => { const now = at + (want - at) * 0.24, near = Math.abs(want - now) < 0.012; at = near ? want : now; const free = !v.seeking; if (free) v.currentTime = at; on = near && free ? 0 : requestAnimationFrame(step); };
+  return { load, stop() { cancelAnimationFrame(on); on = 0; }, get at() { return at; }, set at(t) { at = t; }, to(t) { want = Math.min(t, (v.duration || t) - 0.02); if (at < 0) at = v.currentTime; if (!on) on = requestAnimationFrame(step); } };
+};
+
+/* the pan: tossed when the page opens, everything hangs in the air, and your scroll lets it fall */
 let toss;
 const pan = $("#pan");
-if (pan) {
-  const v = $("#panV"), REST = +v.dataset.rest || 2.3333;
-  let got, stop = 0, again = false;
-  const load = () => (got ||= ready(v));
-  const show = () => pan.classList.add("is-live");
-  const watch = () => { if (stop && v.currentTime >= stop) { v.pause(); v.currentTime = stop; stop = 0; if (again) { again = false; toss(); } return; } if (!v.paused) requestAnimationFrame(watch); };
-  const run = (from, to) => { stop = to; const go = () => v.play().then(() => { show(); requestAnimationFrame(watch); }); if (Math.abs(v.currentTime - from) < 0.02) return go(); v.addEventListener("seeked", go, { once: true }); v.currentTime = from; };
-  toss = () => load().then(() => { if (!v.paused && !v.ended && pan.classList.contains("is-live")) { again = true; return; } run(REST, 0); }).catch(() => {});
-  v.addEventListener("ended", () => { if (again) { again = false; toss(); } });
-  $("#toss").onclick = toss; v.onclick = toss; $(".pan__still").onclick = toss;
-  if (!calm && !slow) { const start = () => load().then(() => { if (!pan.classList.contains("is-live")) run(0, REST); }).catch(() => {}); document.readyState === "complete" ? start() : addEventListener("load", start, { once: true }); }
+if (pan && !still) {
+  const v = $("#panV"), end = $("#panEnd"), clip = follow(v), TOP = 23 / 24;
+  let p = 0, busy = 0;
+  const float = () => { if (!busy) return; const u = v.currentTime / TOP; if (u >= 1 || p > 0.02) { v.pause(); busy = 0; clip.at = v.currentTime; if (p > 0.02) paint(); else { v.currentTime = TOP; clip.at = TOP; pan.classList.add("is-top"); } return; } v.playbackRate = Math.max(0.22, 1 - 0.8 * Math.max(0, u - 0.45) / 0.55); requestAnimationFrame(float); };
+  const paint = () => {
+    hero.classList.toggle("is-gone", p > 0.13); hero.classList.toggle("is-story", p > 0.34 && p < 0.8);
+    if (!v.src || busy) return;
+    pan.classList.toggle("is-top", p < 0.004); pan.classList.toggle("is-end", p > 0.93 && !!end.src);
+    if (p > 0 || clip.at > TOP) clip.to(TOP + span(p, 0.03, 0.92) * ((v.duration || 3.16) - TOP));
+  };
+  const fly = () => clip.load().then(() => { if (p > 0.02) { pan.classList.add("is-live"); return paint(); } clip.stop(); pan.classList.remove("is-top"); busy = 1; v.currentTime = 0; return v.play().then(() => { pan.classList.add("is-live"); float(); }); }).catch(() => { busy = 0; pan.classList.remove("is-live"); });
+  toss = () => { if (p > 0.02) { goTo(hero); setTimeout(fly, 950); } else if (!busy) fly(); throwWord?.(); };
+  scene(hero, (q) => { p = q; paint(); });
+  $("#toss").onclick = toss;
+  const start = () => { fly(); setTimeout(() => (end.src = end.dataset.src), 2500); };
+  document.readyState === "complete" ? start() : addEventListener("load", start, { once: true });
+} else $("#toss")?.remove();
+
+/* the cloche opens under your scroll */
+const lid = $("#lidV");
+if (lid && !still) { const c = follow(lid); let ok = 0, q = 0; once([$("#lift")], { rootMargin: "1200px 0px" }, () => c.load().then(() => { ok = 1; c.to(span(q, 0.08, 0.8) * lid.duration); }).catch(() => {})); scene($("#lift"), (p) => { q = p; if (ok) c.to(span(p, 0.08, 0.8) * lid.duration); }); }
+
+/* pictures settle as their screen arrives */
+if (!calm) $$(".course, .card").forEach((el) => { const pic = $(".card__pic", el); scene(el, (p, r) => pic.style.setProperty("--in", Math.max(0, Math.min(1, 1 - r.top / innerHeight)).toFixed(3))); });
+
+/* tickets slide along the rail one behind the other, swing to a stop and get their stamp */
+const rail = $("#process");
+if (rail) {
+  const ts = $$(".ticket", rail), wide = matchMedia("(min-width: 861px)");
+  if (still) ts.forEach((t) => t.classList.add("is-in"));
+  else {
+    const mode = () => { rail.classList.toggle("is-live", wide.matches); if (!wide.matches) ts.forEach((t) => (t.style.transform = "")); }; mode(); wide.addEventListener("change", mode);
+    scene(rail, (p, r) => { if (!wide.matches) return; const q = r.top > 0 ? 0 : p; ts.forEach((t, i) => { const u = span(q, i * 0.2, i * 0.2 + 0.24), e = 1 - (1 - u) ** 3; t.style.transform = u < 1 ? `translateX(${(1 - e) * (innerWidth * 1.05 - t.offsetLeft)}px) rotate(${7 * Math.sin(u * Math.PI * 1.7) * (1 - u)}deg)` : ""; t.classList.toggle("is-in", u >= 1); }); });
+    once(ts, { threshold: 0.7 }, (t) => { if (!wide.matches) t.classList.add("is-in"); });
+  }
 }
+addEventListener("load", ask); ask();
+
+/* "Finely Tossed.": every letter is a small weight on a spring. They are thrown up when the page opens, the cursor
+   pushes them aside, a click throws them again, and they jump when you scroll. */
+let throwWord;
+const words = calm ? [] : $$(".word").map((word) => {
+  $$(".word__l", word).forEach((l) => [...l.childNodes].forEach((n) => { if (n.nodeType === 3) n.replaceWith(...[...n.textContent].map((c) => { const s = document.createElement("span"); s.className = "ch"; s.textContent = c; return s; })); }));
+  const bs = $$(".ch, i", word).map((el) => ({ el, x: 0, y: 0, r: 0, vx: 0, vy: 0, vr: 0, air: 0, wait: 0 })), m = { x: 0, y: 0, on: false }, R = Math.random;
+  let on = 0, last = 0, seen = false;
+  const measure = () => { bs.forEach((b) => (b.el.style.transform = "none")); const o = word.getBoundingClientRect(); bs.forEach((b) => { const r = b.el.getBoundingClientRect(); b.hx = r.left - o.left + r.width / 2; b.hy = r.top - o.top + r.height / 2; b.w = r.width; }); };
+  const step = (t) => {
+    const dt = Math.min(0.033, (t - last) / 1000 || 0.016); last = t; let e = 0; const o = m.on ? word.getBoundingClientRect() : null;
+    bs.forEach((b) => {
+      if (b.wait > 0) { b.wait -= dt; e = 9; return; }
+      let ax = 0, ay = 0, ar = 0;
+      if (b.air > 0) { b.air -= dt; ay = 3200; } else { ax = -95 * b.x - 12 * b.vx; ay = -95 * b.y - 12 * b.vy; ar = -110 * b.r - 13 * b.vr; }
+      if (o) { const dx = o.left + b.hx + b.x - m.x, dy = o.top + b.hy + b.y - m.y, d = Math.hypot(dx, dy) || 1, z = Math.max(130, b.w * 1.5); if (d < z) { const f = (1 - d / z) * 8000; ax += (dx / d) * f; ay += (dy / d) * f; ar += (dx / d) * f * 0.06; } }
+      b.vx += ax * dt; b.vy += ay * dt; b.vr += ar * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.r += b.vr * dt;
+      b.el.style.transform = `translate3d(${b.x.toFixed(1)}px,${b.y.toFixed(1)}px,0) rotate(${b.r.toFixed(1)}deg)`;
+      e = Math.max(e, Math.abs(b.x) + Math.abs(b.y) + Math.abs(b.r) + (Math.abs(b.vx) + Math.abs(b.vy)) * 0.05);
+    });
+    if (e > 0.25 && seen) on = requestAnimationFrame(step); else { on = 0; if (e <= 0.25) bs.forEach((b) => { b.x = b.y = b.r = b.vx = b.vy = b.vr = 0; b.el.style.transform = ""; }); }
+  };
+  const go = () => { if (!on && seen) { last = performance.now(); on = requestAnimationFrame(step); } };
+  const toss = (below) => { measure(); bs.forEach((b, i) => { if (below) { b.x = (R() - 0.5) * 160; b.y = innerHeight * 0.75 + R() * 80; b.r = (R() - 0.5) * 90; b.vx = (R() - 0.5) * 300; b.vy = -(1700 + R() * 500); b.vr = (R() - 0.5) * 900; b.air = 0.3 + i * 0.012; b.wait = i * 0.018; b.el.style.transform = `translate3d(${b.x}px,${b.y}px,0)`; } else { b.vx += (R() - 0.5) * 700; b.vy -= 900 + R() * 700; b.vr += (R() - 0.5) * 1100; b.air = 0.32 + R() * 0.18; b.wait = R() * 0.08; } }); go(); };
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) go(); }).observe(word);
+  if (mouse) { const zone = word.closest(".stage, .foot"); zone.addEventListener("pointermove", (e) => { m.x = e.clientX; m.y = e.clientY; m.on = true; if (!bs[0].w) measure(); go(); }); zone.addEventListener("pointerleave", () => (m.on = false)); }
+  word.addEventListener("click", () => toss(false)); addEventListener("resize", measure);
+  let y0 = scrollY; addEventListener("scroll", () => { const d = Math.max(-60, Math.min(60, scrollY - y0)); y0 = scrollY; if (seen && Math.abs(d) > 2) { bs.forEach((b) => { b.vy -= d * (3 + R() * 9); b.vr += d * (R() - 0.5) * 9; }); go(); } }, { passive: true });
+  return { toss, set seen(s) { seen = s; }, hero: !word.classList.contains("word--foot"), word };
+});
+const big = words.find((w) => w.hero);
+if (big) { throwWord = () => big.toss(false); if (scrollY < 40) { big.seen = true; big.toss(true); } }
+const foot = words.find((w) => !w.hero); if (foot) once([foot.word], { threshold: 0.5 }, () => foot.toss(false));
 
 /* shelf: things turn a little under the cursor */
 if (mouse && !calm) $$(".shelf__row li").forEach((li) => {
@@ -104,21 +185,13 @@ if (mouse && !calm) $$(".shelf__row li").forEach((li) => {
   li.addEventListener("pointerleave", () => go(4));
 });
 
-/* the work: how many are shown decides how they sit, so no row is left half empty */
+/* the work: filters */
 const cards = $$(".card");
-const rows = { 3: [3], 4: [2, 2], 5: [2, 3], 6: [3, 3], 7: [2, 3, 2], 8: [2, 3, 3], 10: [2, 3, 2, 3] };
-const seat = (on) => {
-  if (small) return on.forEach((c, i) => c.classList.toggle("is-two", !i || (on.length % 2 === 0 && i === on.length - 1)));
-  let i = 0; for (const n of rows[on.length] || [3]) for (let k = 0; k < n; k++) on[i++]?.classList.toggle("is-two", n === 2);
-};
-seat(cards);
 $$(".filters button").forEach((b) => (b.onclick = () => {
   $$(".filters button").forEach((x) => x.setAttribute("aria-pressed", x === b));
   const on = cards.filter((c) => { c.hidden = b.dataset.f !== "all" && !c.dataset.cats.split(" ").includes(b.dataset.f); return !c.hidden; });
-  seat(on);
   $("#count").textContent = `${on.length} projects shown`;
-  const list = $("#cards"); list.classList.remove("is-in"); void list.offsetWidth; list.classList.add("is-in");
-  lenis?.resize();
+  lenis?.resize(); ask();
 }));
 
 /* the film player, with small controls of our own */
@@ -149,7 +222,7 @@ if (box) {
 }
 
 /* rows that scroll sideways can be reached with the keyboard */
-const reach = () => $$("#track, #row, .strip, .looks").forEach((el) => (el.scrollWidth > el.clientWidth + 4 ? (el.tabIndex = 0) : el.removeAttribute("tabindex")));
+const reach = () => $$("#track, .looks").forEach((el) => (el.scrollWidth > el.clientWidth + 4 ? (el.tabIndex = 0) : el.removeAttribute("tabindex")));
 reach(); addEventListener("resize", reach);
 
 /* before and after */
@@ -203,7 +276,7 @@ if (mouse && !calm) {
     on = Math.abs(tx - x) + Math.abs(ty - y) + far > 0.3 ? requestAnimationFrame(frame) : 0;
   };
   const look = (el) => {
-    const lab = el?.closest?.("[data-label]"), btn = lab ? null : el?.closest?.(".btn, .mini, .filters button, .ctl__b");
+    const lab = el?.closest?.("[data-label]"), btn = lab ? null : el?.closest?.(".btn, .filters button, .ctl__b");
     hold = btn; cur.classList.toggle("is-pull", !!btn); cur.classList.toggle("is-say", !!lab); if (lab) say.textContent = lab.dataset.label;
   };
   addEventListener("pointermove", (e) => { if (e.pointerType !== "mouse") return; if (!cur.classList.contains("is-on")) { x = mx = e.clientX; y = my = e.clientY; dots.forEach((d) => { d.x = x; d.y = y; }); cur.classList.add("is-on"); } mx = e.clientX; my = e.clientY; look(e.target); if (!on) { last = performance.now(); on = requestAnimationFrame(frame); } }, { passive: true });
