@@ -29,5 +29,5 @@ if A=='cloche':
         im=comp.load('cloche',f); rgb,a=comp.shade(im,.9,comp.fade(.5,.70,.62,.60)); x=rgb/255; x=np.clip(x**1.35*1.08,0,1)*255; o=x*a+comp.DARK*(1-a); F.append(comp.steam(o,'lid',f-8,.66,.80,.62,(226,232,230),.62).clip(0,255).astype(np.uint8))
     enc(F,'art/cloche.mp4',1200,23,30); enc(F,'art/cloche-m.mp4',760,25,30); w8('art/cloche.webp',F[0],84); w8('art/cloche-open.webp',F[-1],84)
 if A=='scenes':
-    for p in sorted(glob.glob('/home/user/w/fr/cs/*.png')):
+    for p in sorted(glob.glob('/home/user/w/fr/cs2/*.png')):
         k=os.path.basename(p)[:-4]; o=grade(cv2.imread(p)).astype(np.uint8); w8(f'media/s-{k}.webp',o,82); w8(f'media/s-{k}-960.webp',cv2.resize(o,(960,540),interpolation=cv2.INTER_AREA),80)

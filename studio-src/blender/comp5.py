@@ -46,7 +46,7 @@ if A=='ft':
     BG=np.array([15,18,21],np.float32)
     def mark(i):
         im=comp.load('ft360',min(i,180)); a=im[...,3:]/255; h,w=a.shape[:2]; o=np.broadcast_to(BG,(h,w,3)).copy(); k=1
-        st=lambda o,k,s,y: (wisp(o,'mark',i-181,120,.5,y,s,k,(196,204,208)) if i>=181 else comp.steam(o,'mark',int(i*150/181),.5,y,s,(196,204,208),k))
-        o=st(o,.62,1.25,.90); o=np.maximum(im[...,:3]*a+o*(1-a),BG*.8); return fine(st(o,.17,1.6,1.04),i)
+        st=lambda o,k,s,y: (wisp(o,'mark',i-181,120,.5,y,s,k,(196,204,208)) if i>=181 else comp.steam(o,'mark',i-31,.5,y,s,(196,204,208),k) if i>31 else o)
+        o=st(o,.36,1.25,.90); o=np.maximum(im[...,:3]*a+o*(1-a),BG*.8); return fine(st(o,.07,1.6,1.04),i)
     f0=mark(0); s=(f0.shape[1],f0.shape[0])
     enc((mark(i) for i in range(0,181)),s,'art/ft',(('',1296,20),('-m',820,23)),30,60); enc((mark(i) for i in range(181,301)),s,'art/ft-steam',(('',1296,20),('-m',820,23)),30,60); w8('art/ft.webp',mark(181),86)
