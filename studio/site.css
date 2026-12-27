@@ -408,6 +408,6 @@ html:not([data-theme="light"]) .t-l, [data-theme="light"] .t-d { display: none !
 [data-flip] :is(.nav, .nav .nav__home) { view-transition-name: none; } [data-flip] .cord { view-transition-name: cord; } [data-flip] .arr { view-transition-name: arr; } [data-flip] .cur { opacity: 0; transition: none; }
 [data-flip]::view-transition-old(root), [data-flip]::view-transition-new(root) { animation: none; } [data-flip="up"]::view-transition-old(root) { z-index: 2; }
 ::view-transition-group(cord), ::view-transition-group(arr) { animation: none; z-index: 5; } ::view-transition-old(cord), ::view-transition-old(arr) { animation: none; opacity: 0; } ::view-transition-new(cord), ::view-transition-new(arr) { animation: none; }
-@media (max-width: 860px) { .nav .nav__menu { margin-right: 6px; } }
+@media (max-width: 860px) { .nav .nav__menu { margin-right: 6px; } } @media (max-width: 345px) { .nav { gap: 10px; } .nav__cta { font-size: 15px; } }
 [data-theme="light"] .film0::after { background: linear-gradient(90deg, rgb(var(--shade) / .4), rgb(var(--shade) / 0) 46%), linear-gradient(rgb(var(--shade) / .5), rgb(var(--shade) / 0) 12% 88%, rgb(var(--shade))); } @media (max-width: 860px) { [data-theme="light"] .film0::after { background: linear-gradient(rgb(var(--shade)), rgb(var(--shade) / 0) 18% 80%, var(--night) 99%); } }
 @media print { .cord { display: none; } }
