@@ -13,21 +13,35 @@ const lit = (u, light = themed()) => (light ? u.replace(/(-m)?\.(mp4|webp)$/, "-
 const swaps = [], ahead = [];
 const ICON = { play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15L20 12z"/></svg>', pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg>' };
 
-/* smooth wheel scrolling, on a mouse only. It rests when nothing moves. */
-let lenis;
+/* Scrolling. A trackpad or a finger is already smooth, so the browser keeps it, off the page's own thread, and nothing here can
+   hold it up. Only a mouse wheel that jumps in steps is evened out, from the moment one is used. */
+let lenis, rolling = 0;
+const roll = (t) => { lenis?.raf(t); rolling = lenis?.isScrolling ? requestAnimationFrame(roll) : 0; };
+const wake = () => { if (lenis && !rolling) rolling = requestAnimationFrame(roll); };
+let stepping = false, rolled = -1e4;
+/* lines instead of pixels, whole notches of 120, or a Mac's 4.0002: that is a wheel. A Mac trackpad counts in whole pixels, three to one. */
+const notched = (e) => e.deltaMode !== 0 || (!!e.wheelDeltaY && e.wheelDeltaY % 120 === 0 && Math.abs(e.wheelDeltaY + 3 * e.deltaY) > 1) || (/Mac/.test(navigator.platform) && e.deltaY % 1 !== 0);
 if (!calm && mouse) {
-  lenis = new Lenis({ lerp: 0.14 });
-  let on = 0;
-  const tick = (t) => { lenis.raf(t); on = lenis.isScrolling ? requestAnimationFrame(tick) : 0; };
-  const wake = () => { if (!on) on = requestAnimationFrame(tick); };
-  ["wheel", "scroll", "keydown", "pointerdown"].forEach((e) => addEventListener(e, wake, { passive: true }));
-  lenis.wake = wake;
+  addEventListener("wheel", (e) => {
+    if (e.ctrlKey || !e.deltaY || $("dialog[open]")) return;
+    if (e.timeStamp - rolled > 180) stepping = notched(e); rolled = e.timeStamp; /* the first turn of a movement tells which hand it is */
+    if (stepping) { lenis ||= new Lenis({ lerp: 0.1 }); wake(); } else if (lenis) { lenis.destroy(); lenis = undefined; }
+  }, { passive: true });
+  ["scroll", "keydown", "pointerdown"].forEach((e) => addEventListener(e, wake, { passive: true }));
 }
+/* a jump to a part of the page: quick off the mark, long and soft at the end. Any touch of yours takes over. */
+let gliding = 0;
+const glide = (y, ms = 1000) => {
+  const from = scrollY, t0 = performance.now(), end = Math.min(y, root.scrollHeight - innerHeight); cancelAnimationFrame(gliding);
+  const step = (t) => { const p = Math.max(0, Math.min(1, (t - t0) / ms)); scrollTo({ top: from + (end - from) * (1 - (1 - p) ** 4), behavior: "instant" }); gliding = p < 1 ? requestAnimationFrame(step) : 0; };
+  gliding = requestAnimationFrame(step);
+};
+["wheel", "touchstart", "pointerdown", "keydown"].forEach((e) => addEventListener(e, () => { cancelAnimationFrame(gliding); gliding = 0; }, { passive: true }));
 /* a stacked panel reports where it is stuck, not where it lives, so ask the flow */
 const topOf = (el) => { let y = 0; const p = getComputedStyle(el).position === "sticky"; if (p) el.style.position = "relative"; y = el.getBoundingClientRect().top + scrollY; if (p) el.style.position = ""; return y; };
 const goTo = (el) => {
   const y = el.id === "top" ? 0 : Math.max(0, Math.round(topOf(el)));
-  if (lenis) { lenis.resize(); lenis.scrollTo(y, { duration: 0.9 }); lenis.wake(); } else scrollTo({ top: y, behavior: calm ? "auto" : "smooth" });
+  if (lenis) { lenis.destroy(); lenis = undefined; } if (calm) scrollTo({ top: y, behavior: "instant" }); else glide(y);
 };
 document.addEventListener("click", (e) => {
   const a = e.target.closest('a[href*="#"]');
@@ -38,7 +52,7 @@ document.addEventListener("click", (e) => {
   history.pushState(null, "", a.hash); steps++;
   if (menu?.open) {
     /* the page moves while the menu still covers it, then the menu lifts away */
-    if (lenis) { lenis.resize(); lenis.scrollTo(to.id === "top" ? 0 : Math.round(topOf(to)), { immediate: true, force: true }); } else scrollTo({ top: to.id === "top" ? 0 : topOf(to), behavior: "instant" });
+    if (lenis) { lenis.destroy(); lenis = undefined; } scrollTo({ top: to.id === "top" ? 0 : topOf(to), behavior: "instant" });
     shut(menu, 380);
   } else goTo(to);
   if (to.id !== "top") { to.tabIndex = -1; to.focus({ preventScroll: true }); to.style.outline = "none"; }
@@ -89,7 +103,7 @@ const nav = $("#nav"), menu = $("#menu"), hero = $("#hero");
 let heroEnd = 8;
 const measureHero = () => (heroEnd = Math.max(8, hero ? hero.offsetHeight - innerHeight - 60 : 0));
 measureHero(); addEventListener("resize", measureHero);
-const solid = () => nav.classList.toggle("is-solid", scrollY > heroEnd);
+let low; const solid = () => { const v = scrollY > heroEnd; if (v !== low) nav.classList.toggle("is-solid", (low = v)); };
 addEventListener("scroll", solid, { passive: true }); solid();
 $("#menuBtn").onclick = () => { menu.showModal(); lenis?.stop(); };
 $("#menuX").onclick = () => shut(menu, 380);
@@ -125,13 +139,13 @@ const wind = (v) => {
 };
 const go = (v) => (v.wound ? Promise.resolve() : v.play().catch((e) => { if (e.name !== "NotAllowedError") throw e; wind(v); }));
 const steady = (v, due) => {
-  let last = -1, stuck = 0, tries = 0; v.due = () => !document.hidden && due();
+  let last = -1, stuck = 0, tries = 0, slow = 0; v.due = () => !document.hidden && due();
   v.addEventListener("error", () => { if (v.src && tries++ < 8) setTimeout(() => { if (v.error) { v.load(); if (v.due()) go(v).catch(() => {}); } }, 700); });
   setInterval(() => {
     if (!v.due() || !v.src || v.wound) { stuck = 0; return; }
     if (v.currentTime !== last) { last = v.currentTime; stuck = tries = 0; return; }
     if (++stuck < 3) return; stuck = 0;
-    if (v.error || (v.networkState !== 2 && v.readyState < 3)) { if (tries++ > 8) return; const t = v.currentTime; v.load(); v.currentTime = t; }
+    if (v.error || (v.readyState < 3 && (v.networkState !== 2 || ++slow > 2))) { slow = 0; if (tries++ > 8) return; const t = v.currentTime; v.load(); v.currentTime = t; }
     go(v).catch(() => {});
   }, 1000);
 };
@@ -178,10 +192,12 @@ if (steel && !calm) {
 /* scroll scenes: how far through a tall section the reader is, 0 to 1 */
 const scenes = [];
 let due = 0;
-const run = () => { due = 0; scenes.forEach((f) => f()); };
+const run = () => { due = 0; const rs = scenes.map((s) => s.el.getBoundingClientRect()); scenes.forEach((s, i) => { const r = rs[i]; if (r.top < innerHeight * s.reach && r.bottom > innerHeight * (1 - s.reach)) s.fn(Math.max(0, Math.min(1, -r.top / Math.max(1, r.height - innerHeight))), r, rs); }); };
+/* sets a value on an element, and leaves it alone when it is already that */
+const set = (el, k, v) => { if (!el || el["_" + k] === v) return; el["_" + k] = v; el.style.setProperty(k, v); };
 const ask = () => (due ||= requestAnimationFrame(run));
 addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask);
-const scene = (el, fn) => scenes.push(() => { const r = el.getBoundingClientRect(); if (r.top < innerHeight * 1.2 && r.bottom > -innerHeight * 0.2) fn(Math.max(0, Math.min(1, -r.top / Math.max(1, r.height - innerHeight))), r); });
+const scene = (el, fn, reach = 1.2) => scenes.push({ el, fn, reach });
 const span = (p, a, b) => Math.max(0, Math.min(1, (p - a) / (b - a)));
 const still = calm;
 if (still) root.classList.add("is-still");
@@ -200,6 +216,9 @@ const pan = $("#pan");
 if (pan && !still) {
   const a = $("#panA"), stop = $("#panPause");
   let held = false, seen = true;
+  /* a click holds the pan still while you are on it. Move away, scroll, press again, or just wait six seconds, and it tosses on:
+     it can never be left standing. From the keyboard it holds for as long as the button has the focus. */
+  const free = () => { if (!held) return; held = false; label(); keep(); };
   const keep = () => { if (seen && !held && !document.hidden) go(a).catch(() => {}); else a.pause(); };
   const label = () => { stop.dataset.cue = held ? "play" : "pause"; stop.setAttribute("aria-label", held ? "Play the pan" : "Pause the pan"); };
   steady(a, () => seen && !held);
@@ -207,8 +226,9 @@ if (pan && !still) {
   /* some browsers hold back a film until the first touch */
   ["pointerdown", "keydown", "touchend"].forEach((e) => addEventListener(e, () => a.paused && !a.wound && keep(), { passive: true }));
   document.addEventListener("visibilitychange", keep);
-  new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (!seen && held) { held = false; label(); } keep(); }).observe(pan);
-  stop.onclick = () => { held = !held; label(); keep(); };
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; keep(); }).observe(pan);
+  let back; stop.onclick = (e) => { held = !held; label(); keep(); clearTimeout(back); if (held && e.detail) back = setTimeout(free, 6000); };
+  stop.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") free(); }); stop.addEventListener("blur", free); addEventListener("scroll", free, { passive: true }); addEventListener("pagehide", free); addEventListener("pointerdown", (e) => { if (e.target !== stop) free(); }, { passive: true });
   label();
   /* in the other light: the same toss, picked up at the same moment */
   const kept = {};
@@ -221,7 +241,7 @@ if (pan && !still) {
   /* as soon as the still picture of the pan is there, not when the whole page is */
   const face = $(themed() ? ".t-l img" : ".t-d img", pan); face.decode().catch(() => {}).then(start);
   /* the page moves on: the words change while the pan goes on tossing */
-  scene(hero, (p) => { pan.style.setProperty("--p", p.toFixed(3)); hero.classList.toggle("is-gone", p > 0.3); hero.classList.toggle("is-story", p > 0.42); });
+  scene(hero, (p) => { set(pan, "--p", p.toFixed(3)); hero.classList.toggle("is-gone", p > 0.3); hero.classList.toggle("is-story", p > 0.42); });
 }
 
 /* the cloche opens under your scroll */
@@ -229,7 +249,14 @@ const lid = $("#lidV");
 if (lid && !still) { const c = follow(lid); swaps.push(c.swap); let ok = 0, q = 0; once([$("#lift")], { rootMargin: "1200px 0px" }, () => c.load().then(() => { ok = 1; c.to(span(q, 0.08, 0.8) * lid.duration); }).catch(() => {})); scene($("#lift"), (p) => { q = p; if (ok) c.to(span(p, 0.08, 0.8) * lid.duration); }); }
 
 /* pictures settle as their screen arrives */
-if (!calm) $$(".course, .card").forEach((el) => { const pic = $(".card__pic", el), hob = $(".hob", el); scene(el, (p, r) => { const v = Math.max(0, Math.min(1, 1 - r.top / innerHeight)).toFixed(3); pic.style.setProperty("--in", v); hob?.style.setProperty("--in", v); }); });
+/* the picture settles and the pan turns as a panel slides in. Both are kept as ready-made layers from just before the panel arrives until the
+   next one has covered it, so a step of the scroll only moves them and never has to paint them again. */
+if (!calm) $$(".course, .card").forEach((el) => { const pic = $(".card__pic", el), hob = $(".hob", el); let near;
+  scene(el, (p, r, rs) => {
+    const v = Math.max(0, Math.min(1, 1 - r.top / innerHeight)).toFixed(3); set(pic, "--in", v); set(hob, "--in", v);
+    let n = el.nextElementSibling; while (n?.hidden) n = n.nextElementSibling; const k = scenes.findIndex((s) => s.el === n), on = r.top < innerHeight * 1.7 && r.bottom > -innerHeight * 0.7 && !(k >= 0 && rs[k].top <= 0);
+    if (on !== near) el.classList.toggle("is-near", (near = on));
+  }, 2); });
 
 /* kitchen dockets print down from under the rail, one after the other, dead straight, and get their stamp */
 const rail = $("#process");
@@ -430,8 +457,8 @@ const tell = () => (sayIt.textContent = themed() ? "Pull for the dark" : "Pull f
 paint(themed());
 {
   const W = 260, H = 360, N = 13, ax = W - (small ? 13 : 23), size = small ? 0.82 : 1, thick = 9 * size, turn = 13.5 * size, kw = 30 * size, kh = 40 * size, ARM = 30;
-  const dpr = Math.min(3, Math.max(2, devicePixelRatio || 1)), g = rope.getContext("2d"); rope.width = W * dpr; rope.height = H * dpr;
-  const long = () => (small ? (scrollY > heroEnd ? 84 : 116) : scrollY > heroEnd ? 122 : 172);
+  const dpr = small ? Math.min(3, Math.max(2, devicePixelRatio || 1)) : 2, g = rope.getContext("2d"); rope.width = W * dpr; rope.height = H * dpr;
+  const long = () => (small ? (low ? 84 : 116) : low ? 122 : 172);
   let L = long(), s = 1, vs = 0, on = 0, last = 0, quiet = 0, spare = 0, drag = null, auto = 0, art = 0, strip;
   const P = Array.from({ length: N + 1 }, (_, i) => ({ x: ax, y: (L * i) / N, ox: ax, oy: (L * i) / N })), end = P[N];
   const draw = () => {
@@ -439,9 +466,10 @@ paint(themed());
     if (art < 2) return;
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
     /* the picture of the rope is laid along the curve in thin slices */
-    const pts = []; for (let i = 0; i < N; i++) { const a = P[Math.max(0, i - 1)], b = P[i], c = P[i + 1], d = P[Math.min(N, i + 2)]; for (let k = 0; k < 6; k++) { const t = k / 6, t2 = t * t, t3 = t2 * t, f = (m) => 0.5 * (2 * b[m] + (c[m] - a[m]) * t + (2 * a[m] - 5 * b[m] + 4 * c[m] - d[m]) * t2 + (3 * b[m] - a[m] - 3 * c[m] + d[m]) * t3); pts.push([f("x"), f("y")]); } } pts.push([end.x, end.y + 3]);
+    const pts = []; for (let i = 0; i < N; i++) { const a = P[Math.max(0, i - 1)], b = P[i], c = P[i + 1], d = P[Math.min(N, i + 2)]; for (let k = 0; k < 5; k++) { const t = k / 5, t2 = t * t, t3 = t2 * t, f = (m) => 0.5 * (2 * b[m] + (c[m] - a[m]) * t + (2 * a[m] - 5 * b[m] + 4 * c[m] - d[m]) * t2 + (3 * b[m] - a[m] - 3 * c[m] + d[m]) * t3); pts.push([f("x"), f("y")]); } } pts.push([end.x, end.y + 3]);
+    g.lineCap = g.lineJoin = "round"; g.strokeStyle = themed() ? "rgba(70, 48, 20, .07)" : "rgba(0, 0, 0, .1)"; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x - 3, y + 5) : g.moveTo(x - 3, y + 5))); [thick + 6, thick + 3, thick].forEach((w) => { g.lineWidth = w; g.stroke(); });
     let u = 0; for (let i = 0; i < pts.length - 1; i++) { const [x, y] = pts[i], dx = pts[i + 1][0] - x, dy = pts[i + 1][1] - y, d = Math.hypot(dx, dy); if (d < 0.01) continue; const c = dx / d, q = dy / d, w = (d / s / turn) * 72; g.setTransform(dpr * c, dpr * q, -dpr * q, dpr * c, dpr * x, dpr * y); g.drawImage(strip, u % 72, 0, w, 48, -0.3, -thick / 2, d + 0.6, thick); u += w; }
-    const e = P[N - 2], r = Math.atan2(end.x - e.x, end.y - e.y); g.setTransform(dpr * Math.cos(r), -dpr * Math.sin(r), dpr * Math.sin(r), dpr * Math.cos(r), dpr * end.x, dpr * end.y); g.drawImage(pull, -kw / 2, -1, kw, kh);
+    const e = P[N - 2], r = Math.atan2(end.x - e.x, end.y - e.y); g.setTransform(dpr * Math.cos(r), -dpr * Math.sin(r), dpr * Math.sin(r), dpr * Math.cos(r), dpr * end.x, dpr * end.y); g.shadowColor = themed() ? "rgba(70, 48, 20, .3)" : "rgba(0, 0, 0, .35)"; g.shadowBlur = 5 * dpr; g.shadowOffsetX = -3 * dpr; g.shadowOffsetY = 5 * dpr; g.drawImage(pull, -kw / 2, -1, kw, kh); g.shadowColor = "transparent";
   };
   const step = (dt) => {
     const len = long(); L += (len - L) * Math.min(1, dt * 7);
@@ -478,7 +506,7 @@ paint(themed());
   knob.addEventListener("dragstart", (e) => e.preventDefault());
   /* it hangs in the same air as you: scrolling sways it, a passing cursor brushes it */
   if (!calm) {
-    let y0 = scrollY; addEventListener("scroll", () => { const d = Math.max(-50, Math.min(50, scrollY - y0)); y0 = scrollY; if (Math.abs(d) > 3) push(d * 0.012); else wake(); }, { passive: true });
+    let y0 = scrollY; addEventListener("scroll", () => { const d = Math.max(-50, Math.min(50, scrollY - y0)); y0 = scrollY; if (Math.abs(d) > 3) push(d * 0.012); else if (Math.abs(L - long()) > 0.5) wake(); }, { passive: true });
     if (mouse) addEventListener("pointermove", (e) => { if (grab || auto || e.clientY > end.y + kh || e.clientX < innerWidth - 90) return; const x = e.clientX - cord.getBoundingClientRect().left, i = Math.max(1, Math.min(N, Math.round((e.clientY / end.y) * N))), p = P[i]; if (Math.abs(x - p.x) < 16 && Math.abs(e.movementX) > 1) { p.ox -= Math.max(-3, Math.min(3, e.movementX * 0.22)); wake(); } }, { passive: true });
   } else addEventListener("scroll", () => { if (Math.abs(L - long()) > 1) rest(); }, { passive: true });
   /* the first time, it says what it is for */
@@ -493,9 +521,10 @@ paint(themed());
 const agree = () => { let v = themed(); try { v = !!localStorage.getItem("light"); } catch {} if (v !== themed()) { paint(v); swaps.forEach((f) => f()); } };
 addEventListener("storage", (e) => { if (e.key === "light") agree(); }); addEventListener("pageshow", (e) => { if (e.persisted) agree(); });
 
-/* everything that changes colour changes together */
-const together = () => document.getAnimations().forEach((a) => { if (/^live/.test(a.animationName || "")) a.startTime = 0; });
-together(); addEventListener("load", together);
+/* everything that changes colour changes together: one step every second and a half, and no work in between */
+const born = -parseFloat(root.style.getPropertyValue("--clock")) || 0;
+const together = () => { const t = (Date.now() % 180000) - born; document.getAnimations().forEach((a) => { if (/^live/.test(a.animationName || "")) a.currentTime = t < 0 ? t + 180000 : t; }); };
+together(); addEventListener("load", together); if (!calm) setInterval(() => document.hidden || together(), 1500); addEventListener("pageshow", together);
 /* a button that turns up late (slow line, something just shown) falls in step with the rest at once */
 let inStep = 0; addEventListener("animationstart", (e) => { if (/^live/.test(e.animationName) && !inStep) inStep = requestAnimationFrame(() => { inStep = 0; together(); }); });
 
@@ -519,13 +548,13 @@ if (mouse && !calm) {
   const look = (el) => {
     const cue = el?.closest?.("[data-cue]"), lab = cue ? null : el?.closest?.("[data-label]"), btn = lab || cue ? null : el?.closest?.(".btn, .back, .nav__menu, .filters button, .ctl__b, .cord:not(.is-held) button");
     cur.classList.toggle("is-cue", !!cue); if (cue && sign.dataset.is !== cue.dataset.cue) { sign.dataset.is = cue.dataset.cue; sign.innerHTML = ICON[cue.dataset.cue]; }
-    hold = btn; cur.classList.toggle("is-pull", !!btn); cur.classList.toggle("is-say", !!lab); if (lab) say.textContent = lab.dataset.label;
+    hold = btn; root.classList.toggle("on-cue", !!cue); cur.classList.toggle("is-pull", !!btn); cur.classList.toggle("is-say", !!lab); if (lab) say.textContent = lab.dataset.label;
   };
   /* an open dialog sits above everything, so the cursor moves into it */
   const move = (to) => { if (to !== home) { home = to; home.append(...all); together(); } };
   addEventListener("pointermove", (e) => { if (e.pointerType !== "mouse") return; move(document.querySelector("dialog[open]") || document.body); root.classList.add("has-arr"); arr.classList.toggle("is-on", !e.target.closest?.("input[type=text], textarea, input[type=range]")); arr.style.transform = `translate3d(${e.clientX}px,${e.clientY}px,0)`; if (!cur.classList.contains("is-on")) { x = mx = e.clientX; y = my = e.clientY; dots.forEach((d) => { d.x = x; d.y = y; }); cur.classList.add("is-on"); } mx = e.clientX; my = e.clientY; look(e.target); if (!on) { last = performance.now(); on = requestAnimationFrame(frame); } }, { passive: true });
   addEventListener("click", (e) => cur.classList.contains("is-on") && look(e.target));
-  addEventListener("scroll", () => { if (cur.classList.contains("is-on")) look(document.elementFromPoint(mx, my)); }, { passive: true });
-  root.addEventListener("pointerleave", () => { cur.classList.remove("is-on"); arr.classList.remove("is-on"); });
+  let later = 0; addEventListener("scroll", () => { if (!later) later = setTimeout(() => { later = 0; if (cur.classList.contains("is-on")) look(document.elementFromPoint(mx, my)); }, 140); }, { passive: true });
+  root.addEventListener("pointerleave", () => { cur.classList.remove("is-on"); arr.classList.remove("is-on"); root.classList.remove("on-cue"); });
   document.addEventListener("close", () => move(document.body), true);
 }

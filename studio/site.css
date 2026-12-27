@@ -55,8 +55,8 @@ h4 { font-size: 17px; font-weight: 680; line-height: 1.3; }
 @keyframes live-c { 0%, 12% { color: #ff6474; } 21% { color: #ffb3bd; } 28% { color: #f7efe6; } 36% { color: #eddf6a; } 45% { color: #a5d94f; } 60%, 64% { color: #3fcf8e; } 80% { color: #35c4cf; } 96%, 100% { color: #6ea8ff; } }
 .btn--cu { color: #131215; transition: transform .35s var(--out); }
 .btn--cu::before { background: var(--live); }
-.btn--cu::before, .dot, .film__play, .is-you .tick, .tick::before { animation: live 90s steps(60) var(--clock, 0ms) infinite alternate; }
-.arr, .cur__ring, .proof__n { animation: live-c 90s steps(60) var(--clock, 0ms) infinite alternate; }
+.btn--cu::before, .dot, .film__play, .is-you .tick, .tick::before { animation: live 90s steps(60) var(--clock, 0ms) infinite alternate paused; }
+.arr, .cur__ring, .proof__n { animation: live-c 90s steps(60) var(--clock, 0ms) infinite alternate paused; }
 @media (hover: hover) { .btn--cu:hover { transform: translateY(-2px); } }
 .btn--cu:active { transform: none; }
 .btn--ink { --c: var(--ink); color: var(--paper); }
@@ -137,7 +137,8 @@ html:not(.js) .hero, .is-still .hero { height: auto; } html:not(.js) .stage, .is
 /* 4. four courses and 5. ten projects: a lit scene for each, words on its dark side */
 .menu { background: var(--dusk) var(--night); color: var(--bone); } .menu__top { padding: var(--gap) 0 clamp(36px, 5vw, 80px); } .menu__top h2 { font-size: clamp(44px, 8.2vw, 148px); line-height: .92; letter-spacing: -.055em; }
 .course, .card { position: relative; min-height: 100vh; min-height: 100svh; display: flex; align-items: center; background: var(--night); color: var(--bone); overflow: clip; } .card[hidden] { display: none; }
-.card__pic { position: absolute; inset: 0; overflow: hidden; } .card__pic img, .card__pic video { width: 100%; height: 100%; object-fit: cover; object-position: 100% 50%; } .js .card__pic img, .js .card__pic video { transform: scale(calc(1.09 - .09 * var(--in, 1))); transform-origin: 100% 50%; }
+.card__pic { position: absolute; inset: 0; overflow: hidden; } .card__pic img, .card__pic video { width: 100%; height: 100%; object-fit: cover; object-position: 100% 50%; } /* on a wide screen the whole picture settles in one piece, with its tint already in it; the panel around it does the cropping */
+@media (min-width: 861px) { .js .card__pic { transform: scale(calc(1.09 - .09 * var(--in, 1))); transform-origin: 100% 50%; } } @media (max-width: 860px) { .js .card__pic img, .js .card__pic video { transform: scale(calc(1.09 - .09 * var(--in, 1))); transform-origin: 100% 50%; } }
 .card__pic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(var(--shade) / .86), rgb(var(--shade) / .58) 34%, rgb(var(--shade) / 0) 58%); }
 .card[data-k="trilogy"] .card__pic video, .card[data-k="trilogy"] .card__pic img { object-position: 0 50%; }
 .card[data-k="trilogy"] .card__pic::after { background: linear-gradient(0deg, var(--night) 11%, rgb(var(--shade) / 0) 34%), linear-gradient(90deg, rgb(var(--shade) / .86), rgb(var(--shade) / .58) 34%, rgb(var(--shade) / 0) 58%); }
@@ -309,7 +310,7 @@ html:not(.js) .hero__story, .is-still .hero__story { display: block; top: auto; 
 @media (max-width: 860px) { .lift__pin .lid { width: min(116vw, 78svh); } .lift__pin .work__say h2 { font-size: min(12vw, 9svh); } }
 
 /* got something to build: the whole floor takes the live colour, everything on it is ink or paper */
-.contact { background: var(--live); animation: live 90s steps(60) var(--clock, 0ms) infinite alternate; }
+.contact { background: var(--live); animation: live 90s steps(60) var(--clock, 0ms) infinite alternate paused; }
 .contact .btn--ink:hover { --c: #34302d; } .contact :focus-visible { outline-color: var(--ink) !important; }
 .contact :is(input[type="text"], textarea), .contact .chips span { border-color: var(--ink); background: #fffdf9; } .contact .chips input:checked + span { background: var(--ink); border-color: var(--ink); box-shadow: none; color: var(--paper); } .contact .chips input:focus-visible + span { outline-color: var(--ink); }
 
@@ -321,15 +322,16 @@ html:not(.js) .hero__story, .is-still .hero__story { display: block; top: auto; 
 
 /* the pan is its own pause button, so the text above it lets a click through where there are no words */
 .hero__txt, .hero__story { pointer-events: none; } .hero__txt > *, .hero__story > * { pointer-events: auto; }
-.film0__hit { position: absolute; z-index: 1; inset: 0 0 0 40%; padding: 0; border: 0; background: none; cursor: pointer; } .film0__hit:focus-visible { outline-offset: -8px; }
+/* only the pan itself answers to a click, not the air around it */
+.film0__hit { position: absolute; z-index: 1; inset: 54% 1% 4% 44%; padding: 0; border: 0; background: none; cursor: pointer; } .film0__hit:focus-visible { outline-offset: -8px; }
 html:not(.js) .film0__hit, .is-still .film0__hit { display: none; }
-@media (max-width: 860px) { .film0__hit { left: 0; } }
+@media (max-width: 860px) { .film0__hit { inset: 54% 0 4% 0; } }
 
 
 /* pause: over the pan and the films the cursor itself is one small round sign. Copper line, cream sign, no words. */
 [data-films] { cursor: pointer; }
 .cur__ring em { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; transition: opacity .15s; } .cur__ring em svg { width: 17px; height: 17px; fill: var(--cream); }
-.cur.is-cue .cur__ring { width: 44px; height: 44px; border-color: var(--cop); background-color: rgba(13, 11, 10, .62); box-shadow: 0 3px 12px rgba(0, 0, 0, .34); } .cur.is-cue em { opacity: 1; } body:has(.cur.is-cue.is-on) .arr { opacity: 0; } body:has(.cur.is-cue.is-on) .dot { opacity: 0 !important; }
+.cur.is-cue .cur__ring { width: 44px; height: 44px; border-color: var(--cop); background-color: rgba(13, 11, 10, .62); box-shadow: 0 3px 12px rgba(0, 0, 0, .34); } .cur.is-cue em { opacity: 1; } .on-cue .arr { opacity: 0; } .on-cue .dot { opacity: 0 !important; }
 
 /* the story button is a little pan: the same box, with a short handle in the same colour */
 .btn--pan { --c: #514d4b; margin-right: 58px; } [data-theme="light"] .btn--pan { --c: #2b2623; color: #f7f6f2; }
@@ -338,7 +340,7 @@ html:not(.js) .film0__hit, .is-still .film0__hit { display: none; }
 
 /* the pan behind a project's title: the words sit in it, the handle goes off to one side, right, then left */
 .hob { --d: min(82svh, 44vw); position: absolute; z-index: 0; left: 18vw; top: calc(50% - 14px); width: 0; height: 0; pointer-events: none; }
-.hob img { position: absolute; max-width: none; width: calc(var(--d) * 1.252); height: auto; left: calc(var(--d) * -.512); top: calc(var(--d) * -.541); transform-origin: 40.9% 34%; will-change: transform; }
+.hob img { position: absolute; max-width: none; width: calc(var(--d) * 1.252); height: auto; left: calc(var(--d) * -.512); top: calc(var(--d) * -.541); transform-origin: 40.9% 34%; } .is-near .hob img, .is-near .card__pic { will-change: transform; } @media (max-width: 860px) { .is-near .card__pic { will-change: auto; } .is-near .card__pic img { will-change: transform; } }
 .hob img { transform: rotate(calc((var(--in, 1) - 1) * 26deg + var(--lean, 0deg))); }
 .hob--l, .card:nth-child(even of :not([hidden])) .hob { scale: -1 1; --lean: 11deg; }
 .card__txt { z-index: 2; } @media (min-width: 861px) { .card__txt { padding-bottom: 112px; } .card:is([data-k="trident"], [data-k="vitrine"], [data-k="folio"]) .hob { left: 14.5vw; } } @media (min-width: 861px) and (max-width: 1180px) { .hob { --d: min(86svh, 50vw); top: calc(50% + 20px); } .card h3 { font-size: 6vw; } }
@@ -397,7 +399,7 @@ html:not([data-theme="light"]) .t-l, [data-theme="light"] .t-d { display: none !
 @media (hover: hover) { [data-theme="light"].js .card:has(.card__pic:hover, h3 a:hover):not([data-k="trilogy"]) .card__pic img { filter: grayscale(.4) sepia(.1); } }
 
 /* the cord: pull it and the lights change */
-.cord { position: fixed; z-index: 45; top: 0; right: 0; width: 260px; height: 360px; pointer-events: none; } .cord canvas { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(-3px 5px 4px rgba(0, 0, 0, .3)); }
+.cord { position: fixed; z-index: 45; top: 0; right: 0; width: 260px; height: 360px; pointer-events: none; } .cord canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .cord button { position: absolute; left: -22px; top: -12px; width: 44px; height: 62px; padding: 0; border: 0; border-radius: 12px; background: none; pointer-events: auto; cursor: grab; touch-action: none; -webkit-tap-highlight-color: transparent; } .cord button:active { cursor: grabbing; } .cord button:focus-visible { outline: 3px solid var(--cop); outline-offset: 0; border-radius: 12px; }
 .cord__say { position: absolute; right: 50px; top: 13px; padding: 7px 18px 7px 11px; background: #f7f6f2; color: #131215; font: 700 15px/1.1 var(--sans); letter-spacing: -.01em; white-space: nowrap; clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 100%, 0 100%); opacity: 0; transform: translateX(8px); transition: opacity .2s, transform .45s var(--spring); pointer-events: none; }
 [data-theme="light"] .cord__say { background: #1b1612; color: #f7f6f2; }
