@@ -32,11 +32,29 @@ document.addEventListener("click", (e) => {
   const to = document.getElementById(a.hash.slice(1));
   if (!to) return;
   e.preventDefault();
-  if (menu?.open) { menu.close(); lenis?.start(); }
   history.pushState(null, "", a.hash);
-  goTo(to);
+  if (menu?.open) {
+    /* the page moves while the menu still covers it, then the menu lifts away */
+    if (lenis) { lenis.resize(); lenis.scrollTo(to.id === "top" ? 0 : Math.round(topOf(to)), { immediate: true, force: true }); } else scrollTo({ top: to.id === "top" ? 0 : topOf(to), behavior: "instant" });
+    shut(menu, 380);
+  } else goTo(to);
   if (to.id !== "top") { to.tabIndex = -1; to.focus({ preventScroll: true }); to.style.outline = "none"; }
-  if ("toss" in a.dataset) setTimeout(() => toss?.(), 700);
+  if ("toss" in a.dataset) setTimeout(() => toss?.(), 1000);
+});
+
+/* a dialog leaves the way it came: its closing motion plays, then it closes */
+const shut = (d, ms) => { if (!d.open || d.dataset.out) return; if (calm) return d.close(); d.dataset.out = ""; setTimeout(() => { d.close(); delete d.dataset.out; }, ms); };
+/* going to another page of ours: the thing you pressed answers first, then the page changes. Browsers that can't
+   carry one page into the next get a short scale and fade instead. */
+const leave = (href, el) => {
+  if (calm) return void (location.href = href);
+  el?.classList.add("is-go");
+  setTimeout(() => { if ("onpagereveal" in window) location.href = href; else { root.classList.add("is-leaving"); setTimeout(() => (location.href = href), 240); } }, el ? 150 : 0);
+};
+document.addEventListener("click", (e) => {
+  const a = e.target.closest("a[href]");
+  if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target || a.origin !== location.origin || !/^http/.test(a.protocol) || a.pathname === location.pathname) return;
+  e.preventDefault(); leave(a.href, a);
 });
 
 /* header: always there. Clear over the pan, solid after it. */
@@ -47,7 +65,8 @@ measureHero(); addEventListener("resize", measureHero);
 const solid = () => nav.classList.toggle("is-solid", scrollY > heroEnd);
 addEventListener("scroll", solid, { passive: true }); solid();
 $("#menuBtn").onclick = () => { menu.showModal(); lenis?.stop(); };
-$("#menuX").onclick = () => menu.close();
+$("#menuX").onclick = () => shut(menu, 380);
+menu.addEventListener("cancel", (e) => { if (!calm) { e.preventDefault(); shut(menu, 380); } });
 menu.addEventListener("close", () => lenis?.start());
 
 /* things that happen once, when they come into view */
@@ -66,8 +85,10 @@ const vo = new IntersectionObserver((es) => { es.forEach((e) => (e.isIntersectin
 loops.forEach((v) => vo.observe(v));
 const pause = $("#pause");
 if (pause) {
-  const label = () => { pause.textContent = paused ? "Play the films" : "Pause the films"; pause.setAttribute("aria-pressed", paused); };
-  pause.onclick = () => { paused = !paused; label(); sync(); };
+  /* one small round button, no words. The films themselves answer to a click too. */
+  const film = $$("[data-films]");
+  const label = () => { pause.innerHTML = paused ? ICON.play : ICON.pause; pause.setAttribute("aria-label", paused ? "Play the films" : "Pause the films"); film.forEach((f) => (f.dataset.cue = paused ? "play" : "pause")); };
+  [pause, ...film].forEach((el) => (el.onclick = () => { paused = !paused; label(); sync(); }));
   label();
 }
 
@@ -112,6 +133,18 @@ const follow = (v) => {
 /* the pan: one clip that ends exactly as it begins, so it can go round for ever. The button plays a second clip, a
    bigger toss, which starts from the pan at rest and comes back to the same rest. Click the pan itself to stop it anywhere. */
 let toss;
+/* the pan button: its letters are what is in the pan. Press it and they fly, turn over and land where they were. */
+$$(".skillet").forEach((b) => {
+  const t = $(".skillet__t", b), p = $(".skillet__p", b), R = Math.random;
+  t.replaceChildren(...[...t.textContent].map((c) => { const s = document.createElement("span"); s.textContent = c === " " ? "\u00a0" : c; return s; }));
+  if (calm) return;
+  b.addEventListener("click", () => {
+    if (b.dataset.busy) return; b.dataset.busy = 1;
+    b.classList.remove("is-toss"); void b.offsetWidth; b.classList.add("is-toss");
+    p.animate([{ transform: "none", easing: "ease-in-out" }, { transform: "translateY(5px) rotate(6deg)", offset: 0.14, easing: "cubic-bezier(.2,.7,.3,1)" }, { transform: "translate(-4px,-16px) rotate(-17deg)", offset: 0.32, easing: "ease-in-out" }, { transform: "translateY(-3px) rotate(-3deg)", offset: 0.62, easing: "ease-in" }, { transform: "translateY(5px) rotate(3deg)", offset: 0.8, easing: "ease-out" }, { transform: "translateY(-1px) rotate(-.6deg)", offset: 0.92, easing: "ease-in-out" }, { transform: "none" }], { duration: 1080 }).onfinish = () => { delete b.dataset.busy; };
+    [...t.children].forEach((s, i) => { const h = -(b.offsetHeight * (0.62 + R() * 0.4)), x = (R() - 0.5) * 26, r = (R() < 0.5 ? -1 : 1) * (R() < 0.35 ? 360 : 180 + R() * 60), end = Math.round(r / 360) * 360; s.animate([{ transform: "none", easing: "cubic-bezier(.2,.75,.45,1)" }, { transform: `translate(${x}px,${h}px) rotate(${r * 0.5}deg)`, offset: 0.46, easing: "cubic-bezier(.55,0,.8,.35)" }, { transform: `translate(0,3px) rotate(${end}deg)`, offset: 0.86, easing: "ease-out" }, { transform: `translate(0,-4px) rotate(${end}deg)`, offset: 0.93, easing: "ease-in" }, { transform: `translate(0,0) rotate(${end}deg)` }], { duration: 760, delay: 190 + i * 9 }); });
+  });
+});
 const pan = $("#pan");
 /* on a phone the header already says "Start a project", so the pan's own buttons take that place */
 if (pan && small && !still) $(".hero__cta").append($(".hero__toss"));
@@ -120,7 +153,7 @@ if (pan && !still) {
   let held = false, seen = true, big = 0, got;
   const show = (v) => [a, b].forEach((x) => x.classList.toggle("is-on", x === v));
   const keep = () => { if (seen && !held && !document.hidden) (big === 2 ? b : a).play().catch(() => {}); else { a.pause(); b.pause(); } };
-  const label = () => { stop.dataset.label = held ? "Play" : "Pause"; stop.setAttribute("aria-label", held ? "Play the pan" : "Pause the pan"); };
+  const label = () => { stop.dataset.cue = held ? "play" : "pause"; stop.setAttribute("aria-label", held ? "Play the pan" : "Pause the pan"); };
   const loadB = () => (got ||= ready(b));
   a.addEventListener("playing", () => { if (big !== 2) show(a); });
   a.addEventListener("canplaythrough", () => setTimeout(() => loadB().catch(() => {}), 600), { once: true });
@@ -145,7 +178,7 @@ if (pan && !still) {
     wait();
   };
   toss = () => { throwWord?.(); throwBig(); };
-  $("#toss").onclick = toss;
+  $("#toss").addEventListener("click", () => toss());
   stop.onclick = () => { held = !held; label(); keep(); };
   label();
   const start = () => { a.src = src(a); a.preload = "auto"; keep(); };
@@ -159,7 +192,7 @@ const lid = $("#lidV");
 if (lid && !still) { const c = follow(lid); let ok = 0, q = 0; once([$("#lift")], { rootMargin: "1200px 0px" }, () => c.load().then(() => { ok = 1; c.to(span(q, 0.08, 0.8) * lid.duration); }).catch(() => {})); scene($("#lift"), (p) => { q = p; if (ok) c.to(span(p, 0.08, 0.8) * lid.duration); }); }
 
 /* pictures settle as their screen arrives */
-if (!calm) $$(".course, .card").forEach((el) => { const pic = $(".card__pic", el); scene(el, (p, r) => pic.style.setProperty("--in", Math.max(0, Math.min(1, 1 - r.top / innerHeight)).toFixed(3))); });
+if (!calm) $$(".course, .card").forEach((el) => { const pic = $(".card__pic", el), hob = $(".hob", el); scene(el, (p, r) => { const v = Math.max(0, Math.min(1, 1 - r.top / innerHeight)).toFixed(3); pic.style.setProperty("--in", v); hob?.style.setProperty("--in", v); }); });
 
 /* kitchen dockets print down from under the rail, one after the other, dead straight, and get their stamp */
 const rail = $("#process");
@@ -233,10 +266,12 @@ $$(".filters button").forEach((b) => (b.onclick = () => {
 }));
 
 /* click a project: its colour comes in, its object moves, then the project opens. The menu opens and its film starts. */
+const naps = [];
 if (!calm) cards.forEach((card) => {
   const v = $(".card__v", card), link = $("h3 a", card), k = card.dataset.k; let busy = false;
   if (v) once([card], { rootMargin: "700px 0px" }, () => { v.preload = "auto"; v.src = v.dataset.src; });
-  const go = () => { if (k === "ganga") { busy = false; $("[data-film]", card)?.click(); document.addEventListener("close", () => { card.classList.remove("is-lit"); v?.classList.remove("is-on"); }, { capture: true, once: true }); } else location.href = link.href; };
+  const go = () => { if (k === "ganga") { busy = false; $("[data-film]", card)?.click(); document.addEventListener("close", () => { card.classList.remove("is-lit"); v?.classList.remove("is-on"); }, { capture: true, once: true }); } else leave(link.href); };
+  naps.push(() => { busy = false; card.classList.remove("is-lit"); if (v) { v.classList.remove("is-on"); v.pause(); } });
   const open = (e) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
     if (k === "trilogy" && e.currentTarget !== link) return $("[data-film]", card).click();
@@ -250,7 +285,7 @@ if (!calm) cards.forEach((card) => {
   $(".card__pic", card).addEventListener("click", open); link.addEventListener("click", open);
 });
 /* coming back with the browser's own button: put everything to sleep again */
-addEventListener("pageshow", (e) => { if (e.persisted) location.reload(); });
+addEventListener("pageshow", (e) => { if (!e.persisted) return; naps.forEach((f) => f()); $$(".is-go").forEach((x) => x.classList.remove("is-go")); root.classList.remove("is-leaving"); if (menu.open) menu.close(); });
 
 /* the film player, with small controls of our own */
 const box = $("#cinema");
@@ -277,7 +312,8 @@ if (box) {
   ["timeupdate", "loadedmetadata", "seeked"].forEach((e) => v.addEventListener(e, paint)); ["play", "pause", "ended"].forEach((e) => v.addEventListener(e, state));
   /* a finished film goes back to its poster, never to a black frame */
   v.addEventListener("ended", () => { v.load(); state(); paint(); });
-  $("#cinemaX").onclick = () => box.close();
+  $("#cinemaX").onclick = () => { v.pause(); shut(box, 300); };
+  box.addEventListener("cancel", (e) => { if (!calm) { e.preventDefault(); v.pause(); shut(box, 300); } });
   box.addEventListener("close", () => { v.pause(); v.removeAttribute("src"); v.load(); lenis?.start(); from?.focus({ preventScroll: true }); if (scrollY !== y) scrollTo({ top: y, behavior: "instant" }); });
 }
 
@@ -325,11 +361,11 @@ together(); addEventListener("load", together);
 
 /* the cursor: an arrow in the live colour, a ring follows it. Buttons pull it in, work turns it into a label. */
 if (mouse && !calm) {
-  const cur = document.createElement("div"); cur.className = "cur"; cur.setAttribute("aria-hidden", "true"); cur.innerHTML = '<b class="cur__ring"><span></span></b>';
+  const cur = document.createElement("div"); cur.className = "cur"; cur.setAttribute("aria-hidden", "true"); cur.innerHTML = '<b class="cur__ring"><span></span><em></em></b>';
   const dots = [0, 1, 2, 3].map((i) => { const d = document.createElement("div"); d.className = "dot"; d.setAttribute("aria-hidden", "true"); return { el: d, x: 0, y: 0 }; });
   const arr = document.createElement("div"); arr.className = "arr"; arr.setAttribute("aria-hidden", "true"); arr.innerHTML = '<svg viewBox="0 0 22 27" width="22" height="27"><path d="M2 2v20.5l5.6-5 3.5 7.6 3.9-1.8-3.4-7.4h7.6z"/></svg>';
   const all = [...dots.map((d) => d.el), cur, arr]; let home = document.body; home.append(...all); together();
-  const say = $("span", cur); let mx = 0, my = 0, x = 0, y = 0, on = 0, hold = null, last = 0;
+  const say = $("span", cur), sign = $("em", cur); let mx = 0, my = 0, x = 0, y = 0, on = 0, hold = null, last = 0;
   const frame = (t) => {
     const dt = Math.min(3, (t - last) / 16.7 || 1); last = t;
     let tx = mx, ty = my;
@@ -341,7 +377,8 @@ if (mouse && !calm) {
     on = Math.abs(tx - x) + Math.abs(ty - y) + far > 0.3 ? requestAnimationFrame(frame) : 0;
   };
   const look = (el) => {
-    const lab = el?.closest?.("[data-label]"), btn = lab ? null : el?.closest?.(".btn, .nav__menu, .filters button, .ctl__b");
+    const cue = el?.closest?.("[data-cue]"), lab = cue ? null : el?.closest?.("[data-label]"), btn = lab || cue ? null : el?.closest?.(".btn, .back, .nav__menu, .filters button, .ctl__b");
+    cur.classList.toggle("is-cue", !!cue); if (cue && sign.dataset.is !== cue.dataset.cue) { sign.dataset.is = cue.dataset.cue; sign.innerHTML = ICON[cue.dataset.cue]; }
     hold = btn; cur.classList.toggle("is-pull", !!btn); cur.classList.toggle("is-say", !!lab); if (lab) say.textContent = lab.dataset.label;
   };
   /* an open dialog sits above everything, so the cursor moves into it */

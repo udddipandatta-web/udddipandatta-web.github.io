@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Y1VnSF9Lo7gKRNEhjjvqbBII18JozvSESpH+cxPzRtg='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-BQfrsTbEBcxfsQfi76FwwV68W8sFcHNPUA9qft6gRvQ='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 <title>Page not found | Finely Tossed</title>
 <meta name="claude:search" content="That page isn't here." />
@@ -23,13 +23,13 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <meta name="robots" content="noindex" />
 <link rel="stylesheet" href="/studio/site.css" />
-<script>document.documentElement.classList.add("js");document.documentElement.style.setProperty("--clock",-(Date.now()%180000)+"ms")</script>
+<script>document.documentElement.classList.add("js");document.documentElement.style.setProperty("--clock",-(Date.now()%180000)+"ms");addEventListener("pagereveal",function(e){var n=self.navigation&&navigation.activation,h=document.documentElement;if(!e.viewTransition||!n||!n.from||!n.from.url)return;var w=function(u){return/\/work\//.test(u)},b=n.navigationType==="traverse"?n.entry.index<n.from.index:w(n.from.url)&&!w(n.entry.url);h.dataset.go=b?"back":"on";setTimeout(function(){delete h.dataset.go},1300)})</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Page not found | Finely Tossed","publisher":{"@type":"Organization","name":"Finely Tossed","url":"https://finelytossed.com/"}}</script>
 </head>
 <body class="case" id="top">
 <a class="skip" href="#main">Skip to the content</a>
 <header class="nav" id="nav">
-  <a class="btn btn--line back" href="https://finelytossed.com/#work"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7M8 12h12"/></svg>Back</a>
+  <a class="back" href="https://finelytossed.com/#work"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7M8 12h12"/></svg>Back</a>
   <a class="nav__home" href="https://finelytossed.com/" aria-label="Finely Tossed, home"><svg class="mark" viewBox="185 380 710 320" aria-hidden="true"><path fill="#f7f6f2" d="M266.954 385H673.198L639.683 443.867H543.819L481.202 695H422.304L484.919 443.867H311.318L294.298 512.133H396.591L369.52 571H279.619L248.702 695H189.817Z"/><path fill="#ff5d37" d="M722.799 385H781.698L605.205 695H546.307Z"/><path fill="#087c55" d="M831.299 385H890.198L713.705 695H654.806Z"/></svg><span>Finely Tossed</span></a>
   <nav class="nav__links" aria-label="Sections"><a href="https://finelytossed.com/#films">Films</a><a href="https://finelytossed.com/#services">Services</a><a href="https://finelytossed.com/#work">Work</a><a href="https://finelytossed.com/#process">Process</a><a href="https://finelytossed.com/#founder">Founder</a></nav>
   <a class="btn btn--cu nav__cta" href="https://finelytossed.com/#contact">Start a project</a>

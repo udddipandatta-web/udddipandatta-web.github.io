@@ -26,7 +26,7 @@ const logo = (light) => `<svg class="mark" viewBox="185 380 710 320" aria-hidden
 const icon = { play: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15L20 12z"/></svg>`, pause: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg>` };
 
 /* the colour is a clock: every page and every visit joins it where it is */
-const early = `document.documentElement.classList.add("js");document.documentElement.style.setProperty("--clock",-(Date.now()%180000)+"ms")`;
+const early = `document.documentElement.classList.add("js");document.documentElement.style.setProperty("--clock",-(Date.now()%180000)+"ms");addEventListener("pagereveal",function(e){var n=self.navigation&&navigation.activation,h=document.documentElement;if(!e.viewTransition||!n||!n.from||!n.from.url)return;var w=function(u){return/\\/work\\//.test(u)},b=n.navigationType==="traverse"?n.entry.index<n.from.index:w(n.from.url)&&!w(n.entry.url);h.dataset.go=b?"back":"on";setTimeout(function(){delete h.dataset.go},1300)})`;
 const csp = `default-src 'self'; script-src 'self' 'sha256-${createHash("sha256").update(early).digest("base64")}'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests`;
 
 const head = ({ title, desc, path, r, ld, search, og = "home", ogAlt = "A steel pan tossing a chat bubble, a QR card, a coin and a book, beside the words We build the software a business actually opens every day", index = true, pre = "" }) => `<!doctype html>
@@ -57,10 +57,14 @@ ${pre}${index ? "" : '<meta name="robots" content="noindex" />\n'}<link rel="sty
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>
 </head>`;
 
+// the pan you can press: a rendered steel pan, its words lie in it
+const skillet = (r, t) => `<span class="skillet__p" aria-hidden="true"><img src="${r}studio/art/toss.webp" alt="" width="900" height="396" decoding="async" /><span class="skillet__t">${t}</span></span><span class="skillet__s" aria-hidden="true"><i></i><i></i><i></i></span>`;
+// the same pan from above, behind a project's title. Its handle goes right, then left, down the page.
+const hob = (r, cls = "", lazy = true) => `<span class="hob${cls}" aria-hidden="true"><img src="${r}studio/art/hob.webp" srcset="${r}studio/art/hob-800.webp 800w, ${r}studio/art/hob.webp 1500w" sizes="(max-width: 860px) 150vw, 62vw" alt="" width="1500" height="1905" ${lazy ? 'loading="lazy" ' : ""}decoding="async" /></span>`;
 const sections = [["films", "Films"], ["services", "Services"], ["work", "Work"], ["process", "Process"], ["founder", "Founder"], ["contact", "Contact"]];
 const header = (home, back = "#work") => { const h = home ? "" : LINKS || "../../"; return `<a class="skip" href="#main">Skip to the content</a>
 <header class="nav" id="nav">
-  ${home ? "" : `<a class="btn btn--line back" href="${h}${back}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7M8 12h12"/></svg>Back</a>`}
+  ${home ? "" : `<a class="back" href="${h}${back}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7M8 12h12"/></svg>Back</a>`}
   <a class="nav__home" href="${home ? "#top" : h}" aria-label="Finely Tossed, home">${logo(true)}<span>Finely Tossed</span></a>
   <nav class="nav__links" aria-label="Sections">${sections.slice(0, 5).map(([id, t]) => `<a href="${h}#${id}">${t}</a>`).join("")}</nav>
   <a class="btn btn--cu nav__cta" href="${h}#contact">Start a project</a>
@@ -108,6 +112,7 @@ const scene = (k, r, sizes, extra = 'loading="lazy"', alt = "") => r && CLIP.inc
 const CLIP = ["salon", "cooks", "ganga"];
 const card = (p) => `<li class="card" id="w-${p.key}" data-k="${p.key}" data-cats="${p.cats.join(" ")}">
   <div class="card__pic" data-label="Open">${p.key === "trilogy" ? loop(p, "", "Clips from the Godrej Trilogy concept film, no sound") : set(p, "", "(max-width: 860px) 160vw, 100vw")}${CLIP.includes(p.key) ? `<video class="card__v" data-src="${A}c-${p.key}.mp4" width="1280" height="720" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>` : ""}</div>
+  ${hob("")}
   <div class="card__txt">
     <span class="tag tag--${p.tag.split(" ")[0].toLowerCase()}">${p.tag}</span>
     <h3><a href="${LINKS}work/${p.slug}/">${esc(p.short || p.name)}</a></h3>
@@ -117,7 +122,7 @@ const card = (p) => `<li class="card" id="w-${p.key}" data-k="${p.key}" data-cat
   </div>
 </li>`;
 
-const proof = ([kind, to, t]) => kind === "film" ? `<button class="lnk" type="button" ${film(by[to])}>${esc(t)}<span class="sr">, play the film</span></button>` : kind === "toss" ? `<a class="lnk" href="${to}" data-toss>${esc(t)}</a>` : `<a class="lnk" href="${kind === "live" ? by[to].live : to}" target="_blank" rel="noopener">${esc(t)}</a>`;
+const proof = ([kind, to, t]) => kind === "film" ? `<button class="lnk" type="button" ${film(by[to])}>${esc(t)}<span class="sr">, play the film</span></button>` : kind === "toss" ? `<a class="skillet skillet--s" href="${to}" data-toss aria-label="${esc(t)}">${skillet("", esc(t))}</a>` : `<a class="lnk" href="${kind === "live" ? by[to].live : to}" target="_blank" rel="noopener">${esc(t)}</a>`;
 
 const steps = [
   ["01", "We visit", "We sit where the work happens, at the pass, the front desk or the filing cabinet, and watch how the day actually runs.", "Seen"],
@@ -143,13 +148,13 @@ ${header(true)}
       </picture>
       <video id="panA" data-src="studio/art/pan.mp4" data-small="studio/art/pan-m.mp4" width="1280" height="720" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
       <video id="panB" data-src="studio/art/pan-big.mp4" data-small="studio/art/pan-big-m.mp4" width="1280" height="720" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-      <button class="film0__hit" id="panPause" type="button" data-label="Pause" aria-label="Pause the pan"></button>
+      <button class="film0__hit" id="panPause" type="button" data-cue="pause" aria-label="Pause the pan"></button>
     </div>
     <div class="hero__txt" id="heroTxt">
       <p class="word" id="word" role="img" aria-label="Finely Tossed"><span class="word__l" aria-hidden="true">Finely</span><span class="word__l word__l--2" aria-hidden="true">Tossed<i>.</i></span></p>
       <div class="hero__cta"><a class="btn btn--cu" href="#work">See live work</a><a class="btn btn--cu" href="${WHATSAPP ? `https://wa.me/${WHATSAPP}?text=Hello%20Finely%20Tossed` : "#contact"}">Start a project</a></div>
     </div>
-    <div class="hero__toss"><button class="btn btn--line" id="toss" type="button">Toss the pan</button></div>
+    <div class="hero__toss"><button class="skillet" id="toss" type="button" aria-label="Toss the pan">${skillet("", "Toss the pan")}</button></div>
     <div class="hero__story" id="heroStory">
       <h1 id="h1">We build the software a business actually opens every day.</h1>
       <p class="hero__sub">We design and build apps, websites, automations, launch films and games for people who would rather be running their business than wrestling with software. The menu a guest scans, the booking page a client taps, the system that chases a missing document so a person doesn't have to.</p>
@@ -169,11 +174,11 @@ ${header(true)}
 </section>
 
 <section class="reel" id="films" aria-labelledby="films-h">
-  <div class="reel__v">${loop(by["godrej-trilogy"], "", "Clips from the Godrej Trilogy concept film: the Worli coast, the Sea Link and the tower, no sound")}</div>
+  <div class="reel__v" data-films data-cue="pause">${loop(by["godrej-trilogy"], "", "Clips from the Godrej Trilogy concept film: the Worli coast, the Sea Link and the tower, no sound")}</div>
   <div class="wrap reel__txt">
     <h2 id="films-h" class="mask">${words("We make the film, too.")}</h2>
     <p>You've built something. Now somebody has to stop scrolling and understand it. We write, animate and render the film in the same studio that builds the product.</p>
-    <p class="card__go"><button class="btn btn--cu" type="button" ${film(by["godrej-trilogy"])}>Watch with sound<span class="sr">, Godrej Trilogy concept film</span></button><button class="btn btn--line" id="pause" type="button" aria-pressed="false">Pause the films</button></p>
+    <p class="card__go"><button class="btn btn--cu" type="button" ${film(by["godrej-trilogy"])}>Watch with sound<span class="sr">, Godrej Trilogy concept film</span></button><button class="pz" id="pause" type="button" aria-label="Pause the films"></button></p>
     <p class="reel__note"><b>Concept film. Not an official Godrej Properties film.</b> Film by Finely Tossed.</p>
   </div>
 </section>
@@ -182,11 +187,11 @@ ${header(true)}
   <div class="reel__say"><h2 id="mo-h" class="mask">${words("One idea. One number. 36 seconds.")}</h2>
     <p>Momentum tells you what you can spend today. The launch film has to say it before a thumb moves on.</p>
     <p class="card__go"><button class="btn btn--cu" type="button" ${film(by.momentum)}>Watch with sound<span class="sr">, Momentum launch film</span></button></p></div>
-  <div class="reel__box reel__box--up">${loop(by.momentum, "", "Clips from the Momentum launch film, no sound")}</div>
+  <div class="reel__box reel__box--up" data-films data-cue="pause">${loop(by.momentum, "", "Clips from the Momentum launch film, no sound")}</div>
 </div></section>
 
 <section class="reel reel--tax" aria-labelledby="tx-h"><div class="wrap">
-  <div class="reel__box">${loop(by.taxtray, "", "Clips from the Taxtray explainer, no sound")}</div>
+  <div class="reel__box" data-films data-cue="pause">${loop(by.taxtray, "", "Clips from the Taxtray explainer, no sound")}</div>
   <div class="reel__say"><h2 id="tx-h" class="mask">${words("What it does, before anyone asks.")}</h2>
     <p>The Taxtray explainer, 48 seconds. Written, animated and voiced here.</p>
     <p class="card__go"><button class="btn btn--cu" type="button" ${film(by.taxtray)}>Watch with sound<span class="sr">, Taxtray explainer</span></button></p></div>
@@ -234,10 +239,10 @@ ${projects.map(card).join("\n")}
     <div class="founder__pics">
       <figure><img src="${A}founder.webp" alt="Uddipan Datta in chef's whites, leaning on a steel counter behind a plated dish" width="1000" height="1250" loading="lazy" decoding="async" /></figure>
       <figure class="founder__toss"><noscript><img src="${A}dough.webp" alt="Uddipan tossing pizza dough in front of a copper oven" /></noscript><video class="loop" data-src="${A}dough.mp4" data-poster="${A}dough.webp" muted loop playsinline preload="none" aria-label="Uddipan tossing pizza dough in front of a copper oven, no sound"></video></figure>
+      <p class="sign"><span class="sign__a">Uddipan Datta, Founder</span> <span class="sign__b">Finely Tossed</span> <span class="sign__c">India</span></p>
     </div>
     <div>
       <h2 id="founder-h" class="mask">${words("Uddipan Datta")}</h2>
-      <p class="founder__role">Founder, Finely Tossed. India.</p>
       <p>Uddipan is a trained chef and a Culinary Associate with The Oberoi Group. He designs and builds every product himself, and he still cooks.</p>
       <p>It's why we keep building for kitchens and dining rooms. He works in English, Hindi and Bengali.</p>
       <p class="founder__links"><a class="lnk" href="https://cooks.finelytossed.com" target="_blank" rel="noopener">See his cooking</a><a class="lnk" href="${LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a></p>
@@ -313,7 +318,7 @@ const casePage = (p, i) => {
     { "@type": "CreativeWork", name: p.name, url: p.live || `${SITE}work/${p.slug}/`, description: p.desc, dateCreated: p.year, creator: { "@id": SITE + "#studio" }, image: `${SITE}${A}${k === "trilogy" ? p.poster : k + "-set.webp"}` },
     ...(p.film ? [{ "@type": "VideoObject", name: `${p.name} film`, description: p.desc, thumbnailUrl: `${SITE}${A}${p.poster}`, contentUrl: `${SITE}${A}${p.film}`, uploadDate: "2026-12-27", creator: { "@id": SITE + "#studio" } }] : [])] };
   const up = p.ratio === "9 / 16";
-  const filmEl = p.film ? `<figure class="cs__film${up ? " cs__film--up" : ""}"><div class="film__box"><img src="${r}${A}${p.poster}" alt="A frame from the ${esc(p.name)} film" width="${up ? 540 : 1440}" height="${up ? 960 : 810}" loading="lazy" decoding="async" /><button class="film__play" type="button" ${film(p, r)} data-label="Play">${icon.play}<span>${p.sound ? "Watch with sound" : "Watch the film"}, ${secs(p.secs)}</span></button></div><figcaption>${p.note ? `<b>${esc(p.note)}</b> Film by Finely Tossed.` : esc(p.filmNote || "")}</figcaption></figure>` : "";
+  const filmEl = p.film ? `<figure class="cs__film${up ? " cs__film--up" : ""}"><div class="film__box"><img src="${r}${A}${p.poster}" alt="A frame from the ${esc(p.name)} film" width="${up ? 540 : 1440}" height="${up ? 960 : 810}" loading="lazy" decoding="async" /><button class="film__play" type="button" ${film(p, r)} data-cue="play">${icon.play}<span>${p.sound ? "Watch with sound" : "Watch the film"}, ${secs(p.secs)}</span></button></div><figcaption>${p.note ? `<b>${esc(p.note)}</b> Film by Finely Tossed.` : esc(p.filmNote || "")}</figcaption></figure>` : "";
   const shots = k === "trilogy" ? "" : `<div class="cs__shots">${k === "ganga" ? "" : `<img src="${r}${A}${k}-d.webp" alt="${esc(p.name)} on a laptop screen" width="1200" height="750" loading="lazy" decoding="async" />`}<img src="${r}${A}${k}-m.webp" alt="${esc(p.name)} on a phone" width="480" height="1038" loading="lazy" decoding="async" /></div>`;
   // the product in use, a frame at a time
   const looks = p.looks ? `<section class="cs__looks"><div class="wrap"><h2>${esc(p.looks.h)}</h2><ol class="looks${p.looks.up ? " looks--up" : ""}">${p.looks.at.map(([f, t, alt]) => `<li><img src="${r}studio/work/${f}.webp" alt="${esc(alt)}" width="${p.looks.up ? 540 : 960}" height="${p.looks.up ? 960 : 540}" loading="lazy" decoding="async" /><p>${esc(t)}</p></li>`).join("")}</ol></div></section>` : "";
@@ -323,7 +328,7 @@ const casePage = (p, i) => {
 ${header(false, "#w-" + k)}
 <main id="main">
   <section class="cs__top"><div class="wrap">
-    <div><p class="cs__kind mono"><a href="${l}#work">Work</a><span>${esc(p.short || p.name)}</span><span>${p.tag}</span></p>
+    <div>${hob(r, i % 2 ? " hob--l" : "", false)}<p class="cs__kind mono"><a href="${l}#work">Work</a><span>${esc(p.short || p.name)}</span><span>${p.tag}</span></p>
     <h1 class="mask mask--load">${words(p.h1)}</h1>
     <p class="cs__line">${esc(p.line)}</p>
     <p class="hero__cta">${p.live ? `<a class="btn btn--cu" href="${p.live}" target="_blank" rel="noopener">Open ${esc(p.short || p.name)}</a>` : `<button class="btn btn--cu" type="button" ${film(p, r)}>Watch with sound</button>`}</p>${p.note ? `<p class="cs__note"><b>${esc(p.note)}</b></p>` : ""}</div>
