@@ -53,6 +53,8 @@ if __name__=='__main__':
     if A=='hob':
         from PIL import Image
         im=cv2.imread(W+'pa/ml.png',-1)
+        # the inside is where the words lie, so it is bright and calm
+        H,Wd=im.shape[:2]; y,x=np.mgrid[0:H,0:Wd].astype(np.float32); r=np.hypot(x-.409*Wd,y-.34*H)/(Wd/1.252/2); t=np.clip((.86-r)/.10,0,1); t=(t*t*(3-2*t))[...,None]; c=im[...,:3].astype(np.float32)/255; soft=cv2.GaussianBlur(c,(0,0),14); q=(.735+(soft-.60)*.75+(c-soft)*.62)*np.array([.945,.98,1.0],np.float32); c=np.clip(c*1.10,0,1); im[...,:3]=(np.clip(c*(1-t)+q*t,0,1)*255).astype(np.uint8)
         for w,n in((1500,'hob-l'),(800,'hob-l-800')):
             a=im[...,3:].astype(np.float32)/255; c=im[...,:3].astype(np.float32)*a; h=round(im.shape[0]*w/im.shape[1]); c=cv2.resize(c,(w,h),interpolation=cv2.INTER_AREA); a=cv2.resize(a,(w,h),interpolation=cv2.INTER_AREA)[...,None]; o=np.dstack([np.where(a>.003,c/np.maximum(a,.003),0),a*255]).clip(0,255).astype(np.uint8)
             Image.fromarray(cv2.cvtColor(o,cv2.COLOR_BGRA2RGBA)).save(R+f'art/{n}.webp',quality=66,method=6,alpha_quality=80); print(n,os.path.getsize(R+f'art/{n}.webp')//1024,'KB')
@@ -60,6 +62,6 @@ if __name__=='__main__':
         REG=dict(salon=(.66,1,.16,.50),cooks=(.74,1,.18,.86),ganga=(.24,.66,.16,.80))
         for k in REG:
             full=side(day(cv2.resize(cv2.imread(W+f'fr/csl/{k}.png'),(1280,720),interpolation=cv2.INTER_AREA))); x0,x1,y0,y1=REG[k]; Y0,Y1=1-y1,1-y0; d=14; e=2; a,b=round(x0*1280)+e,round(x1*1280)-e; c,g=round(Y0*720)+e,round(Y1*720)-e; X=np.arange(1280); Y=np.arange(720)
-            ax=np.clip((X-a)/d,0,1)*(1 if x1==1 else np.clip((b-X)/d,0,1)); ay=np.clip((Y-c)/d,0,1)*np.clip((g-Y)/d,0,1); m=np.outer(ay,ax)[...,None].astype(np.float32)
+            dl,dr,db=dict(salon=(14,14,14),cooks=(44,14,40),ganga=(14,70,60))[k]; S=lambda t:(lambda q:q*q*(3-2*q))(np.clip(t,0,1)); ax=S((X-a)/dl)*(1 if x1==1 else S((b-X)/dr)); ay=S((Y-c)/d)*S((g-Y)/db); m=np.outer(ay,ax)[...,None].astype(np.float32)
             F=[(full*(1-m)+side(day(cv2.imread(p)[...,:3]))*m).clip(0,255).astype(np.uint8) for p in sorted(glob.glob(W+f'fr/clkl/{k}/*.png'))]; print(k,len(F),'diff at start',round(float(np.abs(F[0].astype(float)-full).mean()),2)); F+=[F[-1]]*5
             enc(iter(F),(1280,720),f'media/c-{k}-l',(('',1280,20),),24,24); w8(f'media/o-{k}-l.webp',F[-1],86)

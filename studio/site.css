@@ -401,6 +401,7 @@ html:not([data-theme="light"]) .t-l, [data-theme="light"] .t-d { display: none !
 [data-theme="light"] .proof__n { animation: none; color: var(--green); }
 [data-theme="light"] .cur:not(.is-cue) .cur__ring { border-color: #1b1612; }
 [data-theme="light"] .obj { filter: drop-shadow(0 9px 8px rgba(70, 48, 20, .34)); }
+[data-theme="light"] :is(.card__txt, .cs__top) :is(p, span) { --on-dark: #241d17; --softer: #241d17; } [data-theme="light"] .cs__top :is(.cs__kind, .cs__line) { color: #241d17; }
 [data-theme="light"] .foot a { text-decoration-color: rgba(27, 22, 18, .4); }
 [data-theme="light"] .skillet { color: #fffaf1; }
 [data-theme="light"].js .card:not([data-k="trilogy"]) .card__pic img, [data-theme="light"].js .card__v { filter: grayscale(1) sepia(.26) brightness(1.02); }
@@ -417,4 +418,8 @@ html:not([data-theme="light"]) .t-l, [data-theme="light"] .t-d { display: none !
 [data-flip]::view-transition-old(root), [data-flip]::view-transition-new(root) { animation: none; } [data-flip="up"]::view-transition-old(root) { z-index: 2; }
 ::view-transition-group(cord), ::view-transition-group(arr) { animation: none; z-index: 5; } ::view-transition-old(cord), ::view-transition-old(arr) { animation: none; opacity: 0; } ::view-transition-new(cord), ::view-transition-new(arr) { animation: none; }
 @media (max-width: 860px) { .nav .nav__menu { margin-right: 6px; } }
+[data-theme="light"] .film0::after { background: linear-gradient(90deg, rgb(var(--shade) / .4), rgb(var(--shade) / 0) 46%), linear-gradient(rgb(var(--shade) / .5), rgb(var(--shade) / 0) 12% 88%, rgb(var(--shade))); } @media (max-width: 860px) { [data-theme="light"] .film0::after { background: linear-gradient(rgb(var(--shade)), rgb(var(--shade) / 0) 18% 80%, var(--night) 99%); } }
 @media print { .cord { display: none; } }
+/* phones: the pan button joins the row a moment later, so its place is kept from the first paint */
+@media (max-width: 860px) and (prefers-reduced-motion: no-preference) { .js:not(.is-still) .stage:has(> .hero__toss) .hero__cta { padding-bottom: calc(262px * 396 / 900 - 4px); } }
+@media (max-width: 380px) and (prefers-reduced-motion: no-preference) { .js:not(.is-still) .stage:has(> .hero__toss) .hero__cta { padding-bottom: calc(262px * 396 / 900 - 8px); } }
