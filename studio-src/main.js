@@ -8,6 +8,11 @@ const slow = !!net.saveData || /(^|-)[23]g$/.test(net.effectiveType || "");
 const small = matchMedia("(max-width: 860px)").matches;
 const mouse = matchMedia("(hover: hover) and (pointer: fine)").matches;
 const root = document.documentElement;
+/* night or daylight. Whatever was photographed in both has a twin whose name ends in -l. */
+const themed = () => root.dataset.theme === "light";
+const lit = (u, light = themed()) => (light ? u.replace(/(-m)?\.(mp4|webp)$/, "-l$1.$2") : u);
+/* what each film has to do when the light changes (swaps), and what it can fetch beforehand (ahead) */
+const swaps = [], ahead = [];
 const ICON = { play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15L20 12z"/></svg>', pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg>' };
 
 /* smooth wheel scrolling, on a mouse only. It rests when nothing moves. */
@@ -75,7 +80,7 @@ once($$(".mask:not(.mask--load)"), { rootMargin: "0px 0px -8% 0px" }, (el) => el
 once([$("#row")], { rootMargin: "0px 0px -22% 0px" }, (el) => el.classList.add("is-in"));
 
 /* poster pictures wait until they are nearly on screen */
-once($$("video[data-poster]"), { rootMargin: "1100px 0px" }, (v) => (v.poster = ((calm || slow) && v.dataset.end) || v.dataset.poster));
+once($$("video[data-poster]"), { rootMargin: "1100px 0px" }, (v) => { const face = () => { const p = ((calm || slow) && v.dataset.end) || v.dataset.poster; v.poster = "lit" in v.dataset ? lit(p) : p; }; face(); if ("lit" in v.dataset) swaps.push(face); });
 
 /* looping film clips: fetched and played only while on screen */
 let paused = calm || slow;
@@ -93,7 +98,8 @@ if (pause) {
 }
 
 /* rendered clips: loaded whole, so they never stop halfway */
-const src = (v) => (small && v.dataset.small) || v.dataset.src;
+const src = (v, light) => { const u = (small && v.dataset.small) || v.dataset.src; return "lit" in v.dataset ? lit(u, light) : u; };
+const shows = (v) => new Promise((ok) => { v.addEventListener("loadeddata", ok, { once: true }); v.addEventListener("error", ok, { once: true }); });
 const ready = (v) => new Promise((ok, no) => { if (v.readyState > 3) return ok(); v.addEventListener("canplaythrough", ok, { once: true }); v.addEventListener("error", no, { once: true }); v.preload = "auto"; if (!v.src) v.src = src(v); v.load(); });
 /* the steel mark makes a full turn, stands still in the steam for a moment (a second clip, from its last frame), then turns again,
    for as long as you look at it */
@@ -108,6 +114,7 @@ if (steel && !calm && !slow) {
   b.addEventListener("playing", () => { if (!done) return; steel.classList.add("is-held"); clearTimeout(rest); rest = setTimeout(turn, 2600); });
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; keep(); }).observe(steel);
   document.addEventListener("visibilitychange", keep);
+  swaps.push(() => { if (!a.src) return; clearTimeout(rest); done = false; steel.classList.remove("is-held"); b.pause(); a.src = src(a); if (b.src) b.src = src(b); keep(); return shows(a); });
   if (mouse) steel.addEventListener("click", turn);
 }
 
@@ -127,7 +134,7 @@ const follow = (v) => {
   let want = 0, at = -1, on = 0, got;
   const load = () => (got ||= fetch(src(v)).then((r) => (r.ok ? r.blob() : Promise.reject())).then((b) => { v.src = URL.createObjectURL(b); v.preload = "auto"; v.load(); return new Promise((ok, no) => { v.addEventListener("loadeddata", ok, { once: true }); v.addEventListener("error", no, { once: true }); }); }));
   const step = () => { const now = at + (want - at) * 0.24, near = Math.abs(want - now) < 0.012; at = near ? want : now; const free = !v.seeking; if (free) v.currentTime = at; on = near && free ? 0 : requestAnimationFrame(step); };
-  return { load, stop() { cancelAnimationFrame(on); on = 0; }, get at() { return at; }, set at(t) { at = t; }, to(t) { want = Math.min(t, (v.duration || t) - 0.02); if (at < 0) at = v.currentTime; if (!on) on = requestAnimationFrame(step); } };
+  return { load, async swap() { if (!got) return; got = 0; cancelAnimationFrame(on); on = 0; const t = Math.max(0, at); try { await load(); v.currentTime = Math.min(t, v.duration - 0.02); } catch {} }, stop() { cancelAnimationFrame(on); on = 0; }, get at() { return at; }, set at(t) { at = t; }, to(t) { want = Math.min(t, (v.duration || t) - 0.02); if (at < 0) at = v.currentTime; if (!on) on = requestAnimationFrame(step); } };
 };
 
 /* the pan: one clip that ends exactly as it begins, so it can go round for ever. The button plays a second clip, a
@@ -181,6 +188,15 @@ if (pan && !still) {
   $("#toss").addEventListener("click", () => toss());
   stop.onclick = () => { held = !held; label(); keep(); };
   label();
+  /* in the other light: the same toss, picked up at the same moment */
+  const kept = {};
+  ahead.push((light) => { if (!a.src || !seen) return; const u = src(a, light); return kept[u] || fetch(u).then((r) => (r.ok ? r.blob() : Promise.reject())).then((f) => { kept[u] = URL.createObjectURL(f); }).catch(() => {}); });
+  swaps.push(async () => {
+    if (!a.src) return; const t = big === 2 ? 0 : a.currentTime, u = src(a);
+    big = 0; got = 0; b.pause(); b.removeAttribute("src"); b.load(); [a, b].forEach((v) => v.classList.remove("is-on")); a.playbackRate = 1;
+    a.src = kept[u] || u; a.preload = "auto"; const seenIt = shows(a); a.currentTime = t; await seenIt; if (a.videoWidth) show(a); keep();
+    setTimeout(() => loadB().catch(() => {}), 900);
+  });
   const start = () => { a.src = src(a); a.preload = "auto"; keep(); };
   document.readyState === "complete" ? start() : addEventListener("load", start, { once: true });
   /* the page moves on: the words change while the pan goes on tossing */
@@ -189,7 +205,7 @@ if (pan && !still) {
 
 /* the cloche opens under your scroll */
 const lid = $("#lidV");
-if (lid && !still) { const c = follow(lid); let ok = 0, q = 0; once([$("#lift")], { rootMargin: "1200px 0px" }, () => c.load().then(() => { ok = 1; c.to(span(q, 0.08, 0.8) * lid.duration); }).catch(() => {})); scene($("#lift"), (p) => { q = p; if (ok) c.to(span(p, 0.08, 0.8) * lid.duration); }); }
+if (lid && !still) { const c = follow(lid); swaps.push(c.swap); let ok = 0, q = 0; once([$("#lift")], { rootMargin: "1200px 0px" }, () => c.load().then(() => { ok = 1; c.to(span(q, 0.08, 0.8) * lid.duration); }).catch(() => {})); scene($("#lift"), (p) => { q = p; if (ok) c.to(span(p, 0.08, 0.8) * lid.duration); }); }
 
 /* pictures settle as their screen arrives */
 if (!calm) $$(".course, .card").forEach((el) => { const pic = $(".card__pic", el), hob = $(".hob", el); scene(el, (p, r) => { const v = Math.max(0, Math.min(1, 1 - r.top / innerHeight)).toFixed(3); pic.style.setProperty("--in", v); hob?.style.setProperty("--in", v); }); });
@@ -269,7 +285,7 @@ $$(".filters button").forEach((b) => (b.onclick = () => {
 const naps = [];
 if (!calm) cards.forEach((card) => {
   const v = $(".card__v", card), link = $("h3 a", card), k = card.dataset.k; let busy = false;
-  if (v) once([card], { rootMargin: "700px 0px" }, () => { v.preload = "auto"; v.src = v.dataset.src; });
+  if (v) { once([card], { rootMargin: "700px 0px" }, () => { v.preload = "auto"; v.src = src(v); }); swaps.push(() => { if (v.src) v.src = src(v); }); }
   const go = () => { if (k === "ganga") { busy = false; $("[data-film]", card)?.click(); document.addEventListener("close", () => { card.classList.remove("is-lit"); v?.classList.remove("is-on"); }, { capture: true, once: true }); } else leave(link.href); };
   naps.push(() => { busy = false; card.classList.remove("is-lit"); if (v) { v.classList.remove("is-on"); v.pause(); } });
   const open = (e) => {
@@ -355,6 +371,108 @@ if (order) {
   $("#copy").onclick = async (e) => { try { await navigator.clipboard.writeText(text); e.target.textContent = "Copied"; } catch { e.target.textContent = "Couldn't copy. Select the text above."; } setTimeout(() => (e.target.textContent = "Copy the ticket"), 2200); };
 }
 
+/* THE CORD. A rope with weight: pull it down, let go, and the whole site changes from night to daylight. Pull again to go back.
+   The rope is a chain of points, drawn with a picture of real three-strand cotton. It moves only when something moves it. */
+const meta = $('meta[name="theme-color"]');
+const remember = (v) => { try { v ? localStorage.setItem("light", "1") : localStorage.removeItem("light"); } catch {} };
+const paint = (light) => { if (light) root.dataset.theme = "light"; else delete root.dataset.theme; meta.content = light ? "#e4dac6" : "#0d0b0a"; knob.setAttribute("aria-checked", light); tell(); };
+const near = (fn, ms) => Promise.race([Promise.all(fn), new Promise((ok) => setTimeout(ok, ms))]).catch(() => {});
+/* the other side's pictures, for what is on screen now, are fetched as soon as a hand reaches for the cord */
+let packed;
+const pack = (light) => (packed ||= Promise.all([...$$(light ? ".t-l" : ".t-d")].map((el) => {
+  const twin = light ? el.previousElementSibling : el.nextElementSibling, r = twin.getBoundingClientRect(), im = el.matches("img") ? el : $("img", el);
+  if (!r.width || r.bottom < -innerHeight * 0.4 || r.top > innerHeight * 1.4) return 0;
+  im.loading = "eager"; return im.decode().catch(() => {});
+}).concat(ahead.map((f) => f(light)))));
+let turning = false;
+const flip = async () => {
+  if (turning) return; turning = true;
+  const light = !themed();
+  await near([pack(light)], 1500); packed = 0;
+  remember(light);
+  const change = async () => { paint(light); await near(swaps.map((f) => f()), 700); ask(); };
+  if (calm || !document.startViewTransition) { await change(); turning = false; return; }
+  root.dataset.flip = light ? "down" : "up";
+  const vt = document.startViewTransition(change);
+  try {
+    await vt.ready;
+    /* the blind: its lower edge sags towards the cord while it moves */
+    const W = innerWidth + 40, H = innerHeight + 160, edge = (y, sag) => `path("M 0 -400 H ${W} V ${y} Q ${W * 0.66} ${y + sag} 0 ${y} Z")`;
+    const down = [{ clipPath: edge(-130, 0) }, { clipPath: edge(H * 0.42, 190), offset: 0.5 }, { clipPath: edge(H, 0) }];
+    root.animate(light ? down : down.reverse(), { duration: light ? 950 : 800, easing: "cubic-bezier(.5, 0, .3, 1)", fill: "both", pseudoElement: `::view-transition-${light ? "new" : "old"}(root)` });
+  } catch {}
+  await vt.finished.catch(() => {}); delete root.dataset.flip; turning = false;
+};
+const cord = document.createElement("aside"), knob = document.createElement("button"), rope = document.createElement("canvas"), sayIt = document.createElement("span");
+cord.className = "cord"; cord.setAttribute("aria-label", "Night or daylight"); knob.type = "button"; knob.setAttribute("role", "switch"); knob.setAttribute("aria-label", "Daylight colours"); sayIt.className = "cord__say"; sayIt.setAttribute("aria-hidden", "true"); rope.setAttribute("aria-hidden", "true");
+knob.append(sayIt); cord.append(rope, knob); nav.after(cord);
+const tell = () => (sayIt.textContent = themed() ? "Pull for the dark" : "Pull for daylight");
+paint(themed());
+{
+  const W = 260, H = 360, N = 13, ax = W - (small ? 13 : 23), size = small ? 0.82 : 1, thick = 9 * size, turn = 13.5 * size, kw = 30 * size, kh = 40 * size, ARM = 30;
+  const dpr = Math.min(3, Math.max(2, devicePixelRatio || 1)), g = rope.getContext("2d"); rope.width = W * dpr; rope.height = H * dpr;
+  const long = () => (small ? (scrollY > heroEnd ? 84 : 116) : scrollY > heroEnd ? 122 : 172);
+  let L = long(), s = 1, vs = 0, on = 0, last = 0, quiet = 0, spare = 0, drag = null, auto = 0, art = 0, strip;
+  const P = Array.from({ length: N + 1 }, (_, i) => ({ x: ax, y: (L * i) / N, ox: ax, oy: (L * i) / N })), end = P[N];
+  const draw = () => {
+    knob.style.transform = `translate(${end.x.toFixed(1)}px,${end.y.toFixed(1)}px)`;
+    if (art < 2) return;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    /* the picture of the rope is laid along the curve in thin slices */
+    const pts = []; for (let i = 0; i < N; i++) { const a = P[Math.max(0, i - 1)], b = P[i], c = P[i + 1], d = P[Math.min(N, i + 2)]; for (let k = 0; k < 6; k++) { const t = k / 6, t2 = t * t, t3 = t2 * t, f = (m) => 0.5 * (2 * b[m] + (c[m] - a[m]) * t + (2 * a[m] - 5 * b[m] + 4 * c[m] - d[m]) * t2 + (3 * b[m] - a[m] - 3 * c[m] + d[m]) * t3); pts.push([f("x"), f("y")]); } } pts.push([end.x, end.y + 3]);
+    let u = 0; for (let i = 0; i < pts.length - 1; i++) { const [x, y] = pts[i], dx = pts[i + 1][0] - x, dy = pts[i + 1][1] - y, d = Math.hypot(dx, dy); if (d < 0.01) continue; const c = dx / d, q = dy / d, w = (d / s / turn) * 72; g.setTransform(dpr * c, dpr * q, -dpr * q, dpr * c, dpr * x, dpr * y); g.drawImage(strip, u % 72, 0, w, 48, -0.3, -thick / 2, d + 0.6, thick); u += w; }
+    const e = P[N - 2], r = Math.atan2(end.x - e.x, end.y - e.y); g.setTransform(dpr * Math.cos(r), -dpr * Math.sin(r), dpr * Math.sin(r), dpr * Math.cos(r), dpr * end.x, dpr * end.y); g.drawImage(pull, -kw / 2, -1, kw, kh);
+  };
+  const step = (dt) => {
+    const len = long(); L += (len - L) * Math.min(1, dt * 7);
+    if (drag) { const dx = drag.x - ax, dy = drag.y, d = Math.hypot(dx, dy) || 1, far = d > L ? L + 92 * (1 - Math.exp(-(d - L) / 92)) : d; end.x = ax + (dx / d) * far; end.y = Math.max(8, (dy / d) * far); s = Math.max(1, far / L); vs = 0; } else { vs += (-520 * (s - 1) - 30 * vs) * dt; s += vs * dt; }
+    const keep = Math.exp(-2.3 * dt), seg = (L * s) / N;
+    P.forEach((p, i) => { if (!i || (drag && i === N)) { p.ox = p.x; p.oy = p.y; return; } let vx = (p.x - p.ox) * keep, vy = Math.max(-260 * dt, (p.y - p.oy) * keep); const v = Math.hypot(vx, vy) / dt; if (v > 560) { vx *= 560 / v; vy *= 560 / v; } p.ox = p.x; p.oy = p.y; p.x += vx; p.y += vy + 2400 * dt * dt; });
+    for (let n = 0; n < 14; n++) for (let i = 0; i < N; i++) { const a = P[i], b = P[i + 1], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, k = (d - seg) / d, wa = i ? 1 : 0, wb = i + 1 === N ? (drag ? 0 : 0.18) : 1, w = wa + wb || 1; a.x += dx * k * (wa / w); a.y += dy * k * (wa / w); b.x -= dx * k * (wb / w); b.y -= dy * k * (wb / w); }
+  };
+  const loop = (t) => {
+    spare = Math.min(0.04, spare + (t - last) / 1000); last = t; const x = end.x, y = end.y, m = P[N >> 1].x;
+    for (; spare >= 1 / 120; spare -= 1 / 120) step(1 / 120);
+    draw();
+    quiet = !drag && Math.abs(end.x - x) + Math.abs(end.y - y) + Math.abs(P[N >> 1].x - m) < 0.03 && Math.abs(L - long()) < 0.3 ? quiet + 1 : 0;
+    on = quiet > 20 ? 0 : requestAnimationFrame(loop);
+  };
+  const wake = () => { quiet = 0; if (!on && !calm) { last = performance.now(); on = requestAnimationFrame(loop); } };
+  const rest = () => { L = long(); P.forEach((p, i) => { p.x = p.ox = ax; p.y = p.oy = (L * i) / N; }); draw(); };
+  const push = (vx, from = 1) => { P.forEach((p, i) => { if (i >= from) p.ox -= (vx * i) / N; }); wake(); };
+  /* pressed instead of pulled: the cord does the pulling by itself */
+  const byItself = () => {
+    if (calm) return flip(); if (auto || turning) return; auto = 1; const y = end.y, x = end.x, t0 = performance.now(); pack(!themed());
+    const go = (t) => { const p = Math.min(1, (t - t0) / 230); drag = { x: x - 10 * p, y: y + 84 * (1 - (1 - p) ** 3) }; wake(); if (p < 1) requestAnimationFrame(go); else setTimeout(() => { drag = null; auto = 0; wake(); flip(); }, 70); };
+    requestAnimationFrame(go);
+  };
+  let grab = null, moved = false;
+  const at = (e) => { const r = cord.getBoundingClientRect(); return { x: e.clientX - r.left - grab.x, y: e.clientY - r.top - grab.y }; };
+  ["pointerenter", "focus"].forEach((e) => knob.addEventListener(e, () => { if (!turning) pack(!themed()); }));
+  knob.addEventListener("pointerleave", () => { if (!grab) packed = 0; });
+  knob.addEventListener("pointerdown", (e) => { if (e.button || auto) return; const r = cord.getBoundingClientRect(); grab = { x: e.clientX - r.left - end.x, y: e.clientY - r.top - end.y, sx: e.clientX, sy: e.clientY }; moved = false; knob.setPointerCapture(e.pointerId); pack(!themed()); });
+  knob.addEventListener("pointermove", (e) => { if (!grab) return; if (!moved && Math.hypot(e.clientX - grab.sx, e.clientY - grab.sy) < 5) return; moved = true; hush(); if (calm) return; drag = at(e); cord.classList.add("is-held"); wake(); });
+  const drop = (e) => { if (!grab) return; const far = moved && (calm ? e.clientY - grab.sy > ARM : s * L - L > ARM * 0.62); grab = drag = null; cord.classList.remove("is-held"); wake(); if (far && e.type === "pointerup") flip(); };
+  knob.addEventListener("pointerup", drop); knob.addEventListener("pointercancel", drop);
+  knob.addEventListener("click", () => { hush(); if (moved) return void (moved = false); byItself(); });
+  knob.addEventListener("dragstart", (e) => e.preventDefault());
+  /* it hangs in the same air as you: scrolling sways it, a passing cursor brushes it */
+  if (!calm) {
+    let y0 = scrollY; addEventListener("scroll", () => { const d = Math.max(-50, Math.min(50, scrollY - y0)); y0 = scrollY; if (Math.abs(d) > 3) push(d * 0.012); else wake(); }, { passive: true });
+    if (mouse) addEventListener("pointermove", (e) => { if (grab || auto || e.clientY > end.y + kh || e.clientX < innerWidth - 90) return; const x = e.clientX - cord.getBoundingClientRect().left, i = Math.max(1, Math.min(N, Math.round((e.clientY / end.y) * N))), p = P[i]; if (Math.abs(x - p.x) < 16 && Math.abs(e.movementX) > 1) { p.ox -= Math.max(-3, Math.min(3, e.movementX * 0.22)); wake(); } }, { passive: true });
+  } else addEventListener("scroll", () => { if (Math.abs(L - long()) > 1) rest(); }, { passive: true });
+  /* the first time, it says what it is for */
+  let told = 0; try { told = localStorage.getItem("cord"); } catch {}
+  const hush = () => { cord.classList.remove("is-hint"); if (!told) { told = 1; try { localStorage.setItem("cord", "1"); } catch {} } };
+  if (!told) setTimeout(() => { if (told || scrollY > heroEnd) return; cord.classList.add("is-hint"); if (!calm) push(2.4); setTimeout(() => cord.classList.remove("is-hint"), 6500); }, 2600);
+  const base = import.meta.url, tex = new Image(), pull = new Image(), got = () => { if (++art < 2) return; strip = document.createElement("canvas"); strip.width = 288; strip.height = 48; const c = strip.getContext("2d"); for (let i = 0; i < 4; i++) c.drawImage(tex, i * 72, 0, 72, 48); draw(); };
+  tex.onload = pull.onload = got; tex.src = new URL("art/rope.webp", base).href; pull.src = new URL("art/pull.webp", base).href;
+  draw();
+}
+/* another tab, or a page kept in memory, may have pulled the cord meanwhile */
+const agree = () => { let v = themed(); try { v = !!localStorage.getItem("light"); } catch {} if (v !== themed()) { paint(v); swaps.forEach((f) => f()); } };
+addEventListener("storage", (e) => { if (e.key === "light") agree(); }); addEventListener("pageshow", (e) => { if (e.persisted) agree(); });
+
 /* everything that changes colour changes together */
 const together = () => document.getAnimations().forEach((a) => { if (/^live/.test(a.animationName || "")) a.startTime = 0; });
 together(); addEventListener("load", together);
@@ -377,7 +495,7 @@ if (mouse && !calm) {
     on = Math.abs(tx - x) + Math.abs(ty - y) + far > 0.3 ? requestAnimationFrame(frame) : 0;
   };
   const look = (el) => {
-    const cue = el?.closest?.("[data-cue]"), lab = cue ? null : el?.closest?.("[data-label]"), btn = lab || cue ? null : el?.closest?.(".btn, .back, .nav__menu, .filters button, .ctl__b");
+    const cue = el?.closest?.("[data-cue]"), lab = cue ? null : el?.closest?.("[data-label]"), btn = lab || cue ? null : el?.closest?.(".btn, .back, .nav__menu, .filters button, .ctl__b, .cord:not(.is-held) button");
     cur.classList.toggle("is-cue", !!cue); if (cue && sign.dataset.is !== cue.dataset.cue) { sign.dataset.is = cue.dataset.cue; sign.innerHTML = ICON[cue.dataset.cue]; }
     hold = btn; cur.classList.toggle("is-pull", !!btn); cur.classList.toggle("is-say", !!lab); if (lab) say.textContent = lab.dataset.label;
   };

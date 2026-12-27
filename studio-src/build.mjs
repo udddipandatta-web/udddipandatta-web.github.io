@@ -22,11 +22,11 @@ const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").repl
 const by = Object.fromEntries(projects.map((p) => [p.slug, p]));
 const words = (s) => s.split(" ").map((w, i) => `<span class="w"><span style="--i:${i}">${w}</span></span>`).join(" ");
 const secs = (n) => (n > 59 ? `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}` : `${n} s`);
-const logo = (light) => `<svg class="mark" viewBox="185 380 710 320" aria-hidden="true"><path fill="${light ? "#f7f6f2" : "#131215"}" d="M266.954 385H673.198L639.683 443.867H543.819L481.202 695H422.304L484.919 443.867H311.318L294.298 512.133H396.591L369.52 571H279.619L248.702 695H189.817Z"/><path fill="#ff5d37" d="M722.799 385H781.698L605.205 695H546.307Z"/><path fill="#087c55" d="M831.299 385H890.198L713.705 695H654.806Z"/></svg>`;
+const logo = (light) => `<svg class="mark" viewBox="185 380 710 320" aria-hidden="true"><path fill="${light ? "currentColor" : "#131215"}" d="M266.954 385H673.198L639.683 443.867H543.819L481.202 695H422.304L484.919 443.867H311.318L294.298 512.133H396.591L369.52 571H279.619L248.702 695H189.817Z"/><path fill="#ff5d37" d="M722.799 385H781.698L605.205 695H546.307Z"/><path fill="#087c55" d="M831.299 385H890.198L713.705 695H654.806Z"/></svg>`;
 const icon = { play: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15L20 12z"/></svg>`, pause: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg>` };
 
 /* the colour is a clock: every page and every visit joins it where it is */
-const early = `document.documentElement.classList.add("js");document.documentElement.style.setProperty("--clock",-(Date.now()%180000)+"ms");addEventListener("pagereveal",function(e){var n=self.navigation&&navigation.activation,h=document.documentElement;if(!e.viewTransition||!n||!n.from||!n.from.url)return;var w=function(u){return/\\/work\\//.test(u)},b=n.navigationType==="traverse"?n.entry.index<n.from.index:w(n.from.url)&&!w(n.entry.url);h.dataset.go=b?"back":"on";setTimeout(function(){delete h.dataset.go},1300)})`;
+const early = `document.documentElement.classList.add("js");try{if(localStorage.getItem("light"))document.documentElement.dataset.theme="light"}catch(e){}document.documentElement.style.setProperty("--clock",-(Date.now()%180000)+"ms");addEventListener("pagereveal",function(e){var n=self.navigation&&navigation.activation,h=document.documentElement;if(!e.viewTransition||!n||!n.from||!n.from.url)return;var w=function(u){return/\\/work\\//.test(u)},b=n.navigationType==="traverse"?n.entry.index<n.from.index:w(n.from.url)&&!w(n.entry.url);h.dataset.go=b?"back":"on";setTimeout(function(){delete h.dataset.go},1300)})`;
 const csp = `default-src 'self'; script-src 'self' 'sha256-${createHash("sha256").update(early).digest("base64")}'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests`;
 
 const head = ({ title, desc, path, r, ld, search, og = "home", ogAlt = "A steel pan tossing a chat bubble, a QR card, a coin and a book, beside the words We build the software a business actually opens every day", index = true, pre = "" }) => `<!doctype html>
@@ -60,7 +60,7 @@ ${pre}${index ? "" : '<meta name="robots" content="noindex" />\n'}<link rel="sty
 // the pan you can press: a rendered steel pan, its words lie in it
 const skillet = (r, t) => `<span class="skillet__p" aria-hidden="true"><img src="${r}studio/art/toss.webp" alt="" width="900" height="396" decoding="async" /><span class="skillet__t">${t}</span></span><span class="skillet__s" aria-hidden="true"><i></i><i></i><i></i></span>`;
 // the same pan from above, behind a project's title. Its handle goes right, then left, down the page.
-const hob = (r, cls = "", lazy = true) => `<span class="hob${cls}" aria-hidden="true"><img src="${r}studio/art/hob.webp" srcset="${r}studio/art/hob-800.webp 800w, ${r}studio/art/hob.webp 1500w" sizes="(max-width: 860px) 150vw, 62vw" alt="" width="1500" height="1905" ${lazy ? 'loading="lazy" ' : ""}decoding="async" /></span>`;
+const hob = (r, cls = "", lazy = true) => `<span class="hob${cls}" aria-hidden="true">${["", "-l"].map((l) => `<img class="t-${l ? "l" : "d"}" src="${r}studio/art/hob${l}.webp" srcset="${r}studio/art/hob${l}-800.webp 800w, ${r}studio/art/hob${l}.webp 1500w" sizes="(max-width: 860px) 150vw, 62vw" alt="" width="1500" height="1905" ${lazy || l ? 'loading="lazy" ' : ""}decoding="async" />`).join("")}</span>`;
 const sections = [["films", "Films"], ["services", "Services"], ["work", "Work"], ["process", "Process"], ["founder", "Founder"], ["contact", "Contact"]];
 const header = (home, back = "#work") => { const h = home ? "" : LINKS || "../../"; return `<a class="skip" href="#main">Skip to the content</a>
 <header class="nav" id="nav">
@@ -77,7 +77,7 @@ const header = (home, back = "#work") => { const h = home ? "" : LINKS || "../..
 </dialog>`; };
 
 const footer = (r, home) => { const h = home ? "" : LINKS || r, l = LINKS || r; return `<footer class="foot">
-  <div class="foot__steel" id="steel"><noscript><img src="${r}studio/art/ft.webp" alt="The Finely Tossed mark in brushed steel, with a coral and a green slash" /></noscript><video id="ftA" data-src="${r}studio/art/ft.mp4" data-small="${r}studio/art/ft-m.mp4" data-poster="${r}studio/art/ft.webp" width="1296" height="594" muted playsinline preload="none" aria-label="The Finely Tossed mark in brushed steel, with a coral and a green slash, makes a slow full turn, rests facing you while steam rises around it, and turns again"></video><video id="ftB" data-src="${r}studio/art/ft-steam.mp4" data-small="${r}studio/art/ft-steam-m.mp4" width="1296" height="594" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></div>
+  <div class="foot__steel" id="steel"><noscript><img src="${r}studio/art/ft.webp" alt="The Finely Tossed mark in brushed steel, with a coral and a green slash" /></noscript><video id="ftA" data-lit data-src="${r}studio/art/ft.mp4" data-small="${r}studio/art/ft-m.mp4" data-poster="${r}studio/art/ft.webp" width="1296" height="594" muted playsinline preload="none" aria-label="The Finely Tossed mark in brushed steel, with a coral and a green slash, makes a slow full turn, rests facing you while steam rises around it, and turns again"></video><video id="ftB" data-lit data-src="${r}studio/art/ft-steam.mp4" data-small="${r}studio/art/ft-steam-m.mp4" width="1296" height="594" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></div>
   <p class="word word--foot" aria-hidden="true"><span class="word__l">Finely</span> <span class="word__l">Tossed<i>.</i></span></p>
   <div class="foot__row">
     <p class="foot__name">Finely Tossed<br /><span>App studio, India, since 2019</span></p>
@@ -106,12 +106,14 @@ const A = "studio/media/";
 const film = (p, r = "") => `data-film="${r}${A}${p.film}" data-poster="${r}${A}${p.poster}" data-title="${esc(p.name)}"${p.note ? ` data-note="${esc(p.note)}"` : ""}${p.sound ? "" : " data-mute"}`;
 const loop = (p, r, alt) => `<noscript><img src="${r}${A}${p.poster}" alt="${esc(alt)}" /></noscript><video class="loop" data-src="${r}${A}${p.loop}" data-poster="${r}${A}${p.poster}" muted loop playsinline preload="none" aria-label="${esc(alt)}"></video>`;
 const set = (p, r, sizes, extra = 'loading="lazy"', alt = "") => p.key === "trilogy" ? `<img src="${r}${A}trilogy.webp" alt="${esc(alt)}" width="1440" height="810" ${extra} decoding="async" />` : scene(p.key, r, sizes, extra, alt);
-const scene = (k, r, sizes, extra = 'loading="lazy"', alt = "") => r && CLIP.includes(k) ? `<img src="${r}${A}o-${k}.webp" alt="${esc(alt)}" width="1280" height="720" ${extra} decoding="async" />` : `<img src="${r}${A}s-${k}.webp" srcset="${r}${A}s-${k}-960.webp 960w, ${r}${A}s-${k}.webp 1920w" sizes="${sizes}" alt="${esc(alt)}" width="1920" height="1080" ${extra} decoding="async" />`;
+// every scene was photographed twice, at night and by day on beige paper. The page shows the one that matches the light.
+const shot = (f, r, sizes, extra, alt, side) => `<img class="t-${side ? "l" : "d"}" ${f[0] === "o" ? `src="${r}${A}${f}${side}.webp"` : `src="${r}${A}${f}${side}.webp" srcset="${r}${A}${f}${side}-960.webp 960w, ${r}${A}${f}${side}.webp 1920w" sizes="${sizes}"`} alt="${esc(alt)}" width="${f[0] === "o" ? 1280 : 1920}" height="${f[0] === "o" ? 720 : 1080}" ${side ? 'loading="lazy"' : extra} decoding="async" />`;
+const scene = (k, r, sizes, extra = 'loading="lazy"', alt = "") => ["", "-l"].map((side) => shot((r && CLIP.includes(k) ? "o-" : "s-") + k, r, sizes, extra, alt, side)).join("");
 
 // every project gets a screen of its own
 const CLIP = ["salon", "cooks", "ganga"];
 const card = (p) => `<li class="card" id="w-${p.key}" data-k="${p.key}" data-cats="${p.cats.join(" ")}">
-  <div class="card__pic" data-label="Open">${p.key === "trilogy" ? loop(p, "", "Clips from the Godrej Trilogy concept film, no sound") : set(p, "", "(max-width: 860px) 160vw, 100vw")}${CLIP.includes(p.key) ? `<video class="card__v" data-src="${A}c-${p.key}.mp4" width="1280" height="720" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>` : ""}</div>
+  <div class="card__pic" data-label="Open">${p.key === "trilogy" ? loop(p, "", "Clips from the Godrej Trilogy concept film, no sound") : set(p, "", "(max-width: 860px) 160vw, 100vw")}${CLIP.includes(p.key) ? `<video class="card__v" data-lit data-src="${A}c-${p.key}.mp4" width="1280" height="720" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>` : ""}</div>
   ${hob("")}
   <div class="card__txt">
     <span class="tag tag--${p.tag.split(" ")[0].toLowerCase()}">${p.tag}</span>
@@ -142,12 +144,16 @@ ${header(true)}
 <section class="hero" id="hero" aria-labelledby="h1">
   <div class="stage">
     <div class="film0" id="pan">
-      <picture>
+      <picture class="t-d">
         <source media="(prefers-reduced-motion: reduce)" srcset="studio/art/hero-air-1120.webp 1120w, studio/art/hero-air.webp 2240w" sizes="(max-width: 860px) 200vw, 100vw" />
         <img src="studio/art/hero.webp" srcset="studio/art/hero-1120.webp 1120w, studio/art/hero.webp 2240w" sizes="(max-width: 860px) 200vw, 100vw" alt="A brushed steel frying pan on black stone, tossing eleven things: a green chat bubble, a QR card, an open book, a framed painting, a rupee coin, a box of screenshots, scissors, a red menu, a game controller, a phone and a small cloche, with salt, chilli and basil." width="2240" height="1260" fetchpriority="high" />
       </picture>
-      <video id="panA" data-src="studio/art/pan.mp4" data-small="studio/art/pan-m.mp4" width="1280" height="720" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-      <video id="panB" data-src="studio/art/pan-big.mp4" data-small="studio/art/pan-big-m.mp4" width="1280" height="720" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+      <picture class="t-l">
+        <source media="(prefers-reduced-motion: reduce)" srcset="studio/art/hero-air-l-1120.webp 1120w, studio/art/hero-air-l.webp 2240w" sizes="(max-width: 860px) 200vw, 100vw" />
+        <img src="studio/art/hero-l.webp" srcset="studio/art/hero-l-1120.webp 1120w, studio/art/hero-l.webp 2240w" sizes="(max-width: 860px) 200vw, 100vw" alt="A brushed steel frying pan in daylight on beige paper, tossing eleven things: a green chat bubble, a QR card, an open book, a framed painting, a rupee coin, a box of screenshots, scissors, a red menu, a game controller, a phone and a small cloche." width="2240" height="1260" loading="lazy" />
+      </picture>
+      <video id="panA" data-lit data-src="studio/art/pan.mp4" data-small="studio/art/pan-m.mp4" width="1280" height="720" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+      <video id="panB" data-lit data-src="studio/art/pan-big.mp4" data-small="studio/art/pan-big-m.mp4" width="1280" height="720" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
       <button class="film0__hit" id="panPause" type="button" data-cue="pause" aria-label="Pause the pan"></button>
     </div>
     <div class="hero__txt" id="heroTxt">
@@ -211,7 +217,7 @@ ${header(true)}
 
 <section class="work" id="work" aria-labelledby="work-h">
   <div class="lift" id="lift"><div class="lift__pin">
-    <div class="lid"><noscript><img src="studio/art/cloche.webp" alt="" /></noscript><video id="lidV" data-src="studio/art/cloche.mp4" data-small="studio/art/cloche-m.mp4" data-end="studio/art/cloche-open.webp" data-poster="studio/art/cloche.webp" width="1200" height="750" muted playsinline preload="none" aria-label="A steel cloche opens from one side. Under it, on a steel tray, are the ten things from the pan."></video></div>
+    <div class="lid"><noscript><img src="studio/art/cloche.webp" alt="" /></noscript><video id="lidV" data-lit data-src="studio/art/cloche.mp4" data-small="studio/art/cloche-m.mp4" data-end="studio/art/cloche-open.webp" data-poster="studio/art/cloche.webp" width="1200" height="750" muted playsinline preload="none" aria-label="A steel cloche opens from one side. Under it, on a steel tray, are the ten things from the pan."></video></div>
     <div class="wrap work__say"><h2 id="work-h" class="mask">${words("Nine things we built, all of them live. Open any one and use it.")}</h2></div>
   </div></div>
   <p class="wrap work__tenth">The tenth is a concept film. That one you can only watch.</p>
