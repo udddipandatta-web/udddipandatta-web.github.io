@@ -57,8 +57,9 @@ ${pre}${index ? "" : '<meta name="robots" content="noindex" />\n'}<link rel="sty
 </head>`;
 
 const sections = [["films", "Films"], ["services", "Services"], ["work", "Work"], ["process", "Process"], ["founder", "Founder"], ["contact", "Contact"]];
-const header = (home) => { const h = home ? "" : LINKS || "../../"; return `<a class="skip" href="#main">Skip to the content</a>
+const header = (home, back = "#work") => { const h = home ? "" : LINKS || "../../"; return `<a class="skip" href="#main">Skip to the content</a>
 <header class="nav" id="nav">
+  ${home ? "" : `<a class="btn btn--line back" href="${h}${back}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7M8 12h12"/></svg>Back</a>`}
   <a class="nav__home" href="${home ? "#top" : h}" aria-label="Finely Tossed, home">${logo(true)}<span>Finely Tossed</span></a>
   <nav class="nav__links" aria-label="Sections">${sections.slice(0, 5).map(([id, t]) => `<a href="${h}#${id}">${t}</a>`).join("")}</nav>
   <a class="btn btn--cu nav__cta" href="${h}#contact">Start a project</a>
@@ -71,7 +72,7 @@ const header = (home) => { const h = home ? "" : LINKS || "../../"; return `<a c
 </dialog>`; };
 
 const footer = (r, home) => { const h = home ? "" : LINKS || r, l = LINKS || r; return `<footer class="foot">
-  <div class="foot__steel" id="steel"><noscript><img src="${r}studio/art/ft.webp" alt="The Finely Tossed mark in brushed steel, with a coral and a green slash" /></noscript><video id="ftA" data-src="${r}studio/art/ft.mp4" data-small="${r}studio/art/ft-m.mp4" data-poster="${r}studio/art/ft.webp" width="1296" height="594" muted playsinline preload="none" aria-label="The Finely Tossed mark in brushed steel, with a coral and a green slash, makes one slow turn and stops facing you while steam rises around it"></video><video id="ftB" data-src="${r}studio/art/ft-steam.mp4" data-small="${r}studio/art/ft-steam-m.mp4" width="1296" height="594" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></div>
+  <div class="foot__steel" id="steel"><noscript><img src="${r}studio/art/ft.webp" alt="The Finely Tossed mark in brushed steel, with a coral and a green slash" /></noscript><video id="ftA" data-src="${r}studio/art/ft.mp4" data-small="${r}studio/art/ft-m.mp4" data-poster="${r}studio/art/ft.webp" width="1296" height="594" muted playsinline preload="none" aria-label="The Finely Tossed mark in brushed steel, with a coral and a green slash, makes a slow full turn, rests facing you while steam rises around it, and turns again"></video><video id="ftB" data-src="${r}studio/art/ft-steam.mp4" data-small="${r}studio/art/ft-steam-m.mp4" width="1296" height="594" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></div>
   <p class="word word--foot" aria-hidden="true"><span class="word__l">Finely</span> <span class="word__l">Tossed<i>.</i></span></p>
   <div class="foot__row">
     <p class="foot__name">Finely Tossed<br /><span>App studio, India, since 2019</span></p>
@@ -100,11 +101,12 @@ const A = "studio/media/";
 const film = (p, r = "") => `data-film="${r}${A}${p.film}" data-poster="${r}${A}${p.poster}" data-title="${esc(p.name)}"${p.note ? ` data-note="${esc(p.note)}"` : ""}${p.sound ? "" : " data-mute"}`;
 const loop = (p, r, alt) => `<noscript><img src="${r}${A}${p.poster}" alt="${esc(alt)}" /></noscript><video class="loop" data-src="${r}${A}${p.loop}" data-poster="${r}${A}${p.poster}" muted loop playsinline preload="none" aria-label="${esc(alt)}"></video>`;
 const set = (p, r, sizes, extra = 'loading="lazy"', alt = "") => p.key === "trilogy" ? `<img src="${r}${A}trilogy.webp" alt="${esc(alt)}" width="1440" height="810" ${extra} decoding="async" />` : scene(p.key, r, sizes, extra, alt);
-const scene = (k, r, sizes, extra = 'loading="lazy"', alt = "") => `<img src="${r}${A}s-${k}.webp" srcset="${r}${A}s-${k}-960.webp 960w, ${r}${A}s-${k}.webp 1920w" sizes="${sizes}" alt="${esc(alt)}" width="1920" height="1080" ${extra} decoding="async" />`;
+const scene = (k, r, sizes, extra = 'loading="lazy"', alt = "") => r && CLIP.includes(k) ? `<img src="${r}${A}o-${k}.webp" alt="${esc(alt)}" width="1280" height="720" ${extra} decoding="async" />` : `<img src="${r}${A}s-${k}.webp" srcset="${r}${A}s-${k}-960.webp 960w, ${r}${A}s-${k}.webp 1920w" sizes="${sizes}" alt="${esc(alt)}" width="1920" height="1080" ${extra} decoding="async" />`;
 
 // every project gets a screen of its own
-const card = (p) => `<li class="card" data-k="${p.key}" data-cats="${p.cats.join(" ")}">
-  <div class="card__pic">${p.key === "trilogy" ? loop(p, "", "Clips from the Godrej Trilogy concept film, no sound") : set(p, "", "(max-width: 860px) 160vw, 100vw")}</div>
+const CLIP = ["salon", "cooks", "ganga"];
+const card = (p) => `<li class="card" id="w-${p.key}" data-k="${p.key}" data-cats="${p.cats.join(" ")}">
+  <div class="card__pic" data-label="Open">${p.key === "trilogy" ? loop(p, "", "Clips from the Godrej Trilogy concept film, no sound") : set(p, "", "(max-width: 860px) 160vw, 100vw")}${CLIP.includes(p.key) ? `<video class="card__v" data-src="${A}c-${p.key}.mp4" width="1280" height="720" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>` : ""}</div>
   <div class="card__txt">
     <span class="tag tag--${p.tag.split(" ")[0].toLowerCase()}">${p.tag}</span>
     <h3><a href="${LINKS}work/${p.slug}/">${esc(p.short || p.name)}</a></h3>
@@ -139,19 +141,16 @@ ${header(true)}
         <img src="studio/art/hero.webp" srcset="studio/art/hero-1120.webp 1120w, studio/art/hero.webp 2240w" sizes="(max-width: 860px) 200vw, 100vw" alt="A brushed steel frying pan on black stone, tossing eleven things: a green chat bubble, a QR card, an open book, a framed painting, a rupee coin, a box of screenshots, scissors, a red menu, a game controller, a phone and a small cloche, with salt, chilli and basil." width="2240" height="1260" fetchpriority="high" />
       </picture>
       <video id="panA" data-src="studio/art/pan.mp4" data-small="studio/art/pan-m.mp4" width="1280" height="720" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-      <video id="panB" data-src="studio/art/pan-big.mp4" data-small="studio/art/pan-big-m.mp4" width="1280" height="720" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
     </div>
     <div class="hero__txt" id="heroTxt">
       <p class="word" id="word" role="img" aria-label="Finely Tossed"><span class="word__l" aria-hidden="true">Finely</span><span class="word__l word__l--2" aria-hidden="true">Tossed<i>.</i></span></p>
-      <h1 id="h1">We build the software a business actually opens every day.</h1>
-      <p class="hero__sub">We design and build apps, websites, automations, launch films and games for people who would rather be running their business than wrestling with software. The menu a guest scans, the booking page a client taps, the system that chases a missing document so a person doesn't have to.</p>
-      <div class="hero__cta"><a class="btn btn--cu" href="#work">See live work</a><a class="btn btn--line" href="${WHATSAPP ? `https://wa.me/${WHATSAPP}?text=Hello%20Finely%20Tossed` : "#contact"}">Start a project</a></div>
-      <p class="hero__trust">App studio, India, since 2019. 9 projects live. Founder-led.</p>
+      <div class="hero__cta"><a class="btn btn--cu" href="#work">See live work</a><a class="btn btn--cu" href="${WHATSAPP ? `https://wa.me/${WHATSAPP}?text=Hello%20Finely%20Tossed` : "#contact"}">Start a project</a></div>
     </div>
     <div class="hero__toss"><button class="lnk" id="panPause" type="button">Pause</button><button class="btn btn--line" id="toss" type="button">Toss the pan</button></div>
     <div class="hero__story" id="heroStory">
-      <h2>The name comes from the kitchen.</h2>
-      <p>Uddipan Datta, who founded the studio, is a trained chef. He designs and builds every product himself, and he still cooks.</p>
+      <h1 id="h1">We build the software a business actually opens every day.</h1>
+      <p class="hero__sub">We design and build apps, websites, automations, launch films and games for people who would rather be running their business than wrestling with software. The menu a guest scans, the booking page a client taps, the system that chases a missing document so a person doesn't have to.</p>
+      <p class="hero__trust">App studio, India, since 2019. 9 projects live. Founder&#8209;led.</p>
     </div>
   </div>
 </section>
@@ -205,9 +204,9 @@ ${header(true)}
 <section class="work" id="work" aria-labelledby="work-h">
   <div class="lift" id="lift"><div class="lift__pin">
     <div class="lid"><noscript><img src="studio/art/cloche.webp" alt="" /></noscript><video id="lidV" data-src="studio/art/cloche.mp4" data-small="studio/art/cloche-m.mp4" data-end="studio/art/cloche-open.webp" data-poster="studio/art/cloche.webp" width="1200" height="750" muted playsinline preload="none" aria-label="A steel cloche opens from one side. Under it, on a steel tray, are the ten things from the pan."></video></div>
-    <div class="wrap work__say"><h2 id="work-h" class="mask">${words("Nine things we built, all of them live. Open any one and use it.")}</h2>
-    <p>The tenth is a concept film. That one you can only watch.</p></div>
+    <div class="wrap work__say"><h2 id="work-h" class="mask">${words("Nine things we built, all of them live. Open any one and use it.")}</h2></div>
   </div></div>
+  <p class="wrap work__tenth">The tenth is a concept film. That one you can only watch.</p>
   <div class="filters" role="group" aria-label="Filter the work"><div class="wrap">
     ${filters.map(([k, t], i) => `<button type="button" data-f="${k}" aria-pressed="${!i}">${t} <span>${k === "all" ? projects.length : projects.filter((p) => p.cats.includes(k)).length}</span></button>`).join("")}
   </div></div>
@@ -274,7 +273,7 @@ ${projects.map(card).join("\n")}
         <label for="brief">Tell us in a line</label>
         <textarea id="brief" name="brief" rows="2" maxlength="400" aria-describedby="err" placeholder="We run a small guest house and want guests to book direct."></textarea>
         <p class="err" id="err" role="alert"></p>
-        <button class="btn btn--cu" type="submit">Print the ticket</button>
+        <button class="btn btn--ink" type="submit">Print the ticket</button>
       </form>
     </div>
     <div class="printer" id="printer">
@@ -318,7 +317,7 @@ const casePage = (p, i) => {
   const story = p.call ? `<section class="cs__call"><div class="wrap"><h2>${esc(p.call[0])}</h2><div>${p.call.slice(1).map((t) => `<p>${esc(t)}</p>`).join("")}</div>${p.compare ? `<figure class="cmp" data-cmp><img src="${r}studio/work/${p.compare[1]}.webp" alt="${esc(p.compare[3])}" width="1400" height="788" loading="lazy" decoding="async" /><img class="cmp__a" src="${r}studio/work/${p.compare[0]}.webp" alt="${esc(p.compare[2])}" width="1400" height="788" loading="lazy" decoding="async" /><input type="range" min="0" max="100" value="50" aria-label="Slide between the early test and the finished look" /><figcaption>${esc(p.compare[4])}</figcaption></figure>` : ""}</div></section>` : "";
   return `${head({ title: p.title, desc: p.desc, path: `work/${p.slug}/`, r, ld, og: p.slug, ogAlt: `${p.name}, by Finely Tossed` })}
 <body class="case" id="top">
-${header(false)}
+${header(false, "#w-" + k)}
 <main id="main">
   <section class="cs__top"><div class="wrap">
     <div><p class="cs__kind mono"><a href="${l}#work">Work</a><span>${esc(p.short || p.name)}</span><span>${p.tag}</span></p>

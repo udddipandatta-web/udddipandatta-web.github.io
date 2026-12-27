@@ -74,18 +74,20 @@ if (pause) {
 /* rendered clips: loaded whole, so they never stop halfway */
 const src = (v) => (small && v.dataset.small) || v.dataset.src;
 const ready = (v) => new Promise((ok, no) => { if (v.readyState > 3) return ok(); v.addEventListener("canplaythrough", ok, { once: true }); v.addEventListener("error", no, { once: true }); v.preload = "auto"; if (!v.src) v.src = src(v); v.load(); });
-/* the steel mark makes one full turn, then a second clip takes over from its last frame: the mark stands still, the steam goes on */
+/* the steel mark makes a full turn, stands still in the steam for a moment (a second clip, from its last frame), then turns again,
+   for as long as you look at it */
 const steel = $("#steel");
 if (steel && !calm && !slow) {
   const a = $("#ftA"), b = $("#ftB");
-  let seen = false, done = false, on = false;
+  let seen = false, done = false, on = false, rest = 0;
+  const turn = () => { if (!done || !seen) return; done = false; a.currentTime = 0; a.play().then(() => { steel.classList.remove("is-held"); setTimeout(() => { if (!done) b.pause(); }, 700); }).catch(() => { done = true; }); };
   const keep = () => { const v = done ? b : a; if (seen && on && !document.hidden) v.play().catch(() => {}); else { a.pause(); b.pause(); } };
   once([steel], { rootMargin: "900px 0px" }, () => { const got = ready(a); a.addEventListener("playing", () => { b.src = src(b); b.preload = "auto"; b.load(); }, { once: true }); once([steel], { threshold: 0.5 }, () => got.then(() => { on = true; keep(); }).catch(() => {})); });
   a.addEventListener("ended", () => { done = true; keep(); });
-  b.addEventListener("playing", () => steel.classList.add("is-held"));
+  b.addEventListener("playing", () => { if (!done) return; steel.classList.add("is-held"); clearTimeout(rest); rest = setTimeout(turn, 2600); });
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; keep(); }).observe(steel);
   document.addEventListener("visibilitychange", keep);
-  if (mouse) steel.addEventListener("click", () => { if (!done) return; done = false; b.pause(); a.currentTime = 0; a.play().then(() => steel.classList.remove("is-held")).catch(() => {}); });
+  if (mouse) steel.addEventListener("click", turn);
 }
 
 /* scroll scenes: how far through a tall section the reader is, 0 to 1 */
@@ -107,42 +109,29 @@ const follow = (v) => {
   return { load, stop() { cancelAnimationFrame(on); on = 0; }, get at() { return at; }, set at(t) { at = t; }, to(t) { want = Math.min(t, (v.duration || t) - 0.02); if (at < 0) at = v.currentTime; if (!on) on = requestAnimationFrame(step); } };
 };
 
-/* the pan: one clip that ends exactly as it begins, so it can go round for ever. The button plays a second clip, a
-   bigger toss, which starts from the pan at rest and comes back to the same rest. */
+/* the pan: one clip that ends exactly as it begins, so it can go round for ever. The button throws it again at once. */
 let toss;
 const pan = $("#pan");
 /* on a phone the header already says "Start a project", so the pan's own buttons take that place */
 if (pan && small && !still) $(".hero__cta").append($(".hero__toss"));
 if (pan && still) pan.removeAttribute("data-label");
 if (pan && !still) {
-  const a = $("#panA"), b = $("#panB"), stop = $("#panPause"), REST = 3.86;
-  let held = false, seen = true, big = 0, got;
-  const show = (v) => [a, b].forEach((x) => x.classList.toggle("is-on", x === v));
-  const keep = () => { if (seen && !held && !document.hidden) (big === 2 ? b : a).play().catch(() => {}); else { a.pause(); b.pause(); } };
+  const a = $("#panA"), stop = $("#panPause");
+  let held = false, seen = true;
+  const keep = () => { if (seen && !held && !document.hidden) a.play().catch(() => {}); else a.pause(); };
   const label = () => { stop.textContent = held ? "Play" : "Pause"; stop.setAttribute("aria-label", held ? "Play the pan" : "Pause the pan"); };
-  const loadB = () => (got ||= ready(b));
-  a.addEventListener("playing", () => { if (big !== 2) show(a); });
-  a.addEventListener("canplaythrough", () => setTimeout(() => loadB().catch(() => {}), 600), { once: true });
-  b.addEventListener("ended", () => { big = 0; a.currentTime = 0; a.playbackRate = 1; keep(); });
+  a.addEventListener("playing", () => a.classList.add("is-on"));
   /* some browsers hold back a film until the first touch */
   ["pointerdown", "keydown", "touchend"].forEach((e) => addEventListener(e, () => a.paused && keep(), { passive: true }));
   document.addEventListener("visibilitychange", keep);
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; keep(); }).observe(pan);
-  /* bring the loop to rest, quickly if it is mid-air, then throw */
-  const throwBig = () => {
-    if (big) return;
-    big = 1; held = false; label(); loadB().catch(() => {}); keep();
-    const wait = () => {
-      const t = a.currentTime, rest = t < 0.14 || t >= REST;
-      a.playbackRate = rest ? 1 : 2.4;
-      if (b.error) { big = 0; a.playbackRate = 1; return; }
-      if (!rest || b.readyState < 3) return requestAnimationFrame(wait);
-      big = 2; b.currentTime = 0;
-      b.play().then(() => { show(b); a.pause(); a.playbackRate = 1; }).catch(() => { big = 0; a.playbackRate = 1; });
-    };
+  /* catch whatever is in the air, then throw at once */
+  const throwPan = () => {
+    held = false; label(); keep();
+    const wait = () => { const t = a.currentTime, rest = t < 0.3 || t > 2.7; a.playbackRate = rest ? 1 : 2; if (!rest) return requestAnimationFrame(wait); if (t > 0.3) a.currentTime = 0.2; };
     wait();
   };
-  toss = () => { throwWord?.(); throwBig(); };
+  toss = () => { throwWord?.(); throwPan(); };
   $("#toss").onclick = toss; pan.addEventListener("click", toss);
   stop.onclick = () => { held = !held; label(); keep(); };
   label();
@@ -230,6 +219,26 @@ $$(".filters button").forEach((b) => (b.onclick = () => {
   lenis?.resize(); ask();
 }));
 
+/* click a project: its colour comes in, its object moves, then the project opens. The menu opens and its film starts. */
+if (!calm) cards.forEach((card) => {
+  const v = $(".card__v", card), link = $("h3 a", card), k = card.dataset.k; let busy = false;
+  if (v) once([card], { rootMargin: "700px 0px" }, () => { v.preload = "auto"; v.src = v.dataset.src; });
+  const go = () => { if (k === "ganga") { busy = false; $("[data-film]", card)?.click(); document.addEventListener("close", () => { card.classList.remove("is-lit"); v?.classList.remove("is-on"); }, { capture: true, once: true }); } else location.href = link.href; };
+  const open = (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    if (k === "trilogy" && e.currentTarget !== link) return $("[data-film]", card).click();
+    if (k === "trilogy") return;
+    e.preventDefault(); if (busy) return; busy = true; card.classList.add("is-lit");
+    const pic = $(".card__pic", card).getBoundingClientRect(); if (pic.top < -40 || pic.bottom > innerHeight + 200) goTo(card);
+    if (!v || v.error || v.readyState < 2) return setTimeout(go, 800);
+    v.currentTime = 0; v.addEventListener("ended", () => setTimeout(go, 380), { once: true });
+    setTimeout(() => v.play().then(() => v.classList.add("is-on")).catch(go), 260);
+  };
+  $(".card__pic", card).addEventListener("click", open); link.addEventListener("click", open);
+});
+/* coming back with the browser's own button: put everything to sleep again */
+addEventListener("pageshow", (e) => { if (e.persisted) location.reload(); });
+
 /* the film player, with small controls of our own */
 const box = $("#cinema");
 if (box) {
@@ -297,11 +306,16 @@ if (order) {
   $("#copy").onclick = async (e) => { try { await navigator.clipboard.writeText(text); e.target.textContent = "Copied"; } catch { e.target.textContent = "Couldn't copy. Select the text above."; } setTimeout(() => (e.target.textContent = "Copy the ticket"), 2200); };
 }
 
-/* the cursor: your own arrow stays, a ring follows it. Buttons pull it in, work turns it into a label. */
+/* everything that changes colour changes together */
+const together = () => document.getAnimations().forEach((a) => { if (/^live/.test(a.animationName || "")) a.startTime = 0; });
+together(); addEventListener("load", together);
+
+/* the cursor: an arrow in the live colour, a ring follows it. Buttons pull it in, work turns it into a label. */
 if (mouse && !calm) {
   const cur = document.createElement("div"); cur.className = "cur"; cur.setAttribute("aria-hidden", "true"); cur.innerHTML = '<b class="cur__ring"><span></span></b>';
   const dots = [0, 1, 2, 3].map((i) => { const d = document.createElement("div"); d.className = "dot"; d.setAttribute("aria-hidden", "true"); return { el: d, x: 0, y: 0 }; });
-  document.body.append(...dots.map((d) => d.el), cur);
+  const arr = document.createElement("div"); arr.className = "arr"; arr.setAttribute("aria-hidden", "true"); arr.innerHTML = '<svg viewBox="0 0 22 27" width="22" height="27"><path d="M2 2v20.5l5.6-5 3.5 7.6 3.9-1.8-3.4-7.4h7.6z"/></svg>';
+  const all = [...dots.map((d) => d.el), cur, arr]; let home = document.body; home.append(...all); together();
   const say = $("span", cur); let mx = 0, my = 0, x = 0, y = 0, on = 0, hold = null, last = 0;
   const frame = (t) => {
     const dt = Math.min(3, (t - last) / 16.7 || 1); last = t;
@@ -317,7 +331,10 @@ if (mouse && !calm) {
     const lab = el?.closest?.("[data-label]"), btn = lab ? null : el?.closest?.(".btn, .filters button, .ctl__b");
     hold = btn; cur.classList.toggle("is-pull", !!btn); cur.classList.toggle("is-say", !!lab); if (lab) say.textContent = lab.dataset.label;
   };
-  addEventListener("pointermove", (e) => { if (e.pointerType !== "mouse") return; if (!cur.classList.contains("is-on")) { x = mx = e.clientX; y = my = e.clientY; dots.forEach((d) => { d.x = x; d.y = y; }); cur.classList.add("is-on"); } mx = e.clientX; my = e.clientY; look(e.target); if (!on) { last = performance.now(); on = requestAnimationFrame(frame); } }, { passive: true });
+  /* an open dialog sits above everything, so the cursor moves into it */
+  const move = (to) => { if (to !== home) { home = to; home.append(...all); together(); } };
+  addEventListener("pointermove", (e) => { if (e.pointerType !== "mouse") return; move(document.querySelector("dialog[open]") || document.body); root.classList.add("has-arr"); arr.classList.toggle("is-on", !e.target.closest?.("input[type=text], textarea, input[type=range]")); arr.style.transform = `translate3d(${e.clientX}px,${e.clientY}px,0)`; if (!cur.classList.contains("is-on")) { x = mx = e.clientX; y = my = e.clientY; dots.forEach((d) => { d.x = x; d.y = y; }); cur.classList.add("is-on"); } mx = e.clientX; my = e.clientY; look(e.target); if (!on) { last = performance.now(); on = requestAnimationFrame(frame); } }, { passive: true });
   addEventListener("scroll", () => { if (cur.classList.contains("is-on")) look(document.elementFromPoint(mx, my)); }, { passive: true });
-  root.addEventListener("pointerleave", () => cur.classList.remove("is-on"));
+  root.addEventListener("pointerleave", () => { cur.classList.remove("is-on"); arr.classList.remove("is-on"); });
+  document.addEventListener("close", () => move(document.body), true);
 }
