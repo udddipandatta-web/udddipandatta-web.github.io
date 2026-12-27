@@ -42,7 +42,7 @@ document.addEventListener("click", (e) => {
 const nav = $("#nav"), menu = $("#menu");
 addEventListener("scroll", () => nav.classList.toggle("is-off", scrollY > 8), { passive: true });
 const heroCta = $("#heroCta");
-if (heroCta) { document.body.classList.add("js-cta"); new IntersectionObserver(([e]) => document.body.classList.toggle("js-cta", e.isIntersecting), { rootMargin: "-60px 0px 0px" }).observe(heroCta); }
+if (heroCta) new IntersectionObserver(([e]) => document.body.classList.toggle("cta-out", !e.isIntersecting), { rootMargin: "-60px 0px 0px" }).observe(heroCta);
 $("#menuBtn").onclick = () => { menu.showModal(); lenis?.stop(); };
 $("#menuX").onclick = () => menu.close();
 menu.addEventListener("close", () => lenis?.start());
@@ -51,6 +51,9 @@ menu.addEventListener("close", () => lenis?.start());
 const once = (els, opt, fn) => { const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); fn(e.target); } }), opt); els.forEach((el) => el && io.observe(el)); };
 once($$(".mask:not(.mask--load)"), { rootMargin: "0px 0px -8% 0px" }, (el) => el.classList.add("is-in"));
 once([$("#row"), $("#track")], { rootMargin: "0px 0px -22% 0px" }, (el) => el.classList.add("is-in"));
+
+/* poster pictures wait until they are nearly on screen */
+once($$("video[data-poster]"), { rootMargin: "1100px 0px" }, (v) => (v.poster = ((calm || slow) && v.dataset.end) || v.dataset.poster));
 
 /* looping film clips: fetched and played only while on screen */
 let paused = calm || slow;
@@ -70,7 +73,7 @@ const src = (v) => (small && v.dataset.small) || v.dataset.src;
 const ready = (v) => new Promise((ok, no) => { if (v.readyState > 3) return ok(); v.addEventListener("canplaythrough", ok, { once: true }); v.addEventListener("error", no, { once: true }); v.preload = "auto"; if (!v.src) v.src = src(v); v.load(); });
 /* the cloche and the steel mark play once, then hold their last frame */
 $$("video[data-once]").forEach((v) => {
-  if (calm || slow) { if (v.dataset.end) v.poster = v.dataset.end; return; }
+  if (calm || slow) return;
   once([v], { rootMargin: "900px 0px" }, () => { const got = ready(v); once([v], { threshold: 0.55 }, () => got.then(() => v.play()).catch(() => {})); });
   if (mouse) v.addEventListener("click", () => { if (v.ended) { v.currentTime = 0; v.play(); } });
 });

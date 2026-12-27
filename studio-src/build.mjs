@@ -71,7 +71,7 @@ const header = (home) => { const h = home ? "" : LINKS || "../../"; return `<a c
 </dialog>`; };
 
 const footer = (r, home) => { const h = home ? "" : LINKS || r, l = LINKS || r; return `<footer class="foot">
-  <div class="foot__steel"><video data-once data-src="${r}studio/art/ft.mp4" data-small="${r}studio/art/ft-m.mp4" poster="${r}studio/art/ft.webp" width="1440" height="660" muted playsinline preload="none" aria-label="The Finely Tossed mark in brushed steel, with a coral and a green slash"></video></div>
+  <div class="foot__steel"><noscript><img src="${r}studio/art/ft.webp" alt="The Finely Tossed mark in brushed steel, with a coral and a green slash" /></noscript><video data-once data-src="${r}studio/art/ft.mp4" data-small="${r}studio/art/ft-m.mp4" data-poster="${r}studio/art/ft.webp" width="1440" height="660" muted playsinline preload="none" aria-label="The Finely Tossed mark in brushed steel, with a coral and a green slash"></video></div>
   <div class="foot__row">
     <p class="foot__name">Finely Tossed<br /><span>App studio, India, since 2019</span></p>
     <ul>
@@ -97,7 +97,7 @@ const person = { "@type": "Person", "@id": SITE + "#founder", name: "Uddipan Dat
 
 const A = "studio/media/";
 const film = (p, r = "") => `data-film="${r}${A}${p.film}" data-poster="${r}${A}${p.poster}" data-title="${esc(p.name)}"${p.note ? ` data-note="${esc(p.note)}"` : ""}${p.sound ? "" : " data-mute"}`;
-const loop = (p, r, alt) => `<video class="loop" data-src="${r}${A}${p.loop}" poster="${r}${A}${p.poster}" muted loop playsinline preload="none" aria-label="${esc(alt)}"></video>`;
+const loop = (p, r, alt) => `<noscript><img src="${r}${A}${p.poster}" alt="${esc(alt)}" /></noscript><video class="loop" data-src="${r}${A}${p.loop}" data-poster="${r}${A}${p.poster}" muted loop playsinline preload="none" aria-label="${esc(alt)}"></video>`;
 const set = (p, r, sizes, extra = 'loading="lazy"', alt = "") => p.key === "trilogy" ? `<img src="${r}${A}trilogy.webp" alt="${esc(alt)}" width="1440" height="810" ${extra} decoding="async" />` : `<img src="${r}${A}${p.key}-set.webp" srcset="${r}${A}${p.key}-set-720.webp 720w, ${r}${A}${p.key}-set.webp 1440w" sizes="${sizes}" alt="${esc(alt)}" width="1440" height="960" ${extra} decoding="async" />`;
 
 const card = (p) => `<li class="card" data-k="${p.key}" data-cats="${p.cats.join(" ")}">
@@ -190,7 +190,7 @@ ${header(true)}
   <div class="work__top"><div class="wrap">
     <div class="work__say"><h2 id="work-h">Nine things we built, all of them live. Open any one and use it.</h2>
     <p>The tenth is a concept film. That one you can only watch.</p></div>
-    <div class="lid" id="lid"><video data-once data-src="studio/art/cloche.mp4" data-small="studio/art/cloche-m.mp4" data-end="studio/art/cloche-open.webp" poster="studio/art/cloche.webp" width="1200" height="750" muted playsinline preload="none" aria-label="A steel cloche opens from one side. Under it, on a steel tray, are the ten things from the pan."></video></div>
+    <div class="lid" id="lid"><noscript><img src="studio/art/cloche.webp" alt="A steel cloche opens from one side. Under it, on a steel tray, are the ten things from the pan." /></noscript><video data-once data-src="studio/art/cloche.mp4" data-small="studio/art/cloche-m.mp4" data-end="studio/art/cloche-open.webp" data-poster="studio/art/cloche.webp" width="1200" height="750" muted playsinline preload="none" aria-label="A steel cloche opens from one side. Under it, on a steel tray, are the ten things from the pan."></video></div>
     <div class="filters" role="group" aria-label="Filter the work">
       ${filters.map(([k, t], i) => `<button type="button" data-f="${k}" aria-pressed="${!i}">${t} <span>${k === "all" ? projects.length : projects.filter((p) => p.cats.includes(k)).length}</span></button>`).join("")}
     </div>
@@ -221,7 +221,7 @@ ${projects.map(card).join("\n")}
         <p>It's why we keep building for kitchens and dining rooms. He works in English, Hindi and Bengali.</p>
         <p class="founder__links"><a class="lnk" href="https://cooks.finelytossed.com" target="_blank" rel="noopener">See his cooking</a><a class="lnk" href="${LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a></p>
       </div>
-      <video class="loop founder__dough" data-src="${A}dough.mp4" poster="${A}dough.webp" muted loop playsinline preload="none" aria-label="Uddipan tossing pizza dough in front of a copper oven, no sound"></video>
+      <noscript><img src="${A}dough.webp" alt="Uddipan tossing pizza dough in front of a copper oven, no sound" class="founder__dough" /></noscript><video class="loop founder__dough" data-src="${A}dough.mp4" data-poster="${A}dough.webp" muted loop playsinline preload="none" aria-label="Uddipan tossing pizza dough in front of a copper oven, no sound"></video>
     </div>
     <ol class="years">
       <li><b class="mono">2019</b><h3>A kitchen, and a name from it</h3><p>Finely Tossed begins as a culinary brand.</p></li>
