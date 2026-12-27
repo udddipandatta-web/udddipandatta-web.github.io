@@ -105,7 +105,7 @@ const measureHero = () => (heroEnd = Math.max(8, hero ? hero.offsetHeight - inne
 measureHero(); addEventListener("resize", measureHero);
 let low; const solid = () => { const v = scrollY > heroEnd; if (v !== low) nav.classList.toggle("is-solid", (low = v)); };
 addEventListener("scroll", solid, { passive: true }); solid();
-$("#menuBtn").onclick = () => { menu.showModal(); lenis?.stop(); };
+$("#menuBtn").onclick = () => { menu.showModal(); menu.focus({ preventScroll: true }); lenis?.stop(); }; /* the menu itself is in focus, so nothing in it opens with a ring around it */
 $("#menuX").onclick = () => shut(menu, 380);
 menu.addEventListener("cancel", (e) => { if (!calm) { e.preventDefault(); shut(menu, 380); } });
 menu.addEventListener("close", () => lenis?.start());
@@ -418,10 +418,10 @@ if (order) {
   $("#copy").onclick = async (e) => { try { await navigator.clipboard.writeText(text); e.target.textContent = "Copied"; } catch { e.target.textContent = "Couldn't copy. Select the text above."; } setTimeout(() => (e.target.textContent = "Copy the ticket"), 2200); };
 }
 
-/* THE CORD. A rope with weight: pull it down, let go, and the whole site changes from night to daylight. Pull again to go back.
+/* THE CORD. A rope with weight: pull it down, let go, and the whole site changes from daylight to night. Pull again to go back.
    The rope is a chain of points, drawn with a picture of real three-strand cotton. It moves only when something moves it. */
 const meta = $('meta[name="theme-color"]');
-const remember = (v) => { try { v ? localStorage.setItem("light", "1") : localStorage.removeItem("light"); } catch {} };
+const remember = (v) => { try { v ? localStorage.removeItem("dark") : localStorage.setItem("dark", "1"); } catch {} };
 const paint = (light) => { if (light) root.dataset.theme = "light"; else delete root.dataset.theme; meta.content = light ? "#e4dac6" : "#0d0b0a"; knob.setAttribute("aria-checked", light); tell(); };
 const near = (fn, ms) => Promise.race([Promise.all(fn), new Promise((ok) => setTimeout(ok, ms))]).catch(() => {});
 /* the other side's pictures, for what is on screen now, are fetched as soon as a hand reaches for the cord */
@@ -518,8 +518,8 @@ paint(themed());
   draw();
 }
 /* another tab, or a page kept in memory, may have pulled the cord meanwhile */
-const agree = () => { let v = themed(); try { v = !!localStorage.getItem("light"); } catch {} if (v !== themed()) { paint(v); swaps.forEach((f) => f()); } };
-addEventListener("storage", (e) => { if (e.key === "light") agree(); }); addEventListener("pageshow", (e) => { if (e.persisted) agree(); });
+const agree = () => { let v = themed(); try { v = !localStorage.getItem("dark"); } catch {} if (v !== themed()) { paint(v); swaps.forEach((f) => f()); } };
+addEventListener("storage", (e) => { if (e.key === "dark") agree(); }); addEventListener("pageshow", (e) => { if (e.persisted) agree(); });
 
 /* everything that changes colour changes together: one step every second and a half, and no work in between */
 const born = -parseFloat(root.style.getPropertyValue("--clock")) || 0;

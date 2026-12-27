@@ -25,12 +25,13 @@ const secs = (n) => (n > 59 ? `${Math.floor(n / 60)}:${String(n % 60).padStart(2
 const logo = (light) => `<svg class="mark" viewBox="185 380 710 320" aria-hidden="true"><path fill="${light ? "currentColor" : "#131215"}" d="M266.954 385H673.198L639.683 443.867H543.819L481.202 695H422.304L484.919 443.867H311.318L294.298 512.133H396.591L369.52 571H279.619L248.702 695H189.817Z"/><path fill="#ff5d37" d="M722.799 385H781.698L605.205 695H546.307Z"/><path fill="#087c55" d="M831.299 385H890.198L713.705 695H654.806Z"/></svg>`;
 const icon = { play: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15L20 12z"/></svg>`, pause: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg>` };
 
+/* daylight is how the site opens; only someone who pulled the rope to the dark gets the dark again */
 /* the colour is a clock: every page and every visit joins it where it is */
-const early = `document.documentElement.classList.add("js");try{if(localStorage.getItem("light"))document.documentElement.dataset.theme="light"}catch(e){}document.documentElement.style.setProperty("--clock",-(Date.now()%180000)+"ms");addEventListener("pagereveal",function(e){var n=self.navigation&&navigation.activation,h=document.documentElement;if(!e.viewTransition||!n||!n.from||!n.from.url)return;var w=function(u){return/\\/work\\//.test(u)},b=n.navigationType==="traverse"?n.entry.index<n.from.index:w(n.from.url)&&!w(n.entry.url);h.dataset.go=b?"back":"on";setTimeout(function(){delete h.dataset.go},1300)})`;
+const early = `document.documentElement.classList.add("js");try{if(localStorage.getItem("dark"))delete document.documentElement.dataset.theme}catch(e){}document.documentElement.style.setProperty("--clock",-(Date.now()%180000)+"ms");addEventListener("pagereveal",function(e){var n=self.navigation&&navigation.activation,h=document.documentElement;if(!e.viewTransition||!n||!n.from||!n.from.url)return;var w=function(u){return/\\/work\\//.test(u)},b=n.navigationType==="traverse"?n.entry.index<n.from.index:w(n.from.url)&&!w(n.entry.url);h.dataset.go=b?"back":"on";setTimeout(function(){delete h.dataset.go},1300)})`;
 const csp = `default-src 'self'; script-src 'self' 'sha256-${createHash("sha256").update(early).digest("base64")}'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests`;
 
 const head = ({ title, desc, path, r, ld, search, og = "home", ogAlt = "A steel pan tossing a chat bubble, a QR card, a coin and a book, beside the words We build the software a business actually opens every day", index = true, pre = "" }) => `<!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -50,7 +51,7 @@ const head = ({ title, desc, path, r, ld, search, og = "home", ogAlt = "A steel 
 <meta property="og:image:height" content="630" />
 <meta property="og:image:alt" content="${esc(ogAlt)}" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="theme-color" content="#0d0b0a" />
+<meta name="theme-color" content="#e4dac6" />
 <link rel="icon" href="${r}favicon.svg" type="image/svg+xml" />
 ${pre}${index ? "" : '<meta name="robots" content="noindex" />\n'}<link rel="stylesheet" href="${r}studio/site.css" />
 <script>${early}</script>
@@ -58,24 +59,24 @@ ${pre}${index ? "" : '<meta name="robots" content="noindex" />\n'}<link rel="sty
 </head>`;
 
 // the same pan from above, behind a project's title. Its handle goes right, then left, down the page.
-const hob = (r, cls = "", lazy = true) => `<span class="hob${cls}" aria-hidden="true">${["", "-l"].map((l) => `<img class="t-${l ? "l" : "d"}" src="${r}studio/art/hob${l}.webp" srcset="${r}studio/art/hob${l}-800.webp 800w, ${r}studio/art/hob${l}.webp 1500w" sizes="(max-width: 860px) 150vw, 62vw" alt="" width="1500" height="1905" ${lazy || l ? 'loading="lazy" ' : ""}decoding="async" />`).join("")}</span>`;
+const hob = (r, cls = "", lazy = true) => `<span class="hob${cls}" aria-hidden="true">${["", "-l"].map((l) => `<img class="t-${l ? "l" : "d"}" src="${r}studio/art/hob${l}.webp" srcset="${r}studio/art/hob${l}-800.webp 800w, ${r}studio/art/hob${l}.webp 1500w" sizes="(max-width: 860px) 150vw, 62vw" alt="" width="1500" height="1905" ${lazy || !l ? 'loading="lazy" ' : ""}decoding="async" />`).join("")}</span>`;
 const sections = [["films", "Films"], ["services", "Services"], ["work", "Work"], ["process", "Process"], ["founder", "Founder"], ["contact", "Contact"]];
 const header = (home, back = "#work") => { const h = home ? "" : LINKS || "../../"; return `<a class="skip" href="#main">Skip to the content</a>
 <header class="nav" id="nav">
   ${home ? "" : `<a class="back" href="${h}${back}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7M8 12h12"/></svg>Back</a>`}
   <a class="nav__home" href="${home ? "#top" : h}" aria-label="Finely Tossed, home">${logo(true)}<span>Finely Tossed</span></a>
   <nav class="nav__links" aria-label="Sections">${sections.slice(0, 5).map(([id, t]) => `<a href="${h}#${id}">${t}</a>`).join("")}</nav>
-  <a class="btn btn--cu nav__cta" href="${h}#contact">Start a project</a>
+  <a class="nav__cta" href="${h}#contact">Start a project</a>
   <button class="nav__menu" id="menuBtn" type="button" aria-haspopup="dialog" aria-controls="menu"><i aria-hidden="true"></i>Menu</button>
 </header>
-<dialog class="over" id="menu" aria-label="Menu">
+<dialog class="over" id="menu" aria-label="Menu" tabindex="-1">
   <div class="over__bar"><a class="nav__home" href="${home ? "#top" : h}" aria-label="Finely Tossed, home">${logo(true)}<span>Finely Tossed</span></a><button class="nav__menu nav__menu--x" id="menuX" type="button">Close</button></div>
   <nav aria-label="Main"><ol>${sections.map(([id, t]) => `<li><a href="${h}#${id}">${t}</a></li>`).join("")}</ol></nav>
   <p class="over__foot"><a class="lnk" href="${mail(EMAIL)}">${EMAIL}</a><a class="lnk" href="${IG}" target="_blank" rel="noopener">@finely_tossed</a></p>
 </dialog>`; };
 
 const footer = (r, home) => { const h = home ? "" : LINKS || r, l = LINKS || r; return `<footer class="foot">
-  <div class="foot__steel" id="steel"><noscript><img src="${r}studio/art/ft.webp" alt="The Finely Tossed mark in brushed steel, with a coral and a green slash" /></noscript><video id="ftA" data-lit data-src="${r}studio/art/ft.mp4" data-small="${r}studio/art/ft-m.mp4" data-poster="${r}studio/art/ft.webp" width="1296" height="594" muted playsinline preload="none" aria-label="The Finely Tossed mark in brushed steel, with a coral and a green slash, makes a slow full turn, rests facing you while steam rises around it, and turns again"></video><video id="ftB" data-lit data-src="${r}studio/art/ft-steam.mp4" data-small="${r}studio/art/ft-steam-m.mp4" width="1296" height="594" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></div>
+  <div class="foot__steel" id="steel"><noscript><img src="${r}studio/art/ft-l.webp" alt="The Finely Tossed mark in brushed steel, with a coral and a green slash" /></noscript><video id="ftA" data-lit data-src="${r}studio/art/ft.mp4" data-small="${r}studio/art/ft-m.mp4" data-poster="${r}studio/art/ft.webp" width="1296" height="594" muted playsinline preload="none" aria-label="The Finely Tossed mark in brushed steel, with a coral and a green slash, makes a slow full turn, rests facing you while steam rises around it, and turns again"></video><video id="ftB" data-lit data-src="${r}studio/art/ft-steam.mp4" data-small="${r}studio/art/ft-steam-m.mp4" width="1296" height="594" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></div>
   <p class="word word--foot" aria-hidden="true"><span class="word__l">Finely</span> <span class="word__l">Tossed<i>.</i></span></p>
   <div class="foot__row">
     <p class="foot__name">Finely Tossed<br /><span>App studio, India, since 2019</span></p>
@@ -105,7 +106,7 @@ const film = (p, r = "") => `data-film="${r}${A}${p.film}" data-poster="${r}${A}
 const loop = (p, r, alt) => `<noscript><img src="${r}${A}${p.poster}" alt="${esc(alt)}" /></noscript><video class="loop" data-src="${r}${A}${p.loop}" data-poster="${r}${A}${p.poster}" muted loop playsinline preload="none" aria-label="${esc(alt)}"></video>`;
 const set = (p, r, sizes, extra = 'loading="lazy"', alt = "") => p.key === "trilogy" ? `<img src="${r}${A}trilogy.webp" alt="${esc(alt)}" width="1440" height="810" ${extra} decoding="async" />` : scene(p.key, r, sizes, extra, alt);
 // every scene was photographed twice, at night and by day on beige paper. The page shows the one that matches the light.
-const shot = (f, r, sizes, extra, alt, side) => `<img class="t-${side ? "l" : "d"}" ${f[0] === "o" ? `src="${r}${A}${f}${side}.webp"` : `src="${r}${A}${f}${side}.webp" srcset="${r}${A}${f}${side}-960.webp 960w, ${r}${A}${f}${side}.webp 1920w" sizes="${sizes}"`} alt="${esc(alt)}" width="${f[0] === "o" ? 1280 : 1920}" height="${f[0] === "o" ? 720 : 1080}" ${side ? 'loading="lazy"' : extra} decoding="async" />`;
+const shot = (f, r, sizes, extra, alt, side) => `<img class="t-${side ? "l" : "d"}" ${f[0] === "o" ? `src="${r}${A}${f}${side}.webp"` : `src="${r}${A}${f}${side}.webp" srcset="${r}${A}${f}${side}-960.webp 960w, ${r}${A}${f}${side}.webp 1920w" sizes="${sizes}"`} alt="${esc(alt)}" width="${f[0] === "o" ? 1280 : 1920}" height="${f[0] === "o" ? 720 : 1080}" ${side ? extra : 'loading="lazy"'} decoding="async" />`;
 const scene = (k, r, sizes, extra = 'loading="lazy"', alt = "") => ["", "-l"].map((side) => shot((r && CLIP.includes(k) ? "o-" : "s-") + k, r, sizes, extra, alt, side)).join("");
 
 // every project gets a screen of its own
@@ -134,7 +135,7 @@ const filters = [["all", "All"], ["hospitality", "Hospitality"], ["business", "B
 const films = projects.filter((p) => p.film);
 const obj = (k, r = "") => `<span class="obj"><img class="obj__s" src="${r}studio/shelf/${k}-s.webp" alt="" width="400" height="400" loading="lazy" decoding="async" /><span class="obj__o" data-turn="${r}studio/shelf/${k}-turn.webp"><img src="${r}studio/shelf/${k}.webp" alt="" width="400" height="400" loading="lazy" decoding="async" /></span></span>`;
 
-const home = `${head({ title: "Finely Tossed: app studio in India. Apps, websites, launch films", desc: "Finely Tossed is an app studio in India. We design and build apps, websites, WhatsApp automations, launch films and games for people who would rather be running their business.", path: "", r: "", search: "Website of an app studio. A steel frying pan on wet black stone keeps tossing a chat bubble, a QR card, a coin, a phone, a book, a painting and a game controller, and catching them again. A shelf of the same objects, films, a menu of services in four courses, nine live projects, the process as kitchen tickets, the founder's story and a contact form that prints a ticket.", pre: `<link rel="preload" as="image" href="studio/art/hero.webp" imagesrcset="studio/art/hero-1120.webp 1120w, studio/art/hero.webp 2240w" imagesizes="(max-width: 860px) 200vw, 100vw" media="(prefers-reduced-motion: no-preference)" fetchpriority="high" />\n`, ld: { "@context": "https://schema.org", "@graph": [org, person, { "@type": "WebSite", "@id": SITE + "#site", url: SITE, name: "Finely Tossed", publisher: { "@id": SITE + "#studio" } }] } })}
+const home = `${head({ title: "Finely Tossed: app studio in India. Apps, websites, launch films", desc: "Finely Tossed is an app studio in India. We design and build apps, websites, WhatsApp automations, launch films and games for people who would rather be running their business.", path: "", r: "", search: "Website of an app studio. A steel frying pan on warm beige paper keeps tossing a chat bubble, a QR card, a coin, a phone, a book, a painting and a game controller, and catching them again. A shelf of the same objects, films, a menu of services in four courses, nine live projects, the process as kitchen tickets, the founder's story and a contact form that prints a ticket.", pre: `<link rel="preload" as="image" href="studio/art/hero-l.webp" imagesrcset="studio/art/hero-l-1120.webp 1120w, studio/art/hero-l.webp 2240w" imagesizes="(max-width: 860px) 200vw, 100vw" media="(prefers-reduced-motion: no-preference)" fetchpriority="high" />\n`, ld: { "@context": "https://schema.org", "@graph": [org, person, { "@type": "WebSite", "@id": SITE + "#site", url: SITE, name: "Finely Tossed", publisher: { "@id": SITE + "#studio" } }] } })}
 <body class="home" id="top">
 ${header(true)}
 <main id="main">
@@ -144,11 +145,11 @@ ${header(true)}
     <div class="film0" id="pan">
       <picture class="t-d">
         <source media="(prefers-reduced-motion: reduce)" srcset="studio/art/hero-air-1120.webp 1120w, studio/art/hero-air.webp 2240w" sizes="(max-width: 860px) 200vw, 100vw" />
-        <img src="studio/art/hero.webp" srcset="studio/art/hero-1120.webp 1120w, studio/art/hero.webp 2240w" sizes="(max-width: 860px) 200vw, 100vw" alt="A brushed steel frying pan on black stone, tossing eleven things: a green chat bubble, a QR card, an open book, a framed painting, a rupee coin, a box of screenshots, scissors, a red menu, a game controller, a phone and a small cloche, with salt, chilli and basil." width="2240" height="1260" fetchpriority="high" />
+        <img src="studio/art/hero.webp" srcset="studio/art/hero-1120.webp 1120w, studio/art/hero.webp 2240w" sizes="(max-width: 860px) 200vw, 100vw" alt="A brushed steel frying pan on black stone, tossing eleven things: a green chat bubble, a QR card, an open book, a framed painting, a rupee coin, a box of screenshots, scissors, a red menu, a game controller, a phone and a small cloche, with salt, chilli and basil." width="2240" height="1260" loading="lazy" />
       </picture>
       <picture class="t-l">
         <source media="(prefers-reduced-motion: reduce)" srcset="studio/art/hero-air-l-1120.webp 1120w, studio/art/hero-air-l.webp 2240w" sizes="(max-width: 860px) 200vw, 100vw" />
-        <img src="studio/art/hero-l.webp" srcset="studio/art/hero-l-1120.webp 1120w, studio/art/hero-l.webp 2240w" sizes="(max-width: 860px) 200vw, 100vw" alt="A brushed steel frying pan in daylight on beige paper, tossing eleven things: a green chat bubble, a QR card, an open book, a framed painting, a rupee coin, a box of screenshots, scissors, a red menu, a game controller, a phone and a small cloche." width="2240" height="1260" loading="lazy" />
+        <img src="studio/art/hero-l.webp" srcset="studio/art/hero-l-1120.webp 1120w, studio/art/hero-l.webp 2240w" sizes="(max-width: 860px) 200vw, 100vw" alt="A brushed steel frying pan in daylight on beige paper, tossing eleven things: a green chat bubble, a QR card, an open book, a framed painting, a rupee coin, a box of screenshots, scissors, a red menu, a game controller, a phone and a small cloche." width="2240" height="1260" fetchpriority="high" />
       </picture>
       <video id="panA" data-lit data-src="studio/art/pan.mp4" data-small="studio/art/pan-m.mp4" width="1280" height="720" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
       <button class="film0__hit" id="panPause" type="button" data-cue="pause" aria-label="Pause the pan"></button>
@@ -213,7 +214,7 @@ ${header(true)}
 
 <section class="work" id="work" aria-labelledby="work-h">
   <div class="lift" id="lift"><div class="lift__pin">
-    <div class="lid"><noscript><img src="studio/art/cloche.webp" alt="" /></noscript><video id="lidV" data-lit data-src="studio/art/cloche.mp4" data-small="studio/art/cloche-m.mp4" data-end="studio/art/cloche-open.webp" data-poster="studio/art/cloche.webp" width="1200" height="750" muted playsinline preload="none" aria-label="A steel cloche opens from one side. Under it, on a steel tray, are the ten things from the pan."></video></div>
+    <div class="lid"><noscript><img src="studio/art/cloche-l.webp" alt="" /></noscript><video id="lidV" data-lit data-src="studio/art/cloche.mp4" data-small="studio/art/cloche-m.mp4" data-end="studio/art/cloche-open.webp" data-poster="studio/art/cloche.webp" width="1200" height="750" muted playsinline preload="none" aria-label="A steel cloche opens from one side. Under it, on a steel tray, are the ten things from the pan."></video></div>
     <div class="wrap work__say"><h2 id="work-h" class="mask">${words("Nine things we built, all of them live. Open any one and use it.")}</h2></div>
   </div></div>
   <p class="wrap work__tenth">The tenth is a concept film. That one you can only watch.</p>
