@@ -27,14 +27,14 @@ def box(w,d,h,m,loc=(0,0,0),bev=.01,rot=(0,0,0)):
 def flat(o): move(o,rot=(-math.pi/2,0,0)); return o   # lay a facing thing on the table, face up
 # ------------------------------------------------------------------ the pan
 def pan():
-    inside=steel('panin','#8f8982',.30,bmp=.07,fing=.12,tint=heat,radial=True); out=steel('panout','#b9b4ab',.27,bmp=.06,radial=True)
+    inside=steel('panin','#8f8982',.28,bmp=.10,fing=.24,tint=heat,radial=True); out=steel('panout','#b9b4ab',.26,bmp=.09,fing=.24,radial=True)
     I=[(0,.004),(.55,.0),(.76,.004),(.84,.02),(.90,.06),(1.09,.285),(1.125,.318),(1.15,.322)]; O=[(1.15,.322),(1.158,.312),(1.145,.298),(1.115,.27),(.935,.035),(.87,-.028),(.80,-.045),(0,-.045)]
     a=lathe(cat(I,6),inside,160); b=lathe(cat(O,6),out,160)
     if a.data.polygons[0].normal.z<0: a.data.flip_normals()
     if b.data.polygons[-1].normal.z>0: b.data.flip_normals()
     st=cat([(1.03,.215,.165),(1.12,.232,.15),(1.3,.262,.112),(1.6,.335,.092),(2.0,.425,.10),(2.4,.485,.125),(2.62,.50,.138),(2.74,.502,.115),(2.79,.50,.06)],7); t=.026
     def sec(x,z,w): return [(x,-w,z-t*.6),(x,-w,z+t*.8),(x,-w*.82,z+t*1.15),(x,-w*.45,z+t*.55),(x,0,z+t*.35),(x,w*.45,z+t*.55),(x,w*.82,z+t*1.15),(x,w,z+t*.8),(x,w,z-t*.6),(x,w*.5,z-t),(x,0,z-t*1.05),(x,-w*.5,z-t)]
-    h=loft([sec(*s) for s in st],steel('handle','#bdb8b0',.27,(1.5,120,40),.14,.07))
+    h=loft([sec(*s) for s in st],steel('handle','#bdb8b0',.27,(1.5,120,40),.14,.10,.26))
     hole=[(2.60+.052*math.cos(q)*1.5,.052*math.sin(q)) for q in [2*math.pi*i/28 for i in range(28)]]
     dk=newm('hole','#0d0c0b',.8); hl=grid(lambda u,v:(2.60+.085*v*math.cos(2*math.pi*u),.05*v*math.sin(2*math.pi*u),.5285),28,1,dk); rim=stroke([(0,0),(0,0)],.001,dk) if 0 else None
     r=[]

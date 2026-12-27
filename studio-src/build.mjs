@@ -49,7 +49,7 @@ const head = ({ title, desc, path, r, ld, search, og = "home", ogAlt = "A steel 
 <meta property="og:image:height" content="630" />
 <meta property="og:image:alt" content="${esc(ogAlt)}" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="theme-color" content="#131215" />
+<meta name="theme-color" content="#0d0b0a" />
 <link rel="icon" href="${r}favicon.svg" type="image/svg+xml" />
 ${pre}${index ? "" : '<meta name="robots" content="noindex" />\n'}<link rel="stylesheet" href="${r}studio/site.css" />
 <script>${early}</script>
@@ -61,7 +61,7 @@ const header = (home) => { const h = home ? "" : LINKS || "../../"; return `<a c
 <header class="nav" id="nav">
   <a class="nav__home" href="${home ? "#top" : h}" aria-label="Finely Tossed, home">${logo(true)}<span>Finely Tossed</span></a>
   <nav class="nav__links" aria-label="Sections">${sections.slice(0, 5).map(([id, t]) => `<a href="${h}#${id}">${t}</a>`).join("")}</nav>
-  <a class="btn btn--coral nav__cta" href="${h}#contact">Start a project</a>
+  <a class="btn btn--cu nav__cta" href="${h}#contact">Start a project</a>
   <button class="btn btn--line nav__menu" id="menuBtn" type="button" aria-haspopup="dialog" aria-controls="menu"><i aria-hidden="true"></i>Menu</button>
 </header>
 <dialog class="over" id="menu" aria-label="Menu">
@@ -71,7 +71,7 @@ const header = (home) => { const h = home ? "" : LINKS || "../../"; return `<a c
 </dialog>`; };
 
 const footer = (r, home) => { const h = home ? "" : LINKS || r, l = LINKS || r; return `<footer class="foot">
-  <div class="foot__steel"><noscript><img src="${r}studio/art/ft.webp" alt="The Finely Tossed mark in brushed steel, with a coral and a green slash" /></noscript><video data-once data-src="${r}studio/art/ft.mp4" data-small="${r}studio/art/ft-m.mp4" data-poster="${r}studio/art/ft.webp" width="1440" height="660" muted playsinline preload="none" aria-label="The Finely Tossed mark in brushed steel, with a coral and a green slash"></video></div>
+  <div class="foot__steel" id="steel"><noscript><img src="${r}studio/art/ft.webp" alt="The Finely Tossed mark in brushed steel, with a coral and a green slash" /></noscript><video id="ftA" data-src="${r}studio/art/ft.mp4" data-small="${r}studio/art/ft-m.mp4" data-poster="${r}studio/art/ft.webp" width="1296" height="594" muted playsinline preload="none" aria-label="The Finely Tossed mark in brushed steel, with a coral and a green slash, makes one slow turn and stops facing you while steam rises around it"></video><video id="ftB" data-src="${r}studio/art/ft-steam.mp4" data-small="${r}studio/art/ft-steam-m.mp4" width="1296" height="594" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></div>
   <p class="word word--foot" aria-hidden="true"><span class="word__l">Finely</span> <span class="word__l">Tossed<i>.</i></span></p>
   <div class="foot__row">
     <p class="foot__name">Finely Tossed<br /><span>App studio, India, since 2019</span></p>
@@ -109,7 +109,7 @@ const card = (p) => `<li class="card" data-k="${p.key}" data-cats="${p.cats.join
     <span class="tag tag--${p.tag.split(" ")[0].toLowerCase()}">${p.tag}</span>
     <h3><a href="${LINKS}work/${p.slug}/">${esc(p.short || p.name)}</a></h3>
     <p>${esc(p.line)}${p.note ? ` <strong>${esc(p.note)}</strong>` : ""}</p>
-    <p class="card__go">${p.live ? `<a class="btn btn--coral" href="${p.live}" target="_blank" rel="noopener">Open it<span class="sr">, ${esc(p.name)}</span></a>` : `<button class="btn btn--coral" type="button" ${film(p)}>Watch with sound</button>`}<a class="btn btn--line" href="${LINKS}work/${p.slug}/">How we made it<span class="sr">, ${esc(p.name)}</span></a></p>
+    <p class="card__go">${p.live ? `<a class="btn btn--cu" href="${p.live}" target="_blank" rel="noopener">Open it<span class="sr">, ${esc(p.name)}</span></a>` : `<button class="btn btn--cu" type="button" ${film(p)}>Watch with sound</button>`}<a class="btn btn--line" href="${LINKS}work/${p.slug}/">How we made it<span class="sr">, ${esc(p.name)}</span></a></p>
     ${p.live ? `<p class="card__more"><a class="lnk" href="${p.live}" target="_blank" rel="noopener">${p.live.replace("https://", "")}</a>${p.film ? `<button class="lnk" type="button" ${film(p)}>Watch the film, ${secs(p.secs)}<span class="sr">, ${esc(p.name)}</span></button>` : ""}</p>` : ""}
   </div>
 </li>`;
@@ -126,26 +126,29 @@ const filters = [["all", "All"], ["hospitality", "Hospitality"], ["business", "B
 const films = projects.filter((p) => p.film);
 const obj = (k, r = "") => `<span class="obj"><img class="obj__s" src="${r}studio/shelf/${k}-s.webp" alt="" width="400" height="400" loading="lazy" decoding="async" /><span class="obj__o" data-turn="${r}studio/shelf/${k}-turn.webp"><img src="${r}studio/shelf/${k}.webp" alt="" width="400" height="400" loading="lazy" decoding="async" /></span></span>`;
 
-const home = `${head({ title: "Finely Tossed: app studio in India. Apps, websites, launch films", desc: "Finely Tossed is an app studio in India. We design and build apps, websites, WhatsApp automations, launch films and games for people who would rather be running their business.", path: "", r: "", search: "Website of an app studio. A steel frying pan on wet black stone tosses a chat pin, a QR card, a coin, a book, a painting and a game controller, and catches them as you scroll. A shelf of the same objects, films, a menu of services in four courses, nine live projects, the process as kitchen tickets, the founder's story and a contact form that prints a ticket.", pre: `<link rel="preload" as="image" href="studio/art/hero.webp" imagesrcset="studio/art/hero-1120.webp 1120w, studio/art/hero.webp 2240w" imagesizes="(max-width: 860px) 200vw, 100vw" fetchpriority="high" />\n`, ld: { "@context": "https://schema.org", "@graph": [org, person, { "@type": "WebSite", "@id": SITE + "#site", url: SITE, name: "Finely Tossed", publisher: { "@id": SITE + "#studio" } }] } })}
+const home = `${head({ title: "Finely Tossed: app studio in India. Apps, websites, launch films", desc: "Finely Tossed is an app studio in India. We design and build apps, websites, WhatsApp automations, launch films and games for people who would rather be running their business.", path: "", r: "", search: "Website of an app studio. A steel frying pan on wet black stone keeps tossing a chat bubble, a QR card, a coin, a phone, a book, a painting and a game controller, and catching them again. A shelf of the same objects, films, a menu of services in four courses, nine live projects, the process as kitchen tickets, the founder's story and a contact form that prints a ticket.", pre: `<link rel="preload" as="image" href="studio/art/hero.webp" imagesrcset="studio/art/hero-1120.webp 1120w, studio/art/hero.webp 2240w" imagesizes="(max-width: 860px) 200vw, 100vw" media="(prefers-reduced-motion: no-preference)" fetchpriority="high" />\n`, ld: { "@context": "https://schema.org", "@graph": [org, person, { "@type": "WebSite", "@id": SITE + "#site", url: SITE, name: "Finely Tossed", publisher: { "@id": SITE + "#studio" } }] } })}
 <body class="home" id="top">
 ${header(true)}
 <main id="main">
 
 <section class="hero" id="hero" aria-labelledby="h1">
   <div class="stage">
-    <div class="film0" id="pan">
-      <img class="film0__still" src="studio/art/hero.webp" srcset="studio/art/hero-1120.webp 1120w, studio/art/hero.webp 2240w" sizes="(max-width: 860px) 200vw, 100vw" alt="A steel frying pan on wet black stone, mid-toss. In the air above it: a green chat pin, a QR card, an open book, a framed painting, a rupee coin, a box of screenshots, scissors, a red menu, a game controller and a small cloche, with salt, chilli and basil leaves." width="2240" height="1260" fetchpriority="high" />
-      <video id="panV" data-src="studio/art/hero.mp4" data-small="studio/art/hero-m.mp4" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-      <img class="film0__end" id="panEnd" data-src="studio/art/hero-end.webp" alt="" width="2240" height="1260" />
+    <div class="film0" id="pan" data-label="Toss">
+      <picture>
+        <source media="(prefers-reduced-motion: reduce)" srcset="studio/art/hero-air-1120.webp 1120w, studio/art/hero-air.webp 2240w" sizes="(max-width: 860px) 200vw, 100vw" />
+        <img src="studio/art/hero.webp" srcset="studio/art/hero-1120.webp 1120w, studio/art/hero.webp 2240w" sizes="(max-width: 860px) 200vw, 100vw" alt="A brushed steel frying pan on black stone, tossing eleven things: a green chat bubble, a QR card, an open book, a framed painting, a rupee coin, a box of screenshots, scissors, a red menu, a game controller, a phone and a small cloche, with salt, chilli and basil." width="2240" height="1260" fetchpriority="high" />
+      </picture>
+      <video id="panA" data-src="studio/art/pan.mp4" data-small="studio/art/pan-m.mp4" width="1280" height="720" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+      <video id="panB" data-src="studio/art/pan-big.mp4" data-small="studio/art/pan-big-m.mp4" width="1280" height="720" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
     </div>
     <div class="hero__txt" id="heroTxt">
       <p class="word" id="word" role="img" aria-label="Finely Tossed"><span class="word__l" aria-hidden="true">Finely</span><span class="word__l word__l--2" aria-hidden="true">Tossed<i>.</i></span></p>
       <h1 id="h1">We build the software a business actually opens every day.</h1>
       <p class="hero__sub">We design and build apps, websites, automations, launch films and games for people who would rather be running their business than wrestling with software. The menu a guest scans, the booking page a client taps, the system that chases a missing document so a person doesn't have to.</p>
-      <div class="hero__cta"><a class="btn btn--coral" href="#work">See live work</a><a class="btn btn--line" href="${WHATSAPP ? `https://wa.me/${WHATSAPP}?text=Hello%20Finely%20Tossed` : "#contact"}">Start a project</a></div>
+      <div class="hero__cta"><a class="btn btn--cu" href="#work">See live work</a><a class="btn btn--line" href="${WHATSAPP ? `https://wa.me/${WHATSAPP}?text=Hello%20Finely%20Tossed` : "#contact"}">Start a project</a></div>
       <p class="hero__trust">App studio, India, since 2019. 9 projects live. Founder-led.</p>
     </div>
-    <button class="lnk hero__toss" id="toss" type="button">Toss it again</button>
+    <div class="hero__toss"><button class="lnk" id="panPause" type="button">Pause</button><button class="btn btn--line" id="toss" type="button">Toss the pan</button></div>
     <div class="hero__story" id="heroStory">
       <h2>The name comes from the kitchen.</h2>
       <p>Uddipan Datta, who founded the studio, is a trained chef. He designs and builds every product himself, and he still cooks.</p>
@@ -168,7 +171,7 @@ ${header(true)}
   <div class="wrap reel__txt">
     <h2 id="films-h" class="mask">${words("We make the film, too.")}</h2>
     <p>You've built something. Now somebody has to stop scrolling and understand it. We write, animate and render the film in the same studio that builds the product.</p>
-    <p class="card__go"><button class="btn btn--coral" type="button" ${film(by["godrej-trilogy"])}>Watch with sound<span class="sr">, Godrej Trilogy concept film</span></button><button class="btn btn--line" id="pause" type="button" aria-pressed="false">Pause the films</button></p>
+    <p class="card__go"><button class="btn btn--cu" type="button" ${film(by["godrej-trilogy"])}>Watch with sound<span class="sr">, Godrej Trilogy concept film</span></button><button class="btn btn--line" id="pause" type="button" aria-pressed="false">Pause the films</button></p>
     <p class="reel__note"><b>Concept film. Not an official Godrej Properties film.</b> Film by Finely Tossed.</p>
   </div>
 </section>
@@ -176,7 +179,7 @@ ${header(true)}
 <section class="reel reel--up" aria-labelledby="mo-h"><div class="wrap">
   <div class="reel__say"><h2 id="mo-h" class="mask">${words("One idea. One number. 36 seconds.")}</h2>
     <p>Momentum tells you what you can spend today. The launch film has to say it before a thumb moves on.</p>
-    <p class="card__go"><button class="btn btn--coral" type="button" ${film(by.momentum)}>Watch with sound<span class="sr">, Momentum launch film</span></button></p></div>
+    <p class="card__go"><button class="btn btn--cu" type="button" ${film(by.momentum)}>Watch with sound<span class="sr">, Momentum launch film</span></button></p></div>
   <div class="reel__box reel__box--up">${loop(by.momentum, "", "Clips from the Momentum launch film, no sound")}</div>
 </div></section>
 
@@ -184,7 +187,7 @@ ${header(true)}
   <div class="reel__box">${loop(by.taxtray, "", "Clips from the Taxtray explainer, no sound")}</div>
   <div class="reel__say"><h2 id="tx-h" class="mask">${words("What it does, before anyone asks.")}</h2>
     <p>The Taxtray explainer, 48 seconds. Written, animated and voiced here.</p>
-    <p class="card__go"><button class="btn btn--ink" type="button" ${film(by.taxtray)}>Watch with sound<span class="sr">, Taxtray explainer</span></button></p></div>
+    <p class="card__go"><button class="btn btn--cu" type="button" ${film(by.taxtray)}>Watch with sound<span class="sr">, Taxtray explainer</span></button></p></div>
   <ul class="strip" aria-label="More films">
     ${["ganga-to-gomti", "vitrine", "shoebox", "folio"].map((s) => by[s]).map((p) => `<li><button type="button" ${film(p)} data-label="Play"><img src="${A}${p.poster.replace(".webp", "-s.webp")}" alt="" width="320" height="180" loading="lazy" decoding="async" /><span><b>${esc(p.name)}</b> ${p.slug === "ganga-to-gomti" ? "Menu film" : "Launch film"}, ${secs(p.secs).replace(" ", "&nbsp;")}</span></button></li>`).join("\n    ")}
   </ul>
@@ -219,7 +222,7 @@ ${projects.map(card).join("\n")}
     <h2 id="rail-h" class="mask">${words("You see it working before anyone writes a brochure about it.")}</h2>
     <div class="rail__bar" aria-hidden="true"></div>
     <ol class="rail__track" id="track">
-      ${steps.map(([n, t, d, st]) => `<li class="ticket"><span class="ticket__n">${n}</span><h3>${t}</h3><p>${d}</p><span class="stamp" aria-hidden="true">${st}</span></li>`).join("\n      ")}
+      ${steps.map(([n, t, d, st]) => `<li class="slot"><div class="ticket"><div class="ticket__p"><p class="ticket__h"><span>Finely Tossed</span><span>${n} of 04</span></p><h3>${t}</h3><p>${d}</p><p class="ticket__f"><span>Pass</span><span class="stamp">${st}</span></p></div></div></li>`).join("\n      ")}
     </ol>
   </div>
 </section>
@@ -271,7 +274,7 @@ ${projects.map(card).join("\n")}
         <label for="brief">Tell us in a line</label>
         <textarea id="brief" name="brief" rows="2" maxlength="400" aria-describedby="err" placeholder="We run a small guest house and want guests to book direct."></textarea>
         <p class="err" id="err" role="alert"></p>
-        <button class="btn btn--ink" type="submit">Print the ticket</button>
+        <button class="btn btn--cu" type="submit">Print the ticket</button>
       </form>
     </div>
     <div class="printer" id="printer">
@@ -321,7 +324,7 @@ ${header(false)}
     <div><p class="cs__kind mono"><a href="${l}#work">Work</a><span>${esc(p.short || p.name)}</span><span>${p.tag}</span></p>
     <h1 class="mask mask--load">${words(p.h1)}</h1>
     <p class="cs__line">${esc(p.line)}</p>
-    <p class="hero__cta">${p.live ? `<a class="btn btn--coral" href="${p.live}" target="_blank" rel="noopener">Open ${esc(p.short || p.name)}</a>` : `<button class="btn btn--coral" type="button" ${film(p, r)}>Watch with sound</button>`}</p>${p.note ? `<p class="cs__note"><b>${esc(p.note)}</b></p>` : ""}</div>
+    <p class="hero__cta">${p.live ? `<a class="btn btn--cu" href="${p.live}" target="_blank" rel="noopener">Open ${esc(p.short || p.name)}</a>` : `<button class="btn btn--cu" type="button" ${film(p, r)}>Watch with sound</button>`}</p>${p.note ? `<p class="cs__note"><b>${esc(p.note)}</b></p>` : ""}</div>
     ${set(p, r, "(max-width: 860px) 92vw, 54vw", 'fetchpriority="high"', k === "trilogy" ? "A frame from the film: the tower over Worli in low sun" : `${p.name} on a real screen, photographed on a table`)}
   </div></section>
   <section class="cs__txt"><div class="wrap">
@@ -333,7 +336,7 @@ ${header(false)}
   ${story}
   <section class="cs__next"><div class="wrap">
     <a href="${l}work/${next.slug}/"><span class="mono">Next</span><b>${esc(next.name)}</b></a>
-    <a class="btn btn--coral" href="${l}#contact">Start a project</a>
+    <a class="btn btn--cu" href="${l}#contact">Start a project</a>
   </div></section>
 </main>
 ${footer(r, false)}
@@ -358,7 +361,7 @@ const put = (f, s) => { const p = join(out, f); mkdirSync(dirname(p), { recursiv
 put("index.html", home);
 projects.forEach((p, i) => put(`work/${p.slug}/index.html`, casePage(p, i)));
 for (const [f, title, desc] of [["privacy", "Privacy | Finely Tossed", "How the Finely Tossed site handles your data: no cookies, no tracking."], ["terms", "Terms of use | Finely Tossed", "The terms for using the Finely Tossed website."]]) put(`${f}/index.html`, plain({ title, desc, path: f + "/", r: "../", body: readFileSync(join(here, f + ".html"), "utf8") }));
-put("404.html", plain({ title: "Page not found | Finely Tossed", desc: "That page isn't here.", path: "404.html", r: "/", cls: "text--lost", body: `<h1>We dropped that one.</h1>\n<p>The page you asked for isn't here. The rest of the kitchen is still running.</p>\n<p class="hero__cta"><a class="btn btn--coral" href="${LINKS || "/"}#work">See live work</a><a class="btn btn--line" href="${LINKS || "/"}">Back to the start</a></p>` }));
+put("404.html", plain({ title: "Page not found | Finely Tossed", desc: "That page isn't here.", path: "404.html", r: "/", cls: "text--lost", body: `<h1>We dropped that one.</h1>\n<p>The page you asked for isn't here. The rest of the kitchen is still running.</p>\n<p class="hero__cta"><a class="btn btn--cu" href="${LINKS || "/"}#work">See live work</a><a class="btn btn--line" href="${LINKS || "/"}">Back to the start</a></p>` }));
 put("studio/site.css", readFileSync(join(here, "site.css"), "utf8"));
 put("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${["", ...projects.map((p) => `work/${p.slug}/`), "privacy/", "terms/"].map((u) => `<url><loc>${SITE}${u}</loc></url>`).join("\n")}\n</urlset>\n`);
 await build({ entryPoints: { main: join(here, "main.js") }, bundle: true, format: "esm", minify: true, target: "es2020", outdir: join(out, "studio"), legalComments: "none", nodePaths: [join(here, "node_modules")] });

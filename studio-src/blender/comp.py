@@ -1,7 +1,7 @@
 # Puts the rendered frames on the page's own colours, adds the steam, and writes the clips and stills. python comp.py toss|cloche|ft [frame]
 import cv2, numpy as np, sys, subprocess, os
 W='/home/user/w/'; OUT='/home/user/udddipandatta-web.github.io/studio/art/'
-PAPER=np.array([234,241,244],np.float32); GREEN=np.array([56,79,11],np.float32); DARK=np.array([21,18,19],np.float32)   # bgr
+PAPER=np.array([234,241,244],np.float32); GREEN=np.array([56,79,11],np.float32); DARK=np.array([15,18,21],np.float32)   # bgr
 def load(d,f):
     im=cv2.imread(f'{W}fr/{d}/{f:03d}.png',cv2.IMREAD_UNCHANGED).astype(np.float32); a=im[...,3:]/255; pm=np.dstack([im[...,:3]*a,a]); g=cv2.GaussianBlur(pm,(0,0),.85)   # shutter grain on moving edges
     e=(cv2.erode(a[...,0],np.ones((3,3)))<.97)&(cv2.dilate(a[...,0],np.ones((3,3)))>.03); w=cv2.GaussianBlur(e.astype(np.float32),(0,0),.8)[...,None]; q=pm*(1-w)+g*w; A=q[...,3:]; return np.dstack([np.where(A>.002,q[...,:3]/np.maximum(A,.002),0),A*255])
@@ -16,11 +16,17 @@ def fade(cx,cy,rx,ry):
         if k not in _e: y,x=np.mgrid[0:h,0:w]; r=np.hypot((x/w-cx)/rx,(y/h-cy)/ry); t=np.clip((1-r)/.55,0,1); _e[k]=(t*t*(3-2*t)).astype(np.float32)
         return _e[k]
     return g
+_w=[]
+def edgeless():
+    """steam fades out well before the sides and top of its own picture"""
+    if not _w:
+        t=np.linspace(0,1,512,dtype=np.float32); q=lambda v:np.clip(v,0,1)**2*(3-2*np.clip(v,0,1)); _w.append((q(np.minimum(t,1-t)/.30)[None,:]*q(t/.30)[:,None]).astype(np.float32))
+    return _w[0]
 def steam(rgb,n,f,x,y,s,col,k):
     """x,y: where the steam starts; s: its width, both as parts of the picture's width"""
     p=f'{W}fr/st_{n}/{int(f):03d}.png'
     if f<0 or not os.path.exists(p): return rgb
-    h,w=rgb.shape[:2]; m=cv2.imread(p,0).astype(np.float32)/255; z=s*w/512; M=np.float32([[z,0,x*w-256*z],[0,z,y*h-512*.90*z]]); a=cv2.warpAffine(m,M,(w,h))[...,None]*k; return rgb*(1-a)+np.array(col,np.float32)*a
+    h,w=rgb.shape[:2]; m=cv2.imread(p,0).astype(np.float32)/255*edgeless();  z=s*w/512; M=np.float32([[z,0,x*w-256*z],[0,z,y*h-512*.90*z]]); a=cv2.warpAffine(m,M,(w,h))[...,None]*k; return rgb*(1-a)+np.array(col,np.float32)*a
 def toss(i):
     f=48+i if i<112 else i-112; rgb,a=shade(load('toss',min(f,159)),.60,fade(.5,.80,.50,.21)); o=rgb*a+PAPER*(1-a)
     VAP=(190,197,201)

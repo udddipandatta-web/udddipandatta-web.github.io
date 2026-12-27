@@ -39,14 +39,13 @@ document.addEventListener("click", (e) => {
   if ("toss" in a.dataset) setTimeout(() => toss?.(), 700);
 });
 
-/* header: clear over the film, solid after it, away on the way down and back on the way up */
+/* header: always there. Clear over the pan, solid after it. */
 const nav = $("#nav"), menu = $("#menu"), hero = $("#hero");
-let lastY = 0;
-const heroEnd = () => (hero ? hero.offsetHeight - innerHeight : 0);
-addEventListener("scroll", () => {
-  const y = scrollY; nav.classList.toggle("is-solid", y > Math.max(8, heroEnd()));
-  if (Math.abs(y - lastY) > 6) { nav.classList.toggle("is-up", y > lastY && y > Math.max(400, heroEnd())); lastY = y; }
-}, { passive: true });
+let heroEnd = 8;
+const measureHero = () => (heroEnd = Math.max(8, hero ? hero.offsetHeight - innerHeight - 60 : 0));
+measureHero(); addEventListener("resize", measureHero);
+const solid = () => nav.classList.toggle("is-solid", scrollY > heroEnd);
+addEventListener("scroll", solid, { passive: true }); solid();
 $("#menuBtn").onclick = () => { menu.showModal(); lenis?.stop(); };
 $("#menuX").onclick = () => menu.close();
 menu.addEventListener("close", () => lenis?.start());
@@ -75,12 +74,19 @@ if (pause) {
 /* rendered clips: loaded whole, so they never stop halfway */
 const src = (v) => (small && v.dataset.small) || v.dataset.src;
 const ready = (v) => new Promise((ok, no) => { if (v.readyState > 3) return ok(); v.addEventListener("canplaythrough", ok, { once: true }); v.addEventListener("error", no, { once: true }); v.preload = "auto"; if (!v.src) v.src = src(v); v.load(); });
-/* the cloche and the steel mark play once, then hold their last frame */
-$$("video[data-once]").forEach((v) => {
-  if (calm || slow) return;
-  once([v], { rootMargin: "900px 0px" }, () => { const got = ready(v); once([v], { threshold: 0.55 }, () => got.then(() => v.play()).catch(() => {})); });
-  if (mouse) v.addEventListener("click", () => { if (v.ended) { v.currentTime = 0; v.play(); } });
-});
+/* the steel mark makes one full turn, then a second clip takes over from its last frame: the mark stands still, the steam goes on */
+const steel = $("#steel");
+if (steel && !calm && !slow) {
+  const a = $("#ftA"), b = $("#ftB");
+  let seen = false, done = false, on = false;
+  const keep = () => { const v = done ? b : a; if (seen && on && !document.hidden) v.play().catch(() => {}); else { a.pause(); b.pause(); } };
+  once([steel], { rootMargin: "900px 0px" }, () => { const got = ready(a); a.addEventListener("playing", () => { b.src = src(b); b.preload = "auto"; b.load(); }, { once: true }); once([steel], { threshold: 0.5 }, () => got.then(() => { on = true; keep(); }).catch(() => {})); });
+  a.addEventListener("ended", () => { done = true; keep(); });
+  b.addEventListener("playing", () => steel.classList.add("is-held"));
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; keep(); }).observe(steel);
+  document.addEventListener("visibilitychange", keep);
+  if (mouse) steel.addEventListener("click", () => { if (!done) return; done = false; b.pause(); a.currentTime = 0; a.play().then(() => steel.classList.remove("is-held")).catch(() => {}); });
+}
 
 /* scroll scenes: how far through a tall section the reader is, 0 to 1 */
 const scenes = [];
@@ -101,26 +107,50 @@ const follow = (v) => {
   return { load, stop() { cancelAnimationFrame(on); on = 0; }, get at() { return at; }, set at(t) { at = t; }, to(t) { want = Math.min(t, (v.duration || t) - 0.02); if (at < 0) at = v.currentTime; if (!on) on = requestAnimationFrame(step); } };
 };
 
-/* the pan: tossed when the page opens, everything hangs in the air, and your scroll lets it fall */
+/* the pan: one clip that ends exactly as it begins, so it can go round for ever. The button plays a second clip, a
+   bigger toss, which starts from the pan at rest and comes back to the same rest. */
 let toss;
 const pan = $("#pan");
+/* on a phone the header already says "Start a project", so the pan's own buttons take that place */
+if (pan && small && !still) $(".hero__cta").append($(".hero__toss"));
+if (pan && still) pan.removeAttribute("data-label");
 if (pan && !still) {
-  const v = $("#panV"), end = $("#panEnd"), clip = follow(v), TOP = 23 / 24;
-  let p = 0, busy = 0;
-  const float = () => { if (!busy) return; const u = v.currentTime / TOP; if (u >= 1 || p > 0.02) { v.pause(); busy = 0; clip.at = v.currentTime; if (p > 0.02) paint(); else { v.currentTime = TOP; clip.at = TOP; pan.classList.add("is-top"); } return; } v.playbackRate = Math.max(0.22, 1 - 0.8 * Math.max(0, u - 0.45) / 0.55); requestAnimationFrame(float); };
-  const paint = () => {
-    hero.classList.toggle("is-gone", p > 0.13); hero.classList.toggle("is-story", p > 0.34 && p < 0.8);
-    if (!v.src || busy) return;
-    pan.classList.toggle("is-top", p < 0.004); pan.classList.toggle("is-end", p > 0.93 && !!end.src);
-    if (p > 0 || clip.at > TOP) clip.to(TOP + span(p, 0.03, 0.92) * ((v.duration || 3.16) - TOP));
+  const a = $("#panA"), b = $("#panB"), stop = $("#panPause"), REST = 3.86;
+  let held = false, seen = true, big = 0, got;
+  const show = (v) => [a, b].forEach((x) => x.classList.toggle("is-on", x === v));
+  const keep = () => { if (seen && !held && !document.hidden) (big === 2 ? b : a).play().catch(() => {}); else { a.pause(); b.pause(); } };
+  const label = () => { stop.textContent = held ? "Play" : "Pause"; stop.setAttribute("aria-label", held ? "Play the pan" : "Pause the pan"); };
+  const loadB = () => (got ||= ready(b));
+  a.addEventListener("playing", () => { if (big !== 2) show(a); });
+  a.addEventListener("canplaythrough", () => setTimeout(() => loadB().catch(() => {}), 600), { once: true });
+  b.addEventListener("ended", () => { big = 0; a.currentTime = 0; a.playbackRate = 1; keep(); });
+  /* some browsers hold back a film until the first touch */
+  ["pointerdown", "keydown", "touchend"].forEach((e) => addEventListener(e, () => a.paused && keep(), { passive: true }));
+  document.addEventListener("visibilitychange", keep);
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; keep(); }).observe(pan);
+  /* bring the loop to rest, quickly if it is mid-air, then throw */
+  const throwBig = () => {
+    if (big) return;
+    big = 1; held = false; label(); loadB().catch(() => {}); keep();
+    const wait = () => {
+      const t = a.currentTime, rest = t < 0.14 || t >= REST;
+      a.playbackRate = rest ? 1 : 2.4;
+      if (b.error) { big = 0; a.playbackRate = 1; return; }
+      if (!rest || b.readyState < 3) return requestAnimationFrame(wait);
+      big = 2; b.currentTime = 0;
+      b.play().then(() => { show(b); a.pause(); a.playbackRate = 1; }).catch(() => { big = 0; a.playbackRate = 1; });
+    };
+    wait();
   };
-  const fly = () => clip.load().then(() => { if (p > 0.02) { pan.classList.add("is-live"); return paint(); } clip.stop(); pan.classList.remove("is-top"); busy = 1; v.currentTime = 0; return v.play().then(() => { pan.classList.add("is-live"); float(); }); }).catch(() => { busy = 0; pan.classList.remove("is-live"); });
-  toss = () => { if (p > 0.02) { goTo(hero); setTimeout(fly, 950); } else if (!busy) fly(); throwWord?.(); };
-  scene(hero, (q) => { p = q; paint(); });
-  $("#toss").onclick = toss;
-  const start = () => { fly(); setTimeout(() => (end.src = end.dataset.src), 2500); };
+  toss = () => { throwWord?.(); throwBig(); };
+  $("#toss").onclick = toss; pan.addEventListener("click", toss);
+  stop.onclick = () => { held = !held; label(); keep(); };
+  label();
+  const start = () => { a.src = src(a); a.preload = "auto"; keep(); };
   document.readyState === "complete" ? start() : addEventListener("load", start, { once: true });
-} else $("#toss")?.remove();
+  /* the page moves on: the words change while the pan goes on tossing */
+  scene(hero, (p) => { pan.style.setProperty("--p", p.toFixed(3)); hero.classList.toggle("is-gone", p > 0.3); hero.classList.toggle("is-story", p > 0.42); });
+}
 
 /* the cloche opens under your scroll */
 const lid = $("#lidV");
@@ -129,15 +159,21 @@ if (lid && !still) { const c = follow(lid); let ok = 0, q = 0; once([$("#lift")]
 /* pictures settle as their screen arrives */
 if (!calm) $$(".course, .card").forEach((el) => { const pic = $(".card__pic", el); scene(el, (p, r) => pic.style.setProperty("--in", Math.max(0, Math.min(1, 1 - r.top / innerHeight)).toFixed(3))); });
 
-/* tickets slide along the rail one behind the other, swing to a stop and get their stamp */
+/* kitchen dockets print down from under the rail, one after the other, dead straight, and get their stamp */
 const rail = $("#process");
 if (rail) {
-  const ts = $$(".ticket", rail), wide = matchMedia("(min-width: 861px)");
+  const ts = $$(".slot", rail), wide = matchMedia("(min-width: 861px)");
   if (still) ts.forEach((t) => t.classList.add("is-in"));
   else {
-    const mode = () => { rail.classList.toggle("is-live", wide.matches); if (!wide.matches) ts.forEach((t) => (t.style.transform = "")); }; mode(); wide.addEventListener("change", mode);
-    scene(rail, (p, r) => { if (!wide.matches) return; const q = r.top > 0 ? 0 : p; ts.forEach((t, i) => { const u = span(q, i * 0.2, i * 0.2 + 0.24), e = 1 - (1 - u) ** 3; t.style.transform = u < 1 ? `translateX(${(1 - e) * (innerWidth * 1.05 - t.offsetLeft)}px) rotate(${7 * Math.sin(u * Math.PI * 1.7) * (1 - u)}deg)` : ""; t.classList.toggle("is-in", u >= 1); }); });
-    once(ts, { threshold: 0.7 }, (t) => { if (!wide.matches) t.classList.add("is-in"); });
+    const paper = ts.map((t) => $(".ticket", t));
+    const mode = () => { rail.classList.toggle("is-live", wide.matches); if (!wide.matches) paper.forEach((t) => (t.style.transform = "")); };
+    mode(); wide.addEventListener("change", mode);
+    scene(rail, (p, r) => {
+      if (!wide.matches) return;
+      const q = r.top > 0 ? Math.max(0, 0.16 - (r.top / innerHeight) * 0.4) : 0.16 + p * 0.84;
+      ts.forEach((t, i) => { const u = span(q, i * 0.19, i * 0.19 + 0.24), e = 1 - (1 - u) ** 2; paper[i].style.transform = u < 1 ? `translateY(${((e - 1) * 103).toFixed(2)}%)` : ""; t.classList.toggle("is-in", u >= 1); });
+    });
+    once(ts, { threshold: 0.6 }, (t) => { if (!wide.matches) t.classList.add("is-in"); });
   }
 }
 addEventListener("load", ask); ask();
@@ -217,6 +253,8 @@ if (box) {
   seek.addEventListener("input", () => { held = true; if (v.duration) v.currentTime = (seek.value / 1000) * v.duration; paint(); });
   seek.addEventListener("change", () => (held = false));
   ["timeupdate", "loadedmetadata", "seeked"].forEach((e) => v.addEventListener(e, paint)); ["play", "pause", "ended"].forEach((e) => v.addEventListener(e, state));
+  /* a finished film goes back to its poster, never to a black frame */
+  v.addEventListener("ended", () => { v.load(); state(); paint(); });
   $("#cinemaX").onclick = () => box.close();
   box.addEventListener("close", () => { v.pause(); v.removeAttribute("src"); v.load(); lenis?.start(); from?.focus({ preventScroll: true }); if (scrollY !== y) scrollTo({ top: y, behavior: "instant" }); });
 }
