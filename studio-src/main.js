@@ -35,7 +35,7 @@ document.addEventListener("click", (e) => {
   const to = document.getElementById(a.hash.slice(1));
   if (!to) return;
   e.preventDefault();
-  history.pushState(null, "", a.hash);
+  history.pushState(null, "", a.hash); steps++;
   if (menu?.open) {
     /* the page moves while the menu still covers it, then the menu lifts away */
     if (lenis) { lenis.resize(); lenis.scrollTo(to.id === "top" ? 0 : Math.round(topOf(to)), { immediate: true, force: true }); } else scrollTo({ top: to.id === "top" ? 0 : topOf(to), behavior: "instant" });
@@ -48,15 +48,40 @@ document.addEventListener("click", (e) => {
 const shut = (d, ms) => { if (!d.open || d.dataset.out) return; if (calm) return d.close(); d.dataset.out = ""; setTimeout(() => { d.close(); delete d.dataset.out; }, ms); };
 /* going to another page of ours: the thing you pressed answers first, then the page changes. Browsers that can't
    carry one page into the next get a short scale and fade instead. */
-const leave = (href, el) => {
-  if (calm) return void (location.href = href);
+const leave = (go, el) => {
+  const off = typeof go === "string" ? () => { location.href = go; } : go;
+  mark(el);
+  if (calm) return void off();
   el?.classList.add("is-go");
-  setTimeout(() => { if ("onpagereveal" in window) location.href = href; else { root.classList.add("is-leaving"); setTimeout(() => (location.href = href), 240); } }, el ? 150 : 0);
+  setTimeout(() => { if ("onpagereveal" in window) off(); else { root.classList.add("is-leaving"); setTimeout(off, 240); } }, el?.closest(".shelf") ? 280 : el ? 150 : 0);
 };
+/* Back means back: the page you came from, with the thing you pressed where it was on your screen. Each page remembers the
+   link you left by and how high it stood; the page puts it there again when you return. */
+const slot = "left:" + location.pathname, links = [...document.links];
+const forget = () => { try { sessionStorage.removeItem(slot); } catch {} };
+const mark = (a) => { if (!a || a.matches(".back")) return forget(); try { sessionStorage.setItem(slot, JSON.stringify({ i: links.indexOf(a), href: a.href, top: a.getBoundingClientRect().top })); } catch {} };
+/* steps inside this page (a jump to a part of it) are not pages, so Back passes over them */
+let steps = 0; addEventListener("popstate", () => { steps = Math.max(0, steps - 1); });
+const before = () => {
+  const n = self.navigation, at = n?.currentEntry?.index ?? -1, e = at > 0 && n.entries().slice(0, at).reverse().find((x) => !x.sameDocument);
+  if (e) return () => n.traverseTo(e.key).finished?.catch(() => {});
+  if (!n && document.referrer.startsWith(location.origin + "/") && new URL(document.referrer).pathname !== location.pathname && history.length > 1 + steps) return () => history.go(-1 - steps);
+};
+const here = (a, ms) => { $$(".is-here").forEach((x) => x.classList.remove("is-here")); if (!a?.closest(".shelf")) return; a.classList.add("is-here"); setTimeout(() => a.classList.remove("is-here"), ms); };
+if (performance.getEntriesByType("navigation")[0]?.type === "back_forward") {
+  let was; try { was = JSON.parse(sessionStorage.getItem(slot)); } catch {} forget();
+  const a = was && links[was.i];
+  if (a && a.href === was.href) {
+    here(a, 2600); $("#row")?.classList.add("is-in", "is-set");
+    let free = false; const put = () => { const d = a.getBoundingClientRect().top - was.top; if (!free && Math.abs(d) > 1) scrollTo({ top: scrollY + d, behavior: "instant" }); };
+    ["wheel", "touchstart", "keydown", "pointerdown"].forEach((e) => addEventListener(e, () => { free = true; }, { once: true, passive: true }));
+    put(); requestAnimationFrame(put); addEventListener("load", () => { put(); setTimeout(put, 120); setTimeout(() => { free = true; }, 700); }, { once: true });
+  }
+}
 document.addEventListener("click", (e) => {
   const a = e.target.closest("a[href]");
   if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target || a.origin !== location.origin || !/^http/.test(a.protocol) || a.pathname === location.pathname) return;
-  e.preventDefault(); leave(a.href, a);
+  e.preventDefault(); leave((a.matches(".back") && before()) || a.href, a);
 });
 
 /* header: always there. Clear over the pan, solid after it. */
@@ -296,7 +321,7 @@ if (!calm) cards.forEach((card) => {
   $(".card__pic", card).addEventListener("click", open); link.addEventListener("click", open);
 });
 /* coming back with the browser's own button: put everything to sleep again */
-addEventListener("pageshow", (e) => { if (!e.persisted) return; naps.forEach((f) => f()); $$(".is-go").forEach((x) => x.classList.remove("is-go")); root.classList.remove("is-leaving"); if (menu.open) menu.close(); });
+addEventListener("pageshow", (e) => { if (!e.persisted) return; forget(); naps.forEach((f) => f()); here($(".is-go"), 2600); $$(".is-go").forEach((x) => x.classList.remove("is-go")); root.classList.remove("is-leaving"); if (menu.open) menu.close(); });
 
 /* the film player, with small controls of our own */
 const box = $("#cinema");
@@ -471,6 +496,8 @@ addEventListener("storage", (e) => { if (e.key === "light") agree(); }); addEven
 /* everything that changes colour changes together */
 const together = () => document.getAnimations().forEach((a) => { if (/^live/.test(a.animationName || "")) a.startTime = 0; });
 together(); addEventListener("load", together);
+/* a button that turns up late (slow line, something just shown) falls in step with the rest at once */
+let inStep = 0; addEventListener("animationstart", (e) => { if (/^live/.test(e.animationName) && !inStep) inStep = requestAnimationFrame(() => { inStep = 0; together(); }); });
 
 /* the cursor: an arrow in the live colour, a ring follows it. Buttons pull it in, work turns it into a label. */
 if (mouse && !calm) {

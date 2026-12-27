@@ -244,7 +244,7 @@ ${projects.map(card).join("\n")}
     </div>
     <div>
       <h2 id="founder-h" class="mask">${words("Uddipan Datta")}</h2>
-      <p class="sign">Founder, Finely Tossed, India</p>
+      <p class="sign"><span class="sign__a">Founder</span>, Finely Tossed, <span class="sign__c">India</span></p>
       <p>Uddipan is a trained chef and a Culinary Associate with The Oberoi Group. He designs and builds every product himself, and he still cooks.</p>
       <p>It's why we keep building for kitchens and dining rooms. He works in English, Hindi and Bengali.</p>
       <p class="founder__links"><a class="lnk" href="https://cooks.finelytossed.com" target="_blank" rel="noopener">See his cooking</a><a class="lnk" href="${LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a></p>

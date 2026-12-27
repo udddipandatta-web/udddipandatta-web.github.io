@@ -31,6 +31,12 @@ def steamy(o,i):
         f=i[1]-a
         if 0<f<98: o=comp.steam(o,'burst',f,PX,PY,s,VAP,k*min(1,(98-f)/22))
     return wisp(o,'mark',i[1]*30/48,120,PX,PY,.46,.30)
+_ws=[]
+def wisps(o,i,L,k,col):
+    """thin steam off the wet stone (wisps.py). It repeats every 120 frames, thins out while the mark turns and is back when it stands"""
+    if not _ws: _ws.append(np.load(W+'fr/wsp/all.npy',mmap_mode='r'))
+    q=lambda t:np.clip(t,0,1)**2*(3-2*np.clip(t,0,1)); e=1 if i>=181 else .22+.78*max(1-q(i/50),q((i-95)/80)); h,w=o.shape[:2]
+    d=cv2.resize(cv2.GaussianBlur(np.array(_ws[0][(i-181)%120,L]),(0,0),1.0),(w,h),interpolation=cv2.INTER_CUBIC); m=(1-np.exp(-np.maximum(d,0)*k*e))[...,None]; return o*(1-m)+np.array(col,np.float32)*m
 plate=None
 def load(k,f):
     global plate
@@ -46,7 +52,6 @@ if A=='ft':
     BG=np.array([15,18,21],np.float32)
     def mark(i):
         im=comp.load('ft360',min(i,180)); a=im[...,3:]/255; h,w=a.shape[:2]; o=np.broadcast_to(BG,(h,w,3)).copy(); k=1
-        st=lambda o,k,s,y: (wisp(o,'mark',i-181,120,.5,y,s,k,(196,204,208)) if i>=181 else comp.steam(o,'mark',i-31,.5,y,s,(196,204,208),k) if i>31 else o)
-        o=st(o,.36,1.25,.90); o=np.maximum(im[...,:3]*a+o*(1-a),BG*.8); return fine(st(o,.07,1.6,1.04),i)
+        o=wisps(o,i,0,.27,(205,212,216)); o=np.maximum(im[...,:3]*a+o*(1-a),BG*.8); return fine(wisps(o,i,1,.20,(205,212,216)),i)
     f0=mark(0); s=(f0.shape[1],f0.shape[0])
     enc((mark(i) for i in range(0,181)),s,'art/ft',(('',1296,20),('-m',820,23)),30,60); enc((mark(i) for i in range(181,301)),s,'art/ft-steam',(('',1296,20),('-m',820,23)),30,60); w8('art/ft.webp',mark(181),86)

@@ -1,7 +1,7 @@
 # Daylight versions of the clips: the pan, the cloche, the mark, the scenes. python comp5l.py cloche|ft|scenes|pan|big|stills|clicks [test]
 import sys; sys.path.insert(0,'/home/user/w/b'); A=sys.argv[1]; T=len(sys.argv)>2; sys.argv=['x','none']
 import comp,cv2,numpy as np,os,subprocess,glob
-from comp5 import enc,wisp,fine
+from comp5 import enc,fine,wisps
 from comp4 import w8,R,enc as encI
 W='/home/user/w/'; BG=np.array([198,218,228],np.float32)
 def day(im):
@@ -22,8 +22,8 @@ def cloche(f):
 def mark(i):
     j=min(i,180); im=comp.load('ft360',j); a=im[...,3:]/255; m=cv2.imread(W+f'fr/ftm/{j:03d}.png',0).astype(np.float32)/255; m=cv2.GaussianBlur(m,(0,0),.7)[...,None]; rgb=im[...,:3]
     # the black stone becomes polished pale stone: it keeps the reflections and gives back a little shade
-    fl=BG*(1-.07*a)+rgb*a*.34; con=cv2.GaussianBlur(m[...,0],(0,0),26)[...,None]; fl=fl*(1-.20*con*a); o=fl*(1-m)+lift(rgb,.86)*m
-    st=lambda o,k,s,y:(wisp(o,'mark',i-181,120,.5,y,s,k,VAP) if i>=181 else comp.steam(o,'mark',i-31,.5,y,s,VAP,k) if i>31 else o); return fine(st(o,.34,1.25,.90),i)
+    fl=BG*(1-.07*a)+rgb*a*.34; con=cv2.GaussianBlur(m[...,0],(0,0),26)[...,None]; fl=wisps(fl*(1-.20*con*a),i,0,.42,VAP); o=fl*(1-m)+lift(rgb,.86)*m
+    return fine(wisps(o,i,1,.24,VAP),i)
 plate=None
 def load(k,f):
     global plate
