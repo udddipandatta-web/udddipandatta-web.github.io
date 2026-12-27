@@ -57,8 +57,8 @@ ${pre}${index ? "" : '<meta name="robots" content="noindex" />\n'}<link rel="sty
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>
 </head>`;
 
-// the pan you can press: a rendered steel pan, its words lie in it
-const skillet = (r, t) => `<span class="skillet__p" aria-hidden="true"><img src="${r}studio/art/toss.webp" alt="" width="900" height="396" decoding="async" /><span class="skillet__t">${t}</span></span><span class="skillet__s" aria-hidden="true"><i></i><i></i><i></i></span>`;
+// the same pan from above, behind a project's title. Its handle goes right, then left, down the page.
+const hob = (r, cls = "", lazy = true) => `<span class="hob${cls}" aria-hidden="true">${["", "-l"].map((l) => `<img class="t-${l ? "l" : "d"}" src="${r}studio/art/hob${l}.webp" srcset="${r}studio/art/hob${l}-800.webp 800w, ${r}studio/art/hob${l}.webp 1500w" sizes="(max-width: 860px) 150vw, 62vw" alt="" width="1500" height="1905" ${lazy || l ? 'loading="lazy" ' : ""}decoding="async" />`).join("")}</span>`;
 const sections = [["films", "Films"], ["services", "Services"], ["work", "Work"], ["process", "Process"], ["founder", "Founder"], ["contact", "Contact"]];
 const header = (home, back = "#work") => { const h = home ? "" : LINKS || "../../"; return `<a class="skip" href="#main">Skip to the content</a>
 <header class="nav" id="nav">
@@ -112,6 +112,7 @@ const scene = (k, r, sizes, extra = 'loading="lazy"', alt = "") => ["", "-l"].ma
 const CLIP = ["salon", "cooks", "ganga"];
 const card = (p) => `<li class="card" id="w-${p.key}" data-k="${p.key}" data-cats="${p.cats.join(" ")}">
   <div class="card__pic" data-label="Open">${p.key === "trilogy" ? loop(p, "", "Clips from the Godrej Trilogy concept film, no sound") : set(p, "", "(max-width: 860px) 160vw, 100vw")}${CLIP.includes(p.key) ? `<video class="card__v" data-lit data-src="${A}c-${p.key}.mp4" width="1280" height="720" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>` : ""}</div>
+  ${hob("")}
   <div class="card__txt">
     <span class="tag tag--${p.tag.split(" ")[0].toLowerCase()}">${p.tag}</span>
     <h3><a href="${LINKS}work/${p.slug}/">${esc(p.short || p.name)}</a></h3>
@@ -150,14 +151,12 @@ ${header(true)}
         <img src="studio/art/hero-l.webp" srcset="studio/art/hero-l-1120.webp 1120w, studio/art/hero-l.webp 2240w" sizes="(max-width: 860px) 200vw, 100vw" alt="A brushed steel frying pan in daylight on beige paper, tossing eleven things: a green chat bubble, a QR card, an open book, a framed painting, a rupee coin, a box of screenshots, scissors, a red menu, a game controller, a phone and a small cloche." width="2240" height="1260" loading="lazy" />
       </picture>
       <video id="panA" data-lit data-src="studio/art/pan.mp4" data-small="studio/art/pan-m.mp4" width="1280" height="720" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-      <video id="panB" data-lit data-src="studio/art/pan-big.mp4" data-small="studio/art/pan-big-m.mp4" width="1280" height="720" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
       <button class="film0__hit" id="panPause" type="button" data-cue="pause" aria-label="Pause the pan"></button>
     </div>
     <div class="hero__txt" id="heroTxt">
       <p class="word" id="word" role="img" aria-label="Finely Tossed"><span class="word__l" aria-hidden="true">Finely</span><span class="word__l word__l--2" aria-hidden="true">Tossed<i>.</i></span></p>
       <div class="hero__cta"><a class="btn btn--cu" href="#work">See live work</a><a class="btn btn--cu" href="${WHATSAPP ? `https://wa.me/${WHATSAPP}?text=Hello%20Finely%20Tossed` : "#contact"}">Start a project</a></div>
     </div>
-    <div class="hero__toss"><button class="skillet" id="toss" type="button" aria-label="Toss the pan">${skillet("", "Toss the pan")}</button></div>
     <div class="hero__story" id="heroStory">
       <h1 id="h1">We build the software a business actually opens every day.</h1>
       <p class="hero__sub">We design and build apps, websites, automations, launch films and games for people who would rather be running their business than wrestling with software. The menu a guest scans, the booking page a client taps, the system that chases a missing document so a person doesn't have to.</p>
@@ -242,10 +241,10 @@ ${projects.map(card).join("\n")}
     <div class="founder__pics">
       <figure><img src="${A}founder.webp" alt="Uddipan Datta in chef's whites, leaning on a steel counter behind a plated dish" width="1000" height="1250" loading="lazy" decoding="async" /></figure>
       <figure class="founder__toss"><noscript><img src="${A}dough.webp" alt="Uddipan tossing pizza dough in front of a copper oven" /></noscript><video class="loop" data-src="${A}dough.mp4" data-poster="${A}dough.webp" muted loop playsinline preload="none" aria-label="Uddipan tossing pizza dough in front of a copper oven, no sound"></video></figure>
-      <p class="sign"><span class="sign__a">Uddipan Datta, Founder</span> <span class="sign__b">Finely Tossed</span> <span class="sign__c">India</span></p>
     </div>
     <div>
       <h2 id="founder-h" class="mask">${words("Uddipan Datta")}</h2>
+      <p class="sign">Founder, Finely Tossed, India</p>
       <p>Uddipan is a trained chef and a Culinary Associate with The Oberoi Group. He designs and builds every product himself, and he still cooks.</p>
       <p>It's why we keep building for kitchens and dining rooms. He works in English, Hindi and Bengali.</p>
       <p class="founder__links"><a class="lnk" href="https://cooks.finelytossed.com" target="_blank" rel="noopener">See his cooking</a><a class="lnk" href="${LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a></p>
@@ -331,7 +330,7 @@ const casePage = (p, i) => {
 ${header(false, "#w-" + k)}
 <main id="main">
   <section class="cs__top"><div class="wrap">
-    <div><p class="cs__kind mono"><a href="${l}#work">Work</a><span>${esc(p.short || p.name)}</span><span>${p.tag}</span></p>
+    <div>${hob(r, i % 2 ? " hob--l" : "", false)}<p class="cs__kind mono"><a href="${l}#work">Work</a><span>${esc(p.short || p.name)}</span><span>${p.tag}</span></p>
     <h1 class="mask mask--load">${words(p.h1)}</h1>
     <p class="cs__line">${esc(p.line)}</p>
     <p class="hero__cta">${p.live ? `<a class="btn btn--cu" href="${p.live}" target="_blank" rel="noopener">Open ${esc(p.short || p.name)}</a>` : `<button class="btn btn--cu" type="button" ${film(p, r)}>Watch with sound</button>`}</p>${p.note ? `<p class="cs__note"><b>${esc(p.note)}</b></p>` : ""}</div>

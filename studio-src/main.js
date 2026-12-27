@@ -169,66 +169,28 @@ const follow = (v) => {
   return { load, async swap() { if (!got) return; got = 0; cancelAnimationFrame(on); on = 0; const t = Math.max(0, at); try { await load(); v.currentTime = Math.min(t, v.duration - 0.02); } catch {} }, stop() { cancelAnimationFrame(on); on = 0; }, get at() { return at; }, set at(t) { at = t; }, to(t) { want = Math.min(t, (v.duration || t) - 0.02); if (at < 0) at = v.currentTime; if (!on) on = requestAnimationFrame(step); } };
 };
 
-/* the pan: one clip that ends exactly as it begins, so it can go round for ever. The button plays a second clip, a
-   bigger toss, which starts from the pan at rest and comes back to the same rest. Click the pan itself to stop it anywhere. */
-let toss;
-/* the pan button: its letters are what is in the pan. Press it and they fly, turn over and land where they were. */
-$$(".skillet").forEach((b) => {
-  const t = $(".skillet__t", b), p = $(".skillet__p", b), R = Math.random;
-  t.replaceChildren(...[...t.textContent].map((c) => { const s = document.createElement("span"); s.textContent = c === " " ? "\u00a0" : c; return s; }));
-  if (calm) return;
-  b.addEventListener("click", () => {
-    if (b.dataset.busy) return; b.dataset.busy = 1;
-    b.classList.remove("is-toss"); void b.offsetWidth; b.classList.add("is-toss");
-    p.animate([{ transform: "none", easing: "ease-in-out" }, { transform: "translateY(5px) rotate(6deg)", offset: 0.14, easing: "cubic-bezier(.2,.7,.3,1)" }, { transform: "translate(-4px,-16px) rotate(-17deg)", offset: 0.32, easing: "ease-in-out" }, { transform: "translateY(-3px) rotate(-3deg)", offset: 0.62, easing: "ease-in" }, { transform: "translateY(5px) rotate(3deg)", offset: 0.8, easing: "ease-out" }, { transform: "translateY(-1px) rotate(-.6deg)", offset: 0.92, easing: "ease-in-out" }, { transform: "none" }], { duration: 1080 }).onfinish = () => { delete b.dataset.busy; };
-    [...t.children].forEach((s, i) => { const h = -(b.offsetHeight * (0.62 + R() * 0.4)), x = (R() - 0.5) * 26, r = (R() < 0.5 ? -1 : 1) * (R() < 0.35 ? 360 : 180 + R() * 60), end = Math.round(r / 360) * 360; s.animate([{ transform: "none", easing: "cubic-bezier(.2,.75,.45,1)" }, { transform: `translate(${x}px,${h}px) rotate(${r * 0.5}deg)`, offset: 0.46, easing: "cubic-bezier(.55,0,.8,.35)" }, { transform: `translate(0,3px) rotate(${end}deg)`, offset: 0.86, easing: "ease-out" }, { transform: `translate(0,-4px) rotate(${end}deg)`, offset: 0.93, easing: "ease-in" }, { transform: `translate(0,0) rotate(${end}deg)` }], { duration: 760, delay: 190 + i * 9 }); });
-  });
-});
+/* the pan: one clip that ends exactly as it begins, so it can go round for ever. Click the pan to stop it, click again
+   and it goes on. */
 const pan = $("#pan");
-/* on a phone the header already says "Start a project", so the pan's own buttons take that place */
-if (pan && !still) { const narrow = matchMedia("(max-width: 860px)"), place = () => (narrow.matches ? $(".hero__cta").append($(".hero__toss")) : $("#heroStory").before($(".hero__toss"))); place(); narrow.addEventListener("change", place); }
 if (pan && !still) {
-  const a = $("#panA"), b = $("#panB"), stop = $("#panPause"), REST = 3.86;
-  let held = false, seen = true, big = 0, got;
-  const show = (v) => [a, b].forEach((x) => x.classList.toggle("is-on", x === v));
-  const keep = () => { if (seen && !held && !document.hidden) go(big === 2 ? b : a).catch(() => {}); else { a.pause(); b.pause(); } };
-  const label = () => { stop.dataset.cue = held ? "play" : "pause"; stop.setAttribute("aria-label", held ? "Play the pan" : "Pause the pan"); stop.innerHTML = held ? `<span class="pz">${ICON.play}</span>` : ""; };
-  const loadB = () => (got ||= ready(b));
-  steady(a, () => seen && !held && big !== 2); steady(b, () => seen && !held && big === 2);
-  a.addEventListener("playing", () => { if (big !== 2) show(a); });
-  a.addEventListener("canplaythrough", () => setTimeout(() => loadB().catch(() => {}), 600), { once: true });
-  b.addEventListener("ended", () => { big = 0; a.currentTime = 0; a.playbackRate = 1; keep(); });
+  const a = $("#panA"), stop = $("#panPause");
+  let held = false, seen = true;
+  const keep = () => { if (seen && !held && !document.hidden) go(a).catch(() => {}); else a.pause(); };
+  const label = () => { stop.dataset.cue = held ? "play" : "pause"; stop.setAttribute("aria-label", held ? "Play the pan" : "Pause the pan"); };
+  steady(a, () => seen && !held);
+  a.addEventListener("playing", () => a.classList.add("is-on"));
   /* some browsers hold back a film until the first touch */
   ["pointerdown", "keydown", "touchend"].forEach((e) => addEventListener(e, () => a.paused && !a.wound && keep(), { passive: true }));
   document.addEventListener("visibilitychange", keep);
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (!seen && held) { held = false; label(); } keep(); }).observe(pan);
-  /* bring the loop to rest, quickly if it is mid-air, then throw */
-  const throwBig = () => {
-    held = false; label(); keep();
-    if (big) return;
-    big = 1; loadB().catch(() => {});
-    const wait = () => {
-      const t = a.currentTime, rest = t < 0.14 || t >= REST;
-      a.playbackRate = rest ? 1 : 2.4;
-      if (b.error) { big = 0; a.playbackRate = 1; return; }
-      if (!rest || b.readyState < 3) return requestAnimationFrame(wait);
-      big = 2; b.currentTime = 0;
-      go(b).then(() => { show(b); a.pause(); a.playbackRate = 1; }).catch(() => { big = 0; a.playbackRate = 1; });
-    };
-    wait();
-  };
-  toss = () => { throwWord?.(); throwBig(); };
-  $("#toss").addEventListener("click", () => toss());
   stop.onclick = () => { held = !held; label(); keep(); };
   label();
   /* in the other light: the same toss, picked up at the same moment */
   const kept = {};
   ahead.push((light) => { if (!a.src || !seen) return; const u = src(a, light); return kept[u] || fetch(u).then((r) => (r.ok ? r.blob() : Promise.reject())).then((f) => { kept[u] = URL.createObjectURL(f); }).catch(() => {}); });
   swaps.push(async () => {
-    if (!a.src) return; const t = big === 2 ? 0 : a.currentTime, u = src(a);
-    big = 0; got = 0; b.pause(); b.removeAttribute("src"); b.load(); [a, b].forEach((v) => v.classList.remove("is-on")); a.playbackRate = 1;
-    a.src = kept[u] || u; a.preload = "auto"; const seenIt = shows(a); a.currentTime = t; await seenIt; if (a.videoWidth) show(a); keep();
-    setTimeout(() => loadB().catch(() => {}), 900);
+    if (!a.src) return; const t = a.currentTime, u = src(a);
+    a.classList.remove("is-on"); a.src = kept[u] || u; a.preload = "auto"; const seenIt = shows(a); a.currentTime = t; await seenIt; if (a.videoWidth) a.classList.add("is-on"); keep();
   });
   const start = () => { a.src = src(a); a.preload = "auto"; keep(); };
   /* as soon as the still picture of the pan is there, not when the whole page is */
@@ -242,7 +204,7 @@ const lid = $("#lidV");
 if (lid && !still) { const c = follow(lid); swaps.push(c.swap); let ok = 0, q = 0; once([$("#lift")], { rootMargin: "1200px 0px" }, () => c.load().then(() => { ok = 1; c.to(span(q, 0.08, 0.8) * lid.duration); }).catch(() => {})); scene($("#lift"), (p) => { q = p; if (ok) c.to(span(p, 0.08, 0.8) * lid.duration); }); }
 
 /* pictures settle as their screen arrives */
-if (!calm) $$(".course, .card").forEach((el) => { const pic = $(".card__pic", el); scene(el, (p, r) => { const v = Math.max(0, Math.min(1, 1 - r.top / innerHeight)).toFixed(3); pic.style.setProperty("--in", v); }); });
+if (!calm) $$(".course, .card").forEach((el) => { const pic = $(".card__pic", el), hob = $(".hob", el); scene(el, (p, r) => { const v = Math.max(0, Math.min(1, 1 - r.top / innerHeight)).toFixed(3); pic.style.setProperty("--in", v); hob?.style.setProperty("--in", v); }); });
 
 /* kitchen dockets print down from under the rail, one after the other, dead straight, and get their stamp */
 const rail = $("#process");
@@ -265,7 +227,6 @@ addEventListener("load", ask); ask();
 
 /* "Finely Tossed.": every letter is a small weight on a spring. They are thrown up when the page opens, the cursor
    pushes them aside, a click throws them again, and they jump when you scroll. */
-let throwWord;
 const words = calm ? [] : $$(".word").map((word) => {
   $$(".word__l", word).forEach((l) => [...l.childNodes].forEach((n) => { if (n.nodeType === 3) n.replaceWith(...[...n.textContent].map((c) => { const s = document.createElement("span"); s.className = "ch"; s.textContent = c; return s; })); }));
   const bs = $$(".ch, i", word).map((el) => ({ el, x: 0, y: 0, r: 0, vx: 0, vy: 0, vr: 0, air: 0, wait: 0 })), m = { x: 0, y: 0, on: false }, R = Math.random;
@@ -293,7 +254,7 @@ const words = calm ? [] : $$(".word").map((word) => {
   return { toss, set seen(s) { seen = s; }, hero: !word.classList.contains("word--foot"), word };
 });
 const big = words.find((w) => w.hero);
-if (big) { throwWord = () => big.toss(false); if (scrollY < 40) { big.seen = true; big.toss(true); } }
+if (big) { if (scrollY < 40) { big.seen = true; big.toss(true); } }
 const foot = words.find((w) => !w.hero); if (foot) once([foot.word], { threshold: 0.5 }, () => foot.toss(false));
 
 /* shelf: things turn a little under the cursor */
@@ -522,7 +483,7 @@ if (mouse && !calm) {
     const dt = Math.min(3, (t - last) / 16.7 || 1); last = t;
     let tx = mx, ty = my;
     if (hold) { const r = hold.getBoundingClientRect(); tx = r.left + r.width / 2 + (mx - r.left - r.width / 2) * 0.35; ty = r.top + r.height / 2 + (my - r.top - r.height / 2) * 0.35; }
-    const k = 1 - Math.pow(0.74, dt); x += (tx - x) * k; y += (ty - y) * k;
+    const k = cur.classList.contains("is-cue") ? 1 : 1 - Math.pow(0.74, dt); x += (tx - x) * k; y += (ty - y) * k;
     cur.style.transform = `translate3d(${x}px,${y}px,0)`;
     let px = mx, py = my, far = 0;
     dots.forEach((d, i) => { const q = 1 - Math.pow(0.5 + i * 0.09, dt); d.x += (px - d.x) * q; d.y += (py - d.y) * q; const gap = Math.hypot(mx - d.x, my - d.y); far = Math.max(far, gap); d.el.style.transform = `translate3d(${d.x}px,${d.y}px,0)`; d.el.style.opacity = Math.min(0.5 - i * 0.1, gap / 60); px = d.x; py = d.y; });

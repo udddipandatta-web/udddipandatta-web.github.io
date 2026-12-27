@@ -102,11 +102,10 @@ html:not(.js) video { display: none; }
 .hero__sub { max-width: 36em; margin-top: clamp(10px, 1.8svh, 18px); color: var(--soft); font-size: clamp(15.5px, 1.13vw, 18px); line-height: 1.5; }
 .card__go, .hero__cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: clamp(16px, 2.8svh, 28px); }
 .hero__trust { margin-top: clamp(12px, 2.2svh, 22px); font-weight: 650; font-size: 16px; }
-.hero__toss { position: absolute; z-index: 3; right: var(--pad); bottom: 26px; display: flex; align-items: center; gap: 20px; transition: opacity .35s; } .hero__toss .lnk { font-size: 15px; }
 .hero__story { position: absolute; z-index: 2; left: var(--pad); top: 50%; translate: 0 -50%; width: min(38vw, 720px); opacity: 0; visibility: hidden; transition: opacity .45s, visibility .45s, transform .8s var(--out); transform: translateY(46px); }
 .hero__story h2 { font-size: clamp(44px, min(5.7vw, 11.6svh), 108px); line-height: .92; letter-spacing: -.055em; } .hero__story p { margin-top: 24px; max-width: 27em; color: var(--soft); font-size: clamp(17px, 1.35vw, 21px); }
-.is-story .hero__story { opacity: 1; visibility: visible; transform: none; } .is-gone .hero__txt, .is-gone .hero__toss { opacity: 0; visibility: hidden; transition: opacity .35s, visibility .35s; }
-html:not(.js) .hero, .is-still .hero { height: auto; } html:not(.js) .stage, .is-still .stage { position: relative; } html:not(.js) .hero__story, .is-still .hero__story, html:not(.js) .hero__toss, .is-still .hero__toss { display: none; }
+.is-story .hero__story { opacity: 1; visibility: visible; transform: none; } .is-gone .hero__txt { opacity: 0; visibility: hidden; transition: opacity .35s, visibility .35s; }
+html:not(.js) .hero, .is-still .hero { height: auto; } html:not(.js) .stage, .is-still .stage { position: relative; } html:not(.js) .hero__story, .is-still .hero__story { display: none; }
 
 /* 2. the shelf */
 .shelf { background: var(--dusk) var(--night); color: var(--bone); padding: clamp(70px, 8vw, 130px) 0 var(--gap); }
@@ -254,7 +253,7 @@ fieldset { margin: 14px 0; } .chips { display: flex; flex-wrap: wrap; gap: 8px; 
   .nav { gap: 8px; } .nav__links { display: none; } .js .nav__menu { display: inline-flex; } html:not(.js) .nav { position: absolute; } .nav .btn { min-height: 42px; padding: 6px 22px 6px 13px; } .over .nav__home span { display: inline !important; }
   .hero { height: 170svh; } .film0 { top: 40px; bottom: auto; height: 42svh; } .film0 img, .film0 video { object-position: 97% 50%; } .film0::after { background: linear-gradient(rgb(var(--shade) / .55), rgb(var(--shade) / 0) 22% 62%, var(--night) 98%); }
   .hero__txt { width: auto; right: var(--pad); justify-content: flex-end; padding: 0 0 22px; } .word { font-size: min(21.4vw, 13svh); } .word--foot { font-size: 15.2vw; } .word__l--2 { padding-left: .1em; }
-  .hero h1 { font-size: clamp(22px, 6.3vw, 40px); margin-top: 14px; } .hero__sub { display: -webkit-box; font-size: 15.5px; line-height: 1.4; margin-top: 8px; } .hero__cta { margin-top: 14px; } .hero__trust { margin-top: 12px; font-size: 14.5px; } .hero > .stage > .hero__toss { visibility: hidden; } .hero__cta { gap: 10px; } .hero__cta .hero__toss { position: static; flex-direction: row-reverse; gap: 11px; } .hero__cta .btn { padding: 8px 23px 8px 13px; font-size: 15.5px; } .js .hero__txt .hero__cta > a + a { display: none; } 
+  .hero h1 { font-size: clamp(22px, 6.3vw, 40px); margin-top: 14px; } .hero__sub { display: -webkit-box; font-size: 15.5px; line-height: 1.4; margin-top: 8px; } .hero__cta { margin-top: 14px; } .hero__trust { margin-top: 12px; font-size: 14.5px; } .hero__cta { gap: 10px; } .hero__cta .hero__toss { position: static; flex-direction: row-reverse; gap: 11px; } .hero__cta .btn { padding: 8px 23px 8px 13px; font-size: 15.5px; } .js .hero__txt .hero__cta > a + a { display: none; } 
   .hero__story { top: 51svh; translate: none; width: auto; right: var(--pad); } .hero__story h2 { font-size: 14.6vw; }
   .shelf__top { grid-template-columns: minmax(0, 1fr); } .shelf__row { grid-template-columns: repeat(2, minmax(0, 1fr)); } .shelf__row li { --o: 39vw; } .shelf__row li:nth-child(n)::before { left: 0; right: 0; } .shelf__row li:nth-child(odd)::before { left: -50vw; } .shelf__row li:nth-child(even)::before { right: -50vw; }
   .reel__v { inset: 60px 0 0; } .reel__v video, .reel__v img { object-position: 74% 50%; }  .reel__txt { padding-bottom: 34px; } .reel h2, .menu__top h2 { font-size: 14vw; } .reel--up .wrap, .reel--tax .wrap { grid-template-columns: minmax(0, 1fr); padding-block: 72px 48px; } .reel__box--up { height: auto; width: min(76vw, 340px); margin: 0 auto; } .reel--tax .reel__box { margin-inline: calc(var(--pad) * -1); border-radius: 0; }
@@ -274,7 +273,7 @@ fieldset { margin: 14px 0; } .chips { display: flex; flex-wrap: wrap; gap: 8px; 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .js .mask .w > span, .js .card__pic img { transform: none; } .js .slot:not(.is-in) .stamp, .js .shelf__row:not(.is-in) .obj { opacity: 1; visibility: visible; transform: none; } }
 @media print { .nav { position: static; } }
 /* small, short phones */
-@media (max-width: 380px) { .hero__cta { gap: 6px; } .hero__cta .hero__toss { gap: 8px; } .hero__cta .btn { padding: 8px 18px 8px 10px; font-size: 14.5px; } }
+@media (max-width: 380px) { .hero__cta { gap: 6px; } .hero__cta .btn { padding: 8px 18px 8px 10px; font-size: 14.5px; } }
 @media (max-width: 860px) and (max-height: 700px) { .hero__sub { -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; } .word:not(.word--foot) { font-size: min(19vw, 12svh); } }
 
 /* your arrow, in the live colour */
@@ -324,39 +323,36 @@ html:not(.js) .film0__hit, .is-still .film0__hit { display: none; }
 @media (max-width: 860px) { .film0__hit { left: 0; } }
 
 
-/* pause: one small round button. Copper line, cream sign, no words. The same sign rides on the cursor over the films. */
-.pz { display: inline-grid; place-items: center; width: 44px; height: 44px; margin: 2px 0 2px 4px; padding: 0; border: 1.5px solid var(--cop); border-radius: 50%; background: rgba(13, 11, 10, .62); color: var(--cream); box-shadow: 0 3px 12px rgba(0, 0, 0, .34); transition: transform .45s var(--spring); }
-.pz svg { width: 17px; height: 17px; fill: currentColor; } [data-films] { cursor: pointer; }
+/* pause: over the pan and the films the cursor itself is one small round sign. Copper line, cream sign, no words. */
+[data-films] { cursor: pointer; }
 .cur__ring em { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; transition: opacity .15s; } .cur__ring em svg { width: 17px; height: 17px; fill: var(--cream); }
-.cur.is-cue .cur__ring { width: 44px; height: 44px; border-color: var(--cop); background-color: rgba(13, 11, 10, .62); box-shadow: 0 3px 12px rgba(0, 0, 0, .34); } .cur.is-cue em { opacity: 1; } body:has(.cur.is-cue.is-on) .arr { opacity: 0; }
-
-/* the pan you can press. Under the hand it tilts and its handle lifts; a press tosses what lies in it. */
-.skillet { position: relative; display: block; width: 284px; aspect-ratio: 900 / 396; padding: 0; border: 0; background: none; color: #fffaf1; text-decoration: none; -webkit-tap-highlight-color: transparent; }
-.skillet__p { position: absolute; inset: 0; transform-origin: 28% 78%; transition: transform .5s var(--spring); will-change: transform; } .skillet__p img { width: 100%; height: 100%; }
-.skillet__t { position: absolute; left: 31%; top: 56%; translate: -50% -50%; display: flex; font: 750 16px/1 var(--sans); letter-spacing: -.02em; text-shadow: 0 1px 3px rgba(0, 0, 0, .8); } .skillet__t span { display: inline-block; }
-@media (hover: hover) { .skillet:hover .skillet__p { transform: translate(-2px, -5px) rotate(-8deg); } }
-.skillet:active .skillet__p { transform: translateY(3px) rotate(4deg); transition-duration: .12s; }
-.skillet:focus-visible { outline: 3px solid var(--brass); outline-offset: 4px; }
-.skillet__s { position: absolute; left: 31%; top: 40%; width: 0; height: 0; pointer-events: none; } .skillet__s i { position: absolute; left: -75px; top: -75px; width: 150px; height: 150px; background: url("art/puff.webp") 50% / contain no-repeat; opacity: 0; }
-.is-toss .skillet__s i { animation: puff 1.5s .16s cubic-bezier(.15, .6, .4, 1); } .is-toss .skillet__s i:nth-child(2) { --x: -46px; --t: -70deg; animation-delay: .24s; } .is-toss .skillet__s i:nth-child(3) { --x: 48px; --t: 60deg; animation-delay: .32s; }
-@keyframes puff { 0% { opacity: 0; transform: translate(0, 24px) scale(.3); } 16% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x, 6px), -120px) rotate(var(--t, 25deg)) scale(1.5); } }
-.hero__toss { bottom: 12px; right: calc(var(--pad) - 14px); }
+.cur.is-cue .cur__ring { width: 44px; height: 44px; border-color: var(--cop); background-color: rgba(13, 11, 10, .62); box-shadow: 0 3px 12px rgba(0, 0, 0, .34); } .cur.is-cue em { opacity: 1; } body:has(.cur.is-cue.is-on) .arr { opacity: 0; } body:has(.cur.is-cue.is-on) .dot { opacity: 0 !important; }
 
 /* the story button is a little pan: the same box, with a short handle in the same colour */
-.btn--pan { --c: #3a3531; margin-right: 58px; } [data-theme="light"] .btn--pan { --c: #2b2623; color: #f7f6f2; }
+.btn--pan { --c: #514d4b; margin-right: 58px; } [data-theme="light"] .btn--pan { --c: #2b2623; color: #f7f6f2; }
 .btn--pan::after { content: ""; position: absolute; z-index: -1; left: calc(100% - 10px); top: 50%; width: 68px; height: 18px; margin-top: -12px; background: var(--c); transform: rotate(-5deg); transform-origin: 0 50%; border-radius: 0 9px 9px 0; -webkit-mask: radial-gradient(circle at calc(100% - 10px) 50%, #0000 2.9px, #000 3.4px); mask: radial-gradient(circle at calc(100% - 10px) 50%, #0000 2.9px, #000 3.4px); clip-path: polygon(0 0, 14% 12%, 34% 20%, 62% 14%, 100% 0, 100% 100%, 62% 86%, 34% 80%, 14% 88%, 0 100%); transition: transform .45s var(--spring); }
 @media (hover: hover) { .btn--pan:hover::after { transform: rotate(-13deg); } }
-.card__txt { z-index: 2; } .cs__top { position: relative; isolation: isolate; overflow: clip; } .cs__top .wrap > div { position: relative; }
-@media (max-width: 860px) { .skillet { width: 262px; } .skillet__t { font-size: 14.5px; } .hero__cta .hero__toss { flex-basis: 100%; flex-direction: row; margin: -4px 0 -10px -10px; } }
 
-/* the founder's line: three colours, one serif, room around it */
-.sign { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap; gap: .9em; font: 500 clamp(19px, 1.62vw, 27px)/1.25 "New York", ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; letter-spacing: .012em; color: var(--ink); }
-.sign__a { color: var(--cop-ink); } .sign__b { color: #000; } .sign__c { color: var(--green); }
-.founder__pics { padding-bottom: calc(18% + var(--say)); --say: 4.6em; } .founder__toss { bottom: var(--say); } .founder__grid .sign { margin: 0; max-width: none; flex-wrap: nowrap; justify-content: space-between; white-space: nowrap; font-size: clamp(16px, 1.5vw, 26px); } @media (max-width: 860px) { .founder__grid .sign { font-size: clamp(14.5px, 4.15vw, 26px); } .founder__pics { --say: 3.2em; } } @media (min-width: 861px) and (max-width: 1080px) { .founder__grid .sign { font-size: 1.5vw; } }
+/* the pan behind a project's title: the words sit in it, the handle goes off to one side, right, then left */
+.hob { --d: min(82svh, 44vw); position: absolute; z-index: 0; left: 18vw; top: calc(50% - 14px); width: 0; height: 0; pointer-events: none; }
+.hob img { position: absolute; max-width: none; width: calc(var(--d) * 1.252); height: auto; left: calc(var(--d) * -.512); top: calc(var(--d) * -.541); transform-origin: 40.9% 34%; will-change: transform; }
+.hob img { transform: rotate(calc((var(--in, 1) - 1) * 26deg + var(--lean, 0deg))); }
+.hob--l, .card:nth-child(even of :not([hidden])) .hob { scale: -1 1; --lean: 11deg; }
+.card__txt { z-index: 2; } @media (min-width: 861px) { .card__txt { padding-bottom: 112px; } .card:is([data-k="trident"], [data-k="vitrine"], [data-k="folio"]) .hob { left: 14.5vw; } } @media (min-width: 861px) and (max-width: 1180px) { .hob { --d: min(86svh, 50vw); top: calc(50% + 20px); } .card h3 { font-size: 6vw; } }
+.cs__top { position: relative; isolation: isolate; overflow: clip; } .cs__top .wrap > div { position: relative; } .cs__top .hob { --d: min(43vw, 660px); z-index: -1; left: 47%; top: 50%; } .cs__top .cs__line { max-width: 25em; } @media (min-width: 861px) { .cs__top .wrap { min-height: min(calc(100svh - var(--bar)), 820px); padding-block: 40px 90px; } }
+.card[data-k="ganga"] .hob { transition: opacity .35s; } @media (min-width: 861px) { .card[data-k="ganga"].is-lit .hob { opacity: 0; } }
+@media (max-width: 860px) {
+  .hob { --d: 120vw; left: 47%; top: calc(max(62vw, 240px) + 54vw); } .card__txt { padding-bottom: 148px; }
+  .card__go { gap: 8px; } .card__go .btn { font-size: 15.5px; padding-inline: 16px 20px; } .btn--pan { margin-right: 42px; } .btn--pan::after { width: 52px; }
+  .cs__top .hob { --d: 116vw; top: 42%; left: 47%; } .cs__top .wrap > div { padding-bottom: 25vw; }
+}
+
+/* the founder's line: small and plain, right under his name */
+.founder__grid .sign { margin-top: 16px; max-width: none; font-size: clamp(16px, 1.2vw, 19px); line-height: 1.3; color: var(--ink-2); } .founder__grid .sign + p { margin-top: 26px; }
 
 /* one motion for everything that opens, closes or goes somewhere: a spring, under half a second, and it lands softly */
 .btn, .nav__menu, .nav__links a, .filters button { transition: transform .45s var(--spring); }
-.btn:active, .nav__menu:active, .nav__links a:active, .filters button:active, .pz:active, .back:active { transform: scale(.94); transition-duration: .12s; }
+.btn:active, .nav__menu:active, .nav__links a:active, .filters button:active, .back:active { transform: scale(.94); transition-duration: .12s; }
 .btn.is-go, .nav__links a.is-go, .nav__home.is-go, .is-go b { animation: press .42s var(--spring); } @keyframes press { from { transform: scale(.94); } }
 .back:active svg { transform: translateX(-4px); } @media (hover: hover) { .back:hover svg { transform: translateX(-4px); } }
 .back.is-go { transform: scale(.93); transition-duration: .16s; } .back.is-go svg { transform: translateX(-11px); transition: transform .3s cubic-bezier(.3, .7, .3, 1); }
@@ -377,9 +373,9 @@ html:not(.js) .film0__hit, .is-still .film0__hit { display: none; }
 ::view-transition-old(root) { animation: vt-out .32s cubic-bezier(.4, 0, .6, 1) both; } ::view-transition-new(root) { animation: vt-in .5s var(--spring) both, fade .24s ease-out both; }
 @keyframes vt-in { from { transform: scale(var(--from)); } } @keyframes vt-out { to { transform: scale(var(--to)); opacity: 0; } }
 :root { --from: .93; --to: 1.05; } :root[data-go="back"] { --from: 1.06; --to: .92; }
-[data-go] .cs__top .wrap > div > *, [data-go] .card:target .card__txt > * { animation: rise .5s var(--spring) backwards; animation-delay: calc(90ms + var(--n, 5) * 42ms); } [data-go] :is(.cs__top .wrap > div, .card__txt) > :nth-child(1) { --n: 0; } [data-go] :is(.cs__top .wrap > div, .card__txt) > :nth-child(2) { --n: 1; } [data-go] :is(.cs__top .wrap > div, .card__txt) > :nth-child(3) { --n: 2; } [data-go] :is(.cs__top .wrap > div, .card__txt) > :nth-child(4) { --n: 3; }
+[data-go] .cs__top .wrap > div > :not(.hob), [data-go] .card:target .card__txt > * { animation: rise .5s var(--spring) backwards; animation-delay: calc(90ms + var(--n, 5) * 42ms); } [data-go] :is(.cs__top .wrap > div, .card__txt) > :nth-child(1) { --n: 0; } [data-go] :is(.cs__top .wrap > div, .card__txt) > :nth-child(2) { --n: 1; } [data-go] :is(.cs__top .wrap > div, .card__txt) > :nth-child(3) { --n: 2; } [data-go] :is(.cs__top .wrap > div, .card__txt) > :nth-child(4) { --n: 3; }
 .is-leaving main { transform: scale(.97); opacity: 0; transition: transform .24s ease-in, opacity .24s ease-in; }
-@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } .js .hob img { transform: rotate(var(--lean, 0deg)); } }
 
 /* DAYLIGHT. The same site with the lights on: beige paper, brown ink. Only what sits in the dark changes; the green, the
    changing colour, the paper tickets and the cinema stay as they are. */
@@ -394,7 +390,6 @@ html:not([data-theme="light"]) .t-l, [data-theme="light"] .t-d { display: none !
 [data-theme="light"] .obj { filter: drop-shadow(0 9px 8px rgba(70, 48, 20, .34)); }
 [data-theme="light"] :is(.card__txt, .cs__top) :is(p, span) { --on-dark: #241d17; --softer: #241d17; } [data-theme="light"] .cs__top :is(.cs__kind, .cs__line) { color: #241d17; }
 [data-theme="light"] .foot a { text-decoration-color: rgba(27, 22, 18, .4); }
-[data-theme="light"] .skillet { color: #fffaf1; }
 [data-theme="light"].js .card:not([data-k="trilogy"]) .card__pic img, [data-theme="light"].js .card__v { filter: grayscale(1) sepia(.26) brightness(1.02); }
 @media (hover: hover) { [data-theme="light"].js .card:has(.card__pic:hover, h3 a:hover):not([data-k="trilogy"]) .card__pic img { filter: grayscale(.4) sepia(.1); } }
 
@@ -411,10 +406,3 @@ html:not([data-theme="light"]) .t-l, [data-theme="light"] .t-d { display: none !
 @media (max-width: 860px) { .nav .nav__menu { margin-right: 6px; } }
 [data-theme="light"] .film0::after { background: linear-gradient(90deg, rgb(var(--shade) / .4), rgb(var(--shade) / 0) 46%), linear-gradient(rgb(var(--shade) / .5), rgb(var(--shade) / 0) 12% 88%, rgb(var(--shade))); } @media (max-width: 860px) { [data-theme="light"] .film0::after { background: linear-gradient(rgb(var(--shade)), rgb(var(--shade) / 0) 18% 80%, var(--night) 99%); } }
 @media print { .cord { display: none; } }
-/* phones: the pan button joins the row a moment later, so its place is kept from the first paint */
-@media (max-width: 860px) and (prefers-reduced-motion: no-preference) { .js:not(.is-still) .stage:has(> .hero__toss) .hero__cta { padding-bottom: calc(262px * 396 / 900 - 4px); } }
-@media (max-width: 380px) and (prefers-reduced-motion: no-preference) { .js:not(.is-still) .stage:has(> .hero__toss) .hero__cta { padding-bottom: calc(262px * 396 / 900 - 8px); } }
-/* the pan, stopped by a click, says how to start it again */
-.film0__hit .pz { position: absolute; left: 63%; top: 74%; width: 56px; height: 56px; margin: -28px 0 0 -28px; } .film0__hit .pz svg { width: 22px; height: 22px; }
-/* in a narrow window the small pan goes to the left, clear of the big one */
-@media (min-width: 861px) and (max-width: 1180px) { .stage > .hero__toss { right: auto; left: calc(var(--pad) - 10px); } }
