@@ -1,6 +1,10 @@
 /* Finely Tossed. Ink, cream paper and deep green, with one flat colour for anything you can press: it moves slowly through red, gold, green, teal and blue.
    Coral stays in two places only: the dot in the wordmark and the slash in the logo.
    One typeface, the one the studio has always used: the system face (SF Pro on a Mac or iPhone), set heavy and tight. */
+/* iPhone, iPad and Mac show Apple's own SF Pro and download nothing. Everything else gets the closest free font,
+   set to the same letter height and line as SF Pro. Made by fonts.py. */
+@font-face { font-family: "FT Sans"; src: url("fonts/sans.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 96.85%; ascent-override: 99.85%; descent-override: 21.8%; line-gap-override: 0%; }
+@font-face { font-family: "FT Mono"; src: url("fonts/mono.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
 :root {
   --ink: #131215; --bone: #f7f6f2; --coral: #ff5d37; --green: #087c55;
   /* the live colour. Flat, no texture. Five stops of the same lightness, so ink text reads on all of them. */
@@ -9,8 +13,8 @@
   --night: #0d0b0a; --dusk: url("art/grain.webp") 0 0 / 120px 120px, linear-gradient(90deg, #090807, #16120f 34%, #171310 62%, #0a0908);
   --paper: #f7f6f2; --paper-2: #ebe9e2; --ink-2: #45434a; --ink-3: #5f5c63; --dark: #0d0b0a; --on-dark: #c9c7c2;
   --line: rgba(19, 18, 21, .17); --line-2: rgba(247, 246, 242, .2);
-  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --mono: var(--sans); --type: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono", "Courier New", monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "FT Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --mono: var(--sans); --type: ui-monospace, "SF Mono", SFMono-Regular, Menlo, "FT Mono", Consolas, "DejaVu Sans Mono", "Courier New", monospace;
   --pad: clamp(20px, 4.2vw, 68px); --gap: clamp(84px, 11vw, 170px); --bar: 68px;
   --out: cubic-bezier(.16, .84, .24, 1); --cut: 14px;
   /* plain copper, for the few things that carry it. The spring is a real one: damping .7, it goes a little past and comes back. */

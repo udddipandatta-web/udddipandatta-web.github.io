@@ -10,6 +10,7 @@ import { build } from "esbuild";
 const here = dirname(fileURLToPath(import.meta.url));
 const out = process.env.OUT || join(here, "..");
 const SITE = "https://finelytossed.com/";
+const UPDATED = "2026-12-27"; // the day the pages last changed, for Google
 const LINKS = process.env.LINKS ?? SITE;
 const EMAIL = "Uddipan@finelytossed.com", BACKUP = "udddipandatta@gmail.com";
 const mail = (a, q = "") => `mailto:${a}${q}`;
@@ -52,8 +53,10 @@ const head = ({ title, desc, path, r, ld, search, og = "home", ogAlt = "A steel 
 <meta property="og:image:alt" content="${esc(ogAlt)}" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="theme-color" content="#e4dac6" />
-<link rel="icon" href="${r}favicon.svg" type="image/svg+xml" />
-${pre}${index ? "" : '<meta name="robots" content="noindex" />\n'}<link rel="stylesheet" href="${r}studio/site.css" />
+<link rel="icon" href="${r}ft-icon-192.png" type="image/png" sizes="192x192" />
+<link rel="icon" href="${r}ft-icon.svg" type="image/svg+xml" sizes="any" />
+<link rel="apple-touch-icon" href="${r}apple-touch-icon.png" />
+${pre}${index ? "" : '<meta name="robots" content="noindex, follow" />\n'}<link rel="stylesheet" href="${r}studio/site.css" />
 <script>${early}</script>
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>
 </head>`;
@@ -135,7 +138,7 @@ const filters = [["all", "All"], ["hospitality", "Hospitality"], ["business", "B
 const films = projects.filter((p) => p.film);
 const obj = (k, r = "") => `<span class="obj"><img class="obj__s" src="${r}studio/shelf/${k}-s.webp" alt="" width="400" height="400" loading="lazy" decoding="async" /><span class="obj__o" data-turn="${r}studio/shelf/${k}-turn.webp"><img src="${r}studio/shelf/${k}.webp" alt="" width="400" height="400" loading="lazy" decoding="async" /></span></span>`;
 
-const home = `${head({ title: "Finely Tossed: app studio in India. Apps, websites, launch films", desc: "Finely Tossed is an app studio in India. We design and build apps, websites, WhatsApp automations, launch films and games for people who would rather be running their business.", path: "", r: "", search: "Website of an app studio. A steel frying pan on warm beige paper keeps tossing a chat bubble, a QR card, a coin, a phone, a book, a painting and a game controller, and catching them again. A shelf of the same objects, films, a menu of services in four courses, nine live projects, the process as kitchen tickets, the founder's story and a contact form that prints a ticket.", pre: `<link rel="preload" as="image" href="studio/art/hero-l.webp" imagesrcset="studio/art/hero-l-1120.webp 1120w, studio/art/hero-l.webp 2240w" imagesizes="(max-width: 860px) 200vw, 100vw" media="(prefers-reduced-motion: no-preference)" fetchpriority="high" />\n`, ld: { "@context": "https://schema.org", "@graph": [org, person, { "@type": "WebSite", "@id": SITE + "#site", url: SITE, name: "Finely Tossed", publisher: { "@id": SITE + "#studio" } }] } })}
+const home = `${head({ title: "Finely Tossed: app studio in India. Apps, websites, launch films", desc: "Finely Tossed is an app studio in India. We design and build apps, websites, WhatsApp automations, launch films and games for people who would rather be running their business.", path: "", r: "", search: "Website of an app studio. A steel frying pan on warm beige paper keeps tossing a chat bubble, a QR card, a coin, a phone, a book, a painting and a game controller, and catching them again. A shelf of the same objects, films, a menu of services in four courses, nine live projects, the process as kitchen tickets, the founder's story and a contact form that prints a ticket.", pre: `<link rel="preload" as="image" href="studio/art/hero-l.webp" imagesrcset="studio/art/hero-l-1120.webp 1120w, studio/art/hero-l.webp 2240w" imagesizes="(max-width: 860px) 200vw, 100vw" media="(prefers-reduced-motion: no-preference)" fetchpriority="high" />\n`, ld: { "@context": "https://schema.org", "@graph": [org, person, { "@type": "WebSite", "@id": SITE + "#site", url: SITE, name: "Finely Tossed", alternateName: ["FinelyTossed", "finelytossed.com"], publisher: { "@id": SITE + "#studio" } }] } })}
 <body class="home" id="top">
 ${header(true)}
 <main id="main">
@@ -356,7 +359,7 @@ ${dialog()}
 </html>`;
 };
 
-const plain = ({ title, desc, path, r, body, cls = "" }) => `${head({ title, desc, path, r, index: !cls, ld: { "@context": "https://schema.org", "@type": "WebPage", name: title, publisher: { "@type": "Organization", name: "Finely Tossed", url: SITE } } })}
+const plain = ({ title, desc, path, r, body, cls = "" }) => `${head({ title, desc, path, r, index: false, ld: { "@context": "https://schema.org", "@type": "WebPage", name: title, publisher: { "@type": "Organization", name: "Finely Tossed", url: SITE } } })}
 <body class="case" id="top">
 ${header(false).replaceAll("../../", r)}
 <main id="main"><section class="text ${cls}"><div class="wrap">
@@ -373,6 +376,9 @@ projects.forEach((p, i) => put(`work/${p.slug}/index.html`, casePage(p, i)));
 for (const [f, title, desc] of [["privacy", "Privacy | Finely Tossed", "How the Finely Tossed site handles your data: no cookies, no tracking."], ["terms", "Terms of use | Finely Tossed", "The terms for using the Finely Tossed website."]]) put(`${f}/index.html`, plain({ title, desc, path: f + "/", r: "../", body: readFileSync(join(here, f + ".html"), "utf8") }));
 put("404.html", plain({ title: "Page not found | Finely Tossed", desc: "That page isn't here.", path: "404.html", r: "/", cls: "text--lost", body: `<h1>We dropped that one.</h1>\n<p>The page you asked for isn't here. The rest of the kitchen is still running.</p>\n<p class="hero__cta"><a class="btn btn--cu" href="${LINKS || "/"}#work">See live work</a><a class="btn btn--line" href="${LINKS || "/"}">Back to the start</a></p>` }));
 put("studio/site.css", readFileSync(join(here, "site.css"), "utf8"));
-put("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${["", ...projects.map((p) => `work/${p.slug}/`), "privacy/", "terms/"].map((u) => `<url><loc>${SITE}${u}</loc></url>`).join("\n")}\n</urlset>\n`);
+put("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${["", ...projects.map((p) => `work/${p.slug}/`)].map((u) => `<url><loc>${SITE}${u}</loc><lastmod>${UPDATED}</lastmod></url>`).join("\n")}\n</urlset>\n`);
+// Privacy, terms and the 404 page stay open to visitors but out of Google (noindex above), so the home page is what people find.
+// They must stay readable for Google here, or it never sees the noindex.
+put("robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\n`);
 await build({ entryPoints: { main: join(here, "main.js") }, bundle: true, format: "esm", minify: true, target: "es2020", outdir: join(out, "studio"), legalComments: "none", nodePaths: [join(here, "node_modules")] });
 console.log("built", projects.length, "case pages, links to", LINKS || "(relative)");
