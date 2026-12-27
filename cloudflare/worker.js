@@ -14,8 +14,7 @@ const SITES = {
   "trident.finelytossed.com": "/trident",
   "gangagomti.finelytossed.com": "/gangagomti",
   "sagar.finelytossed.com": "/sagar",   // Sagar Singh, culinary portfolio
-  // Five free portfolio apps (landing page at /, the app itself at /app/)
-  "drape.finelytossed.com": "/drape",
+  // Four free portfolio apps (landing page at /, the app itself at /app/)
   "momentum.finelytossed.com": "/momentum",
   "vitrine.finelytossed.com": "/vitrine",
   "shoebox.finelytossed.com": "/shoebox",
