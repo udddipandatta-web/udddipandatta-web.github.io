@@ -177,7 +177,7 @@ fieldset { margin: 14px 0; } .chips { display: flex; flex-wrap: wrap; gap: 8px; 
 
 /* 9. the mark in steel */
 .foot { background: var(--dark); color: var(--on-dark); padding-bottom: 26px; }
-.foot__steel { overflow: hidden; } .foot__steel video { width: min(100%, 1500px, 150svh); margin: 0 auto; aspect-ratio: 24 / 11; object-fit: cover; -webkit-mask: linear-gradient(90deg, transparent, #000 5% 95%, transparent); mask: linear-gradient(90deg, transparent, #000 5% 95%, transparent); }
+.foot__steel { overflow: hidden; } .foot__steel video { width: min(100%, 1500px, 150svh); margin: 0 auto; aspect-ratio: 24 / 11; object-fit: cover; -webkit-mask: linear-gradient(90deg, transparent, #000 5% 95%, transparent), linear-gradient(#000 88%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent, #000 5% 95%, transparent), linear-gradient(#000 88%, transparent); mask-composite: intersect; }
 .foot__row { display: grid; grid-template-columns: 1.1fr 1.2fr 1fr .7fr auto; gap: 22px 32px; max-width: 1480px; margin: 0 auto; padding: 8px var(--pad) 0; font-size: 16.5px; }
 .foot__name { color: var(--paper); font: 400 21px/1.35 var(--serif); } .foot__name span { font: 400 16px/1.4 var(--sans); color: var(--on-dark); } .foot__c { align-self: end; }
 .foot a { display: inline-block; padding: 3px 0; color: var(--paper); text-decoration-color: rgba(244, 241, 234, .45); text-underline-offset: 5px; } .foot a:hover { text-decoration-color: currentColor; }
@@ -229,7 +229,7 @@ fieldset { margin: 14px 0; } .chips { display: flex; flex-wrap: wrap; gap: 8px; 
   .tickets { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(74vw, 300px); overflow-x: auto; scroll-snap-type: x mandatory; margin-right: calc(var(--pad) * -1); padding-right: var(--pad); } .ticket { scroll-snap-align: start; }
   .founder__grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: stretch; gap: 14px; } .founder__say { grid-column: 1 / -1; order: 3; } .founder__face, .founder__dough { height: 62vw; max-height: 420px; }
   .years { grid-template-columns: minmax(0, 1fr); gap: 16px; } .contact__grid, .cs__top .wrap, .cs__txt .wrap, .cs__call .wrap { grid-template-columns: minmax(0, 1fr); }
-  .foot__steel video { width: 118%; max-width: none; margin-left: -9%; }
+  .foot__steel video { width: 108%; max-width: none; margin-left: -4%; }
 }
 @media (max-width: 640px) {
   :root { --bar: 60px; }

@@ -13,7 +13,7 @@ def scene(w,h,spp):
     st=steel('tray','#c4c0b9',.24,radial=True); lathe(cat([(0,.05),(1.5,.05),(1.74,.052),(1.95,.10),(2.10,.13),(2.13,.115),(2.0,.05),(1.7,.0),(0,.0)],5),st,200)
     I=[(painting,(-1.02,.50),(-.10,0,.30),.66),(shoebox,(-.40,.98),(0,0,.12),.52),(qr,(.24,.98),(0,0,-.03),.62),(ganga,(.86,.70),(-.14,0,-.20),.58),(bubble,(1.18,.02),(-.10,0,-.46),.42),(page,(-.92,-.42),(LAY+.25,0,.24),.50),(coin,(-.34,.10),(-.16,0,.18),.36),(cooks,(.20,-.30),(0,0,.1),.44),(pad,(.98,-.66),(LAY+.42,0,-.12),.46),(salon,(-.30,-1.06),(LAY,0,1.25),.48)]
     for fn,(x,y),r,k in I:
-        o=fn(); o.scale=(k,k,k); o.rotation_euler=r; C().view_layer.update(); z=min((o.matrix_world@v.co).z for v in o.data.vertices); o.location=(x,y,.056-z)
+        o=fn(); o.scale=(k,k,k); o.rotation_euler=r; C().view_layer.update(); z=min((o.matrix_world@v.co).z for v in o.data.vertices); o.location=(x,y,.056-z); o['is']=fn.__name__
     d=cloche(); o=join(d,'lid'); k=R/.65; o.data.transform(Matrix.Scale(k,4)); o.rotation_mode='XYZ'
     in_=lathe([((R-.075)*math.sin(a),(R-.075)*.86*math.cos(a)) for a in [math.pi/2*i/36 for i in range(37)]],steel('inside','#b9b5ad',.34,bmp=.08,fing=.05,radial=True),120)
     if in_.data.polygons[-1].normal.z>0: in_.data.flip_normals()
@@ -29,4 +29,4 @@ if __name__=='__main__':
     for f in range(a,min(b,NF),st):
         q=W+f'{out}/{f:03d}.png'
         if os.path.exists(q): continue
-        s.frame_set(f); t=time.time(); shot(q); print(f,round(time.time()-t,1),flush=True)
+        [setattr(o,'hide_render',(o.get('is')=='painting' and f<26) or (o.get('is')=='pad' and f<13)) for o in s.objects if o.get('is')]; s.frame_set(f); t=time.time(); shot(q); print(f,round(time.time()-t,1),flush=True)

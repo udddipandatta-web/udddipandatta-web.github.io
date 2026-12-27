@@ -28,8 +28,8 @@ def toss(i):
     else: o=steam(o,'burst',f-9,.47,.74,1.05,VAP,.95); o=steam(o,'burst',(f-48-30)*1.35,.47,.76,.95,VAP,.95)
     return o
 def cloche(i): rgb,a=shade(load('cloche',i),.80,fade(.5,.70,.62,.60)); o=rgb*a+GREEN*(1-a); return steam(o,'lid',i-8,.66,.80,.62,(226,232,230),.62)
-def ft(i): im=load('ft',i); a=im[...,3:]/255; o=im[...,:3]*a+DARK*(1-a); return steam(o,'soft',i,.5,1.02,.95,(196,204,208),.30)
-J=dict(toss=(toss,272,48,[(960,'',23),(640,'-m',25)]),cloche=(cloche,88,30,[(1200,'',22),(760,'-m',24)]),ft=(ft,96,30,[(1440,'',21),(820,'-m',23)]))
+def ft(i): im=load('ft',min(i,84)); a=im[...,3:]/255; o=np.maximum(im[...,:3]*a+DARK*(1-a),DARK); return steam(o,'soft',i,.5,1.02,1.5,(196,204,208),.20)   # nothing is blacker than the page
+J=dict(toss=(toss,272,48,[(960,'',23),(640,'-m',25)]),cloche=(cloche,88,30,[(1200,'',22),(760,'-m',24)]),ft=(ft,96,30,[(1296,'',21),(820,'-m',23)]))
 def run(k):
     fn,n,fps,vs=J[k]; F=[fn(i).clip(0,255).astype(np.uint8) for i in range(n)]; RG=[cv2.cvtColor(f,cv2.COLOR_BGR2RGB) for f in F]; h,w=F[0].shape[:2]
     for W2,suf,crf in vs:
