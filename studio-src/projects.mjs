@@ -168,7 +168,7 @@ export const projects = [
 export const slots = ["taxtray", "trident-agra", "momentum", "folio", "vitrine", "shoebox", "fresh-cut-salon", "uddipan-cooks", "ganga-to-gomti"];
 
 // The menu, four courses. Each dish: name, what it is, and proof you can open.
-// Proof: live = opens the product, film = plays it here, toss = the pan at the top, web = any other page
+// Proof: live = opens the product, film = plays it here, web = any other page
 const live = (s, t) => ["live", s, t], film = (s, t) => ["film", s, t];
 export const courses = [
   { art: "software", no: "First course", title: "Software", say: "What a business opens in the morning and closes at night.",
@@ -193,7 +193,7 @@ export const courses = [
     dishes: [
       ["Digital menus", "Prices, allergens and a story for every course.", [live("ganga-to-gomti", "Ganga to Gomti")]],
       ["QR ordering", "Scan the table. The kitchen already knows.", [live("trident-agra", "Trident Agra")]],
-      ["Games", "Small ones, for brands and for fun.", [["toss", "#top", "Toss our pan"]]],
+      ["Games", "Small ones, for brands and for fun.", []],
       ["Interactive pages", "Things you turn, drag and open.", [live("uddipan-cooks", "Uddipan Cooks")]],
       ["3D objects in Blender", "Modelled, lit and rendered here. The pan is one.", [live("momentum", "Momentum's coins")]],
     ] },

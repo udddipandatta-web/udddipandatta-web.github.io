@@ -59,8 +59,6 @@ ${pre}${index ? "" : '<meta name="robots" content="noindex" />\n'}<link rel="sty
 
 // the pan you can press: a rendered steel pan, its words lie in it
 const skillet = (r, t) => `<span class="skillet__p" aria-hidden="true"><img src="${r}studio/art/toss.webp" alt="" width="900" height="396" decoding="async" /><span class="skillet__t">${t}</span></span><span class="skillet__s" aria-hidden="true"><i></i><i></i><i></i></span>`;
-// the same pan from above, behind a project's title. Its handle goes right, then left, down the page.
-const hob = (r, cls = "", lazy = true) => `<span class="hob${cls}" aria-hidden="true">${["", "-l"].map((l) => `<img class="t-${l ? "l" : "d"}" src="${r}studio/art/hob${l}.webp" srcset="${r}studio/art/hob${l}-800.webp 800w, ${r}studio/art/hob${l}.webp 1500w" sizes="(max-width: 860px) 150vw, 62vw" alt="" width="1500" height="1905" ${lazy || l ? 'loading="lazy" ' : ""}decoding="async" />`).join("")}</span>`;
 const sections = [["films", "Films"], ["services", "Services"], ["work", "Work"], ["process", "Process"], ["founder", "Founder"], ["contact", "Contact"]];
 const header = (home, back = "#work") => { const h = home ? "" : LINKS || "../../"; return `<a class="skip" href="#main">Skip to the content</a>
 <header class="nav" id="nav">
@@ -114,17 +112,16 @@ const scene = (k, r, sizes, extra = 'loading="lazy"', alt = "") => ["", "-l"].ma
 const CLIP = ["salon", "cooks", "ganga"];
 const card = (p) => `<li class="card" id="w-${p.key}" data-k="${p.key}" data-cats="${p.cats.join(" ")}">
   <div class="card__pic" data-label="Open">${p.key === "trilogy" ? loop(p, "", "Clips from the Godrej Trilogy concept film, no sound") : set(p, "", "(max-width: 860px) 160vw, 100vw")}${CLIP.includes(p.key) ? `<video class="card__v" data-lit data-src="${A}c-${p.key}.mp4" width="1280" height="720" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>` : ""}</div>
-  ${hob("")}
   <div class="card__txt">
     <span class="tag tag--${p.tag.split(" ")[0].toLowerCase()}">${p.tag}</span>
     <h3><a href="${LINKS}work/${p.slug}/">${esc(p.short || p.name)}</a></h3>
     <p>${esc(p.line)}${p.note ? ` <strong>${esc(p.note)}</strong>` : ""}</p>
-    <p class="card__go">${p.live ? `<a class="btn btn--cu" href="${p.live}" target="_blank" rel="noopener">Open it<span class="sr">, ${esc(p.name)}</span></a>` : `<button class="btn btn--cu" type="button" ${film(p)}>Watch with sound</button>`}<a class="btn btn--line" href="${LINKS}work/${p.slug}/">How we made it<span class="sr">, ${esc(p.name)}</span></a></p>
+    <p class="card__go">${p.live ? `<a class="btn btn--cu" href="${p.live}" target="_blank" rel="noopener">Open it<span class="sr">, ${esc(p.name)}</span></a>` : `<button class="btn btn--cu" type="button" ${film(p)}>Watch with sound</button>`}<a class="btn btn--line btn--pan" href="${LINKS}work/${p.slug}/">How we made it<span class="sr">, ${esc(p.name)}</span></a></p>
     ${p.live ? `<p class="card__more"><a class="lnk" href="${p.live}" target="_blank" rel="noopener">${p.live.replace("https://", "")}</a>${p.film ? `<button class="lnk" type="button" ${film(p)}>Watch the film, ${secs(p.secs)}<span class="sr">, ${esc(p.name)}</span></button>` : ""}</p>` : ""}
   </div>
 </li>`;
 
-const proof = ([kind, to, t]) => kind === "film" ? `<button class="lnk" type="button" ${film(by[to])}>${esc(t)}<span class="sr">, play the film</span></button>` : kind === "toss" ? `<a class="skillet skillet--s" href="${to}" data-toss aria-label="${esc(t)}">${skillet("", esc(t))}</a>` : `<a class="lnk" href="${kind === "live" ? by[to].live : to}" target="_blank" rel="noopener">${esc(t)}</a>`;
+const proof = ([kind, to, t]) => kind === "film" ? `<button class="lnk" type="button" ${film(by[to])}>${esc(t)}<span class="sr">, play the film</span></button>` : `<a class="lnk" href="${kind === "live" ? by[to].live : to}" target="_blank" rel="noopener">${esc(t)}</a>`;
 
 const steps = [
   ["01", "We visit", "We sit where the work happens, at the pass, the front desk or the filing cabinet, and watch how the day actually runs.", "Seen"],
@@ -334,7 +331,7 @@ const casePage = (p, i) => {
 ${header(false, "#w-" + k)}
 <main id="main">
   <section class="cs__top"><div class="wrap">
-    <div>${hob(r, i % 2 ? " hob--l" : "", false)}<p class="cs__kind mono"><a href="${l}#work">Work</a><span>${esc(p.short || p.name)}</span><span>${p.tag}</span></p>
+    <div><p class="cs__kind mono"><a href="${l}#work">Work</a><span>${esc(p.short || p.name)}</span><span>${p.tag}</span></p>
     <h1 class="mask mask--load">${words(p.h1)}</h1>
     <p class="cs__line">${esc(p.line)}</p>
     <p class="hero__cta">${p.live ? `<a class="btn btn--cu" href="${p.live}" target="_blank" rel="noopener">Open ${esc(p.short || p.name)}</a>` : `<button class="btn btn--cu" type="button" ${film(p, r)}>Watch with sound</button>`}</p>${p.note ? `<p class="cs__note"><b>${esc(p.note)}</b></p>` : ""}</div>

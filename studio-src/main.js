@@ -3,8 +3,6 @@ import Lenis from "lenis";
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const net = navigator.connection || {};
-const slow = !!net.saveData || /(^|-)[23]g$/.test(net.effectiveType || "");
 const small = matchMedia("(max-width: 860px)").matches;
 const mouse = matchMedia("(hover: hover) and (pointer: fine)").matches;
 const root = document.documentElement;
@@ -44,7 +42,6 @@ document.addEventListener("click", (e) => {
     shut(menu, 380);
   } else goTo(to);
   if (to.id !== "top") { to.tabIndex = -1; to.focus({ preventScroll: true }); to.style.outline = "none"; }
-  if ("toss" in a.dataset) setTimeout(() => toss?.(), 1000);
 });
 
 /* a dialog leaves the way it came: its closing motion plays, then it closes */
@@ -80,14 +77,46 @@ once($$(".mask:not(.mask--load)"), { rootMargin: "0px 0px -8% 0px" }, (el) => el
 once([$("#row")], { rootMargin: "0px 0px -22% 0px" }, (el) => el.classList.add("is-in"));
 
 /* poster pictures wait until they are nearly on screen */
-once($$("video[data-poster]"), { rootMargin: "1100px 0px" }, (v) => { const face = () => { const p = ((calm || slow) && v.dataset.end) || v.dataset.poster; v.poster = "lit" in v.dataset ? lit(p) : p; }; face(); if ("lit" in v.dataset) swaps.push(face); });
+once($$("video[data-poster]"), { rootMargin: "1100px 0px" }, (v) => { const face = () => { const p = (calm && v.dataset.end) || v.dataset.poster; v.poster = "lit" in v.dataset ? lit(p) : p; }; face(); if ("lit" in v.dataset) swaps.push(face); });
+
+/* Moving pictures keep moving. A slow or dropped connection never switches them off: a clip that should be playing and is not
+   is asked again, and fetched again if it broke. Where the browser refuses to play by itself (a Mac saving its battery), the
+   clip is wound on by hand, picture by picture. */
+const wind = (v) => {
+  if (v.wound) return; v.wound = true;
+  fetch(v.currentSrc || v.src).then((r) => (r.ok ? r.blob() : Promise.reject())).then((b) => { const t = v.currentTime; v.src = URL.createObjectURL(b); v.preload = "auto"; v.load(); v.currentTime = t; }).catch(() => {});
+  let last = 0;
+  const step = (t) => {
+    const dt = Math.min(0.1, (t - last) / 1000 || 0); last = t;
+    if (!v.paused) { v.wound = false; return; }
+    if (v.due?.() && v.readyState > 1 && !v.seeking) {
+      if (!v.rolling) { v.rolling = true; v.dispatchEvent(new Event("playing")); }
+      const d = v.duration, n = v.currentTime + dt * v.playbackRate;
+      if (n < d - 0.02) v.currentTime = n; else if (v.loop) v.currentTime = 0; else { v.rolling = false; v.dispatchEvent(new Event("ended")); }
+    } else if (!v.due?.()) v.rolling = false;
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+};
+const go = (v) => (v.wound ? Promise.resolve() : v.play().catch((e) => { if (e.name !== "NotAllowedError") throw e; wind(v); }));
+const steady = (v, due) => {
+  let last = -1, stuck = 0, tries = 0; v.due = () => !document.hidden && due();
+  v.addEventListener("error", () => { if (v.src && tries++ < 8) setTimeout(() => { if (v.error) { v.load(); if (v.due()) go(v).catch(() => {}); } }, 700); });
+  setInterval(() => {
+    if (!v.due() || !v.src || v.wound) { stuck = 0; return; }
+    if (v.currentTime !== last) { last = v.currentTime; stuck = tries = 0; return; }
+    if (++stuck < 3) return; stuck = 0;
+    if (v.error || (v.networkState !== 2 && v.readyState < 3)) { if (tries++ > 8) return; const t = v.currentTime; v.load(); v.currentTime = t; }
+    go(v).catch(() => {});
+  }, 1000);
+};
 
 /* looping film clips: fetched and played only while on screen */
-let paused = calm || slow;
+let paused = calm;
 const loops = $$("video.loop"), vis = new Set();
-const sync = () => loops.forEach((v) => { if (vis.has(v) && !paused) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); } else v.pause(); });
+const sync = () => loops.forEach((v) => { if (vis.has(v) && !paused) { if (!v.src) v.src = v.dataset.src; go(v).catch(() => {}); } else v.pause(); });
 const vo = new IntersectionObserver((es) => { es.forEach((e) => (e.isIntersecting ? vis.add(e.target) : vis.delete(e.target))); sync(); }, { threshold: 0.2 });
-loops.forEach((v) => vo.observe(v));
+loops.forEach((v) => { vo.observe(v); if (!calm) steady(v, () => vis.has(v) && !paused); });
 const pause = $("#pause");
 if (pause) {
   /* one small round button, no words. The films themselves answer to a click too. */
@@ -100,19 +129,22 @@ if (pause) {
 /* rendered clips: loaded whole, so they never stop halfway */
 const src = (v, light) => { const u = (small && v.dataset.small) || v.dataset.src; return "lit" in v.dataset ? lit(u, light) : u; };
 const shows = (v) => new Promise((ok) => { v.addEventListener("loadeddata", ok, { once: true }); v.addEventListener("error", ok, { once: true }); });
-const ready = (v) => new Promise((ok, no) => { if (v.readyState > 3) return ok(); v.addEventListener("canplaythrough", ok, { once: true }); v.addEventListener("error", no, { once: true }); v.preload = "auto"; if (!v.src) v.src = src(v); v.load(); });
+const ready = (v, left = 4) => loaded(v).catch((e) => { if (!left) throw e; return new Promise((ok) => setTimeout(ok, 1500)).then(() => { v.removeAttribute("src"); return ready(v, left - 1); }); });
+const loaded = (v) => new Promise((ok, no) => { if (v.readyState > 3) return ok(); v.addEventListener("canplaythrough", ok, { once: true }); v.addEventListener("error", no, { once: true }); v.preload = "auto"; if (!v.src) v.src = src(v); v.load(); });
 /* the steel mark makes a full turn, stands still in the steam for a moment (a second clip, from its last frame), then turns again,
    for as long as you look at it */
 const steel = $("#steel");
-if (steel && !calm && !slow) {
+if (steel && !calm) {
   const a = $("#ftA"), b = $("#ftB");
   let seen = false, done = false, on = false, rest = 0;
-  const turn = () => { if (!done || !seen) return; done = false; a.currentTime = 0; a.play().then(() => { steel.classList.remove("is-held"); setTimeout(() => { if (!done) b.pause(); }, 700); }).catch(() => { done = true; }); };
-  const keep = () => { const v = done ? b : a; if (seen && on && !document.hidden) v.play().catch(() => {}); else { a.pause(); b.pause(); } };
+  const turn = () => { if (!done || !seen) return; done = false; a.currentTime = 0; go(a).then(() => { steel.classList.remove("is-held"); setTimeout(() => { if (!done) b.pause(); }, 700); }).catch(() => { done = true; }); };
+  const keep = () => { const v = done ? b : a; if (seen && on && !document.hidden) go(v).catch(() => {}); else { a.pause(); b.pause(); } };
   once([steel], { rootMargin: "900px 0px" }, () => { const got = ready(a); a.addEventListener("playing", () => { b.src = src(b); b.preload = "auto"; b.load(); }, { once: true }); once([steel], { threshold: 0.5 }, () => got.then(() => { on = true; keep(); }).catch(() => {})); });
-  a.addEventListener("ended", () => { done = true; keep(); });
+  steady(a, () => seen && on && !done); steady(b, () => seen && on && done && !!b.src);
+  /* the steam is a pause between two turns. If it is slow to arrive, the mark turns again without it. */
+  a.addEventListener("ended", () => { done = true; keep(); clearTimeout(rest); rest = setTimeout(turn, 3200); });
   b.addEventListener("playing", () => { if (!done) return; steel.classList.add("is-held"); clearTimeout(rest); rest = setTimeout(turn, 2600); });
-  new IntersectionObserver(([e]) => { seen = e.isIntersecting; keep(); }).observe(steel);
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen && done) { clearTimeout(rest); rest = setTimeout(turn, 2600); } keep(); }).observe(steel);
   document.addEventListener("visibilitychange", keep);
   swaps.push(() => { if (!a.src) return; clearTimeout(rest); done = false; steel.classList.remove("is-held"); b.pause(); a.src = src(a); if (b.src) b.src = src(b); keep(); return shows(a); });
   if (mouse) steel.addEventListener("click", turn);
@@ -126,7 +158,7 @@ const ask = () => (due ||= requestAnimationFrame(run));
 addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask);
 const scene = (el, fn) => scenes.push(() => { const r = el.getBoundingClientRect(); if (r.top < innerHeight * 1.2 && r.bottom > -innerHeight * 0.2) fn(Math.max(0, Math.min(1, -r.top / Math.max(1, r.height - innerHeight))), r); });
 const span = (p, a, b) => Math.max(0, Math.min(1, (p - a) / (b - a)));
-const still = calm || slow;
+const still = calm;
 if (still) root.classList.add("is-still");
 
 /* a clip that follows the scroll: every frame is a key frame, held in memory, so it can be stepped either way */
@@ -154,21 +186,22 @@ $$(".skillet").forEach((b) => {
 });
 const pan = $("#pan");
 /* on a phone the header already says "Start a project", so the pan's own buttons take that place */
-if (pan && small && !still) $(".hero__cta").append($(".hero__toss"));
+if (pan && !still) { const narrow = matchMedia("(max-width: 860px)"), place = () => (narrow.matches ? $(".hero__cta").append($(".hero__toss")) : $("#heroStory").before($(".hero__toss"))); place(); narrow.addEventListener("change", place); }
 if (pan && !still) {
   const a = $("#panA"), b = $("#panB"), stop = $("#panPause"), REST = 3.86;
   let held = false, seen = true, big = 0, got;
   const show = (v) => [a, b].forEach((x) => x.classList.toggle("is-on", x === v));
-  const keep = () => { if (seen && !held && !document.hidden) (big === 2 ? b : a).play().catch(() => {}); else { a.pause(); b.pause(); } };
-  const label = () => { stop.dataset.cue = held ? "play" : "pause"; stop.setAttribute("aria-label", held ? "Play the pan" : "Pause the pan"); };
+  const keep = () => { if (seen && !held && !document.hidden) go(big === 2 ? b : a).catch(() => {}); else { a.pause(); b.pause(); } };
+  const label = () => { stop.dataset.cue = held ? "play" : "pause"; stop.setAttribute("aria-label", held ? "Play the pan" : "Pause the pan"); stop.innerHTML = held ? `<span class="pz">${ICON.play}</span>` : ""; };
   const loadB = () => (got ||= ready(b));
+  steady(a, () => seen && !held && big !== 2); steady(b, () => seen && !held && big === 2);
   a.addEventListener("playing", () => { if (big !== 2) show(a); });
   a.addEventListener("canplaythrough", () => setTimeout(() => loadB().catch(() => {}), 600), { once: true });
   b.addEventListener("ended", () => { big = 0; a.currentTime = 0; a.playbackRate = 1; keep(); });
   /* some browsers hold back a film until the first touch */
-  ["pointerdown", "keydown", "touchend"].forEach((e) => addEventListener(e, () => a.paused && keep(), { passive: true }));
+  ["pointerdown", "keydown", "touchend"].forEach((e) => addEventListener(e, () => a.paused && !a.wound && keep(), { passive: true }));
   document.addEventListener("visibilitychange", keep);
-  new IntersectionObserver(([e]) => { seen = e.isIntersecting; keep(); }).observe(pan);
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (!seen && held) { held = false; label(); } keep(); }).observe(pan);
   /* bring the loop to rest, quickly if it is mid-air, then throw */
   const throwBig = () => {
     held = false; label(); keep();
@@ -180,7 +213,7 @@ if (pan && !still) {
       if (b.error) { big = 0; a.playbackRate = 1; return; }
       if (!rest || b.readyState < 3) return requestAnimationFrame(wait);
       big = 2; b.currentTime = 0;
-      b.play().then(() => { show(b); a.pause(); a.playbackRate = 1; }).catch(() => { big = 0; a.playbackRate = 1; });
+      go(b).then(() => { show(b); a.pause(); a.playbackRate = 1; }).catch(() => { big = 0; a.playbackRate = 1; });
     };
     wait();
   };
@@ -198,7 +231,8 @@ if (pan && !still) {
     setTimeout(() => loadB().catch(() => {}), 900);
   });
   const start = () => { a.src = src(a); a.preload = "auto"; keep(); };
-  document.readyState === "complete" ? start() : addEventListener("load", start, { once: true });
+  /* as soon as the still picture of the pan is there, not when the whole page is */
+  const face = $(themed() ? ".t-l img" : ".t-d img", pan); face.decode().catch(() => {}).then(start);
   /* the page moves on: the words change while the pan goes on tossing */
   scene(hero, (p) => { pan.style.setProperty("--p", p.toFixed(3)); hero.classList.toggle("is-gone", p > 0.3); hero.classList.toggle("is-story", p > 0.42); });
 }
@@ -208,7 +242,7 @@ const lid = $("#lidV");
 if (lid && !still) { const c = follow(lid); swaps.push(c.swap); let ok = 0, q = 0; once([$("#lift")], { rootMargin: "1200px 0px" }, () => c.load().then(() => { ok = 1; c.to(span(q, 0.08, 0.8) * lid.duration); }).catch(() => {})); scene($("#lift"), (p) => { q = p; if (ok) c.to(span(p, 0.08, 0.8) * lid.duration); }); }
 
 /* pictures settle as their screen arrives */
-if (!calm) $$(".course, .card").forEach((el) => { const pic = $(".card__pic", el), hob = $(".hob", el); scene(el, (p, r) => { const v = Math.max(0, Math.min(1, 1 - r.top / innerHeight)).toFixed(3); pic.style.setProperty("--in", v); hob?.style.setProperty("--in", v); }); });
+if (!calm) $$(".course, .card").forEach((el) => { const pic = $(".card__pic", el); scene(el, (p, r) => { const v = Math.max(0, Math.min(1, 1 - r.top / innerHeight)).toFixed(3); pic.style.setProperty("--in", v); }); });
 
 /* kitchen dockets print down from under the rail, one after the other, dead straight, and get their stamp */
 const rail = $("#process");

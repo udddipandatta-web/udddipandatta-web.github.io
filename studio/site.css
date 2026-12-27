@@ -51,7 +51,7 @@ h4 { font-size: 17px; font-weight: 680; line-height: 1.3; }
 .btn:hover::before { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
 /* the one that changes colour */
 /* red, green, blue and back, three minutes for the round. From red to green it goes through a pale tone, because the straight way there is orange. */
-@keyframes live { 0%, 12% { background-color: #ff6474; } 21% { background-color: #ffb3bd; } 28% { background-color: #f7efe6; } 36% { background-color: #eddf6a; } 45% { background-color: #a5d94f; } 60%, 64% { background-color: #3fcf8e; } 80% { background-color: #35c4cf; } 96%, 100% { background-color: #6ea8ff; } }
+@keyframes live { 0%, 12% { background-color: #ff6474; } 21% { background-color: var(--live-1, #ffb3bd); } 28% { background-color: var(--live-2, #f7efe6); } 36% { background-color: #eddf6a; } 45% { background-color: #a5d94f; } 60%, 64% { background-color: #3fcf8e; } 80% { background-color: #35c4cf; } 96%, 100% { background-color: #6ea8ff; } }
 @keyframes live-c { 0%, 12% { color: #ff6474; } 21% { color: #ffb3bd; } 28% { color: #f7efe6; } 36% { color: #eddf6a; } 45% { color: #a5d94f; } 60%, 64% { color: #3fcf8e; } 80% { color: #35c4cf; } 96%, 100% { color: #6ea8ff; } }
 .btn--cu { color: #131215; transition: transform .35s var(--out); }
 .btn--cu::before { background: var(--live); }
@@ -340,22 +340,14 @@ html:not(.js) .film0__hit, .is-still .film0__hit { display: none; }
 .skillet__s { position: absolute; left: 31%; top: 40%; width: 0; height: 0; pointer-events: none; } .skillet__s i { position: absolute; left: -75px; top: -75px; width: 150px; height: 150px; background: url("art/puff.webp") 50% / contain no-repeat; opacity: 0; }
 .is-toss .skillet__s i { animation: puff 1.5s .16s cubic-bezier(.15, .6, .4, 1); } .is-toss .skillet__s i:nth-child(2) { --x: -46px; --t: -70deg; animation-delay: .24s; } .is-toss .skillet__s i:nth-child(3) { --x: 48px; --t: 60deg; animation-delay: .32s; }
 @keyframes puff { 0% { opacity: 0; transform: translate(0, 24px) scale(.3); } 16% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x, 6px), -120px) rotate(var(--t, 25deg)) scale(1.5); } }
-.skillet--s { width: 216px; margin: 2px 0 -6px -8px; } @media (min-width: 861px) { .course li:has(.skillet--s) { position: relative; min-height: 82px; padding-right: 196px; } .course .skillet--s { position: absolute; right: -6px; top: 50%; translate: 0 -50%; width: 196px; margin: 0; } .course .skillet--s .skillet__t { font-size: 13px; } } .skillet--s .skillet__t { font-size: 13.5px; } .skillet--s .skillet__s { scale: .7; }
 .hero__toss { bottom: 12px; right: calc(var(--pad) - 14px); }
 
-/* the pan behind a project's title: the words sit in it, the handle goes off to one side, right, then left */
-.hob { --d: min(82svh, 44vw); position: absolute; z-index: 0; left: 18vw; top: calc(50% - 14px); width: 0; height: 0; pointer-events: none; }
-.hob img { position: absolute; max-width: none; width: calc(var(--d) * 1.252); height: auto; left: calc(var(--d) * -.512); top: calc(var(--d) * -.541); transform-origin: 40.9% 34%; will-change: transform; }
-.hob img { transform: rotate(calc((var(--in, 1) - 1) * 26deg + var(--lean, 0deg))); }
-.hob--l, .card:nth-child(even of :not([hidden])) .hob { scale: -1 1; --lean: 11deg; }
-.card__txt { z-index: 2; } @media (min-width: 861px) { .card__txt { padding-bottom: 112px; } .card:is([data-k="trident"], [data-k="vitrine"], [data-k="folio"]) .hob { left: 14.5vw; } } @media (min-width: 861px) and (max-width: 1180px) { .hob { --d: min(86svh, 50vw); } }
-.cs__top { position: relative; isolation: isolate; overflow: clip; } .cs__top .wrap > div { position: relative; } .cs__top .hob { --d: min(43vw, 660px); z-index: -1; left: 47%; top: 50%; } .cs__top .cs__line { max-width: 25em; } @media (min-width: 861px) { .cs__top .wrap { min-height: min(calc(100svh - var(--bar)), 820px); padding-block: 40px 90px; } }
-.card[data-k="ganga"] .hob { transition: opacity .35s; } @media (min-width: 861px) { .card[data-k="ganga"].is-lit .hob { opacity: 0; } }
-@media (max-width: 860px) {
-  .hob { --d: 116vw; left: 47%; top: calc(max(62vw, 240px) + 45vw); } .card__txt { padding-bottom: 132px; }
-  .cs__top .hob { --d: 116vw; top: 42%; left: 47%; } .cs__top .wrap > div { padding-bottom: 25vw; }
-  .skillet { width: 262px; } .skillet__t { font-size: 14.5px; } .hero__cta .hero__toss { flex-basis: 100%; flex-direction: row; margin: -4px 0 -10px -10px; } .skillet--s { width: 230px; } .skillet--s .skillet__t { font-size: 14px; }
-}
+/* the story button is a little pan: the same box, with a short handle in the same colour */
+.btn--pan { --c: #3a3531; margin-right: 58px; } [data-theme="light"] .btn--pan { --c: #2b2623; color: #f7f6f2; }
+.btn--pan::after { content: ""; position: absolute; z-index: -1; left: calc(100% - 10px); top: 50%; width: 68px; height: 18px; margin-top: -12px; background: var(--c); transform: rotate(-5deg); transform-origin: 0 50%; border-radius: 0 9px 9px 0; -webkit-mask: radial-gradient(circle at calc(100% - 10px) 50%, #0000 2.9px, #000 3.4px); mask: radial-gradient(circle at calc(100% - 10px) 50%, #0000 2.9px, #000 3.4px); clip-path: polygon(0 0, 14% 12%, 34% 20%, 62% 14%, 100% 0, 100% 100%, 62% 86%, 34% 80%, 14% 88%, 0 100%); transition: transform .45s var(--spring); }
+@media (hover: hover) { .btn--pan:hover::after { transform: rotate(-13deg); } }
+.card__txt { z-index: 2; } .cs__top { position: relative; isolation: isolate; overflow: clip; } .cs__top .wrap > div { position: relative; }
+@media (max-width: 860px) { .skillet { width: 262px; } .skillet__t { font-size: 14.5px; } .hero__cta .hero__toss { flex-basis: 100%; flex-direction: row; margin: -4px 0 -10px -10px; } }
 
 /* the founder's line: three colours, one serif, room around it */
 .sign { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap; gap: .9em; font: 500 clamp(19px, 1.62vw, 27px)/1.25 "New York", ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; letter-spacing: .012em; color: var(--ink); }
@@ -385,19 +377,18 @@ html:not(.js) .film0__hit, .is-still .film0__hit { display: none; }
 ::view-transition-old(root) { animation: vt-out .32s cubic-bezier(.4, 0, .6, 1) both; } ::view-transition-new(root) { animation: vt-in .5s var(--spring) both, fade .24s ease-out both; }
 @keyframes vt-in { from { transform: scale(var(--from)); } } @keyframes vt-out { to { transform: scale(var(--to)); opacity: 0; } }
 :root { --from: .93; --to: 1.05; } :root[data-go="back"] { --from: 1.06; --to: .92; }
-[data-go] .cs__top .wrap > div > :not(.hob), [data-go] .card:target .card__txt > * { animation: rise .5s var(--spring) backwards; animation-delay: calc(90ms + var(--n, 5) * 42ms); } [data-go] :is(.cs__top .wrap > div, .card__txt) > :nth-child(1) { --n: 0; } [data-go] :is(.cs__top .wrap > div, .card__txt) > :nth-child(2) { --n: 1; } [data-go] :is(.cs__top .wrap > div, .card__txt) > :nth-child(3) { --n: 2; } [data-go] :is(.cs__top .wrap > div, .card__txt) > :nth-child(4) { --n: 3; }
+[data-go] .cs__top .wrap > div > *, [data-go] .card:target .card__txt > * { animation: rise .5s var(--spring) backwards; animation-delay: calc(90ms + var(--n, 5) * 42ms); } [data-go] :is(.cs__top .wrap > div, .card__txt) > :nth-child(1) { --n: 0; } [data-go] :is(.cs__top .wrap > div, .card__txt) > :nth-child(2) { --n: 1; } [data-go] :is(.cs__top .wrap > div, .card__txt) > :nth-child(3) { --n: 2; } [data-go] :is(.cs__top .wrap > div, .card__txt) > :nth-child(4) { --n: 3; }
 .is-leaving main { transform: scale(.97); opacity: 0; transition: transform .24s ease-in, opacity .24s ease-in; }
-@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } .js .hob img { transform: rotate(var(--lean, 0deg)); } }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
 
 /* DAYLIGHT. The same site with the lights on: beige paper, brown ink. Only what sits in the dark changes; the green, the
    changing colour, the paper tickets and the cinema stay as they are. */
 html:not([data-theme="light"]) .t-l, [data-theme="light"] .t-d { display: none !important; }
-[data-theme="light"] { --night: #e4dac6; --dusk: url("art/grain.webp") 0 0 / 120px 120px, linear-gradient(90deg, #e1d6c1, #e7ddca 34%, #e8dfcd 62%, #e2d8c4); --shade: 228 218 198; --cop: #96420f; --soft: #40382f; --softer: #352e27; --slab: #cbbda2; }
+[data-theme="light"] { --night: #e4dac6; --dusk: url("art/grain.webp") 0 0 / 120px 120px, linear-gradient(90deg, #e1d6c1, #e7ddca 34%, #e8dfcd 62%, #e2d8c4); --shade: 228 218 198; --cop: #96420f; --soft: #40382f; --softer: #352e27; --slab: #cbbda2; --live-1: #ffa3b0; --live-2: #fffdf8; }
 [data-theme="light"] :is(.nav, .over, .hero, .shelf, .reel:not(.reel--tax), .menu, .work, .proof, .foot, .cs__top, .cs__next) { --bone: #1b1612; --on-dark: #4a4138; --brass: #1b1612; --line-2: rgba(27, 22, 18, .24); --paper: #1b1612; }
 [data-theme="light"] .tick { background-color: #fffdf6; } [data-theme="light"] .tag:is(.tag--client, .tag--demo, .tag--concept) { background: #1b1612; color: #f7f6f2; }
 [data-theme="light"] .reel__v::after { background: linear-gradient(0deg, rgb(var(--shade)) 13%, rgb(var(--shade) / .8) 38%, rgb(var(--shade) / 0) 68%); }
 [data-theme="light"] .reel--up { background: var(--dusk) var(--night); }
-[data-theme="light"] .btn--cu::after { content: ""; position: absolute; inset: -1.5px; z-index: -2; background: #1b1612; clip-path: polygon(0 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%); transition: clip-path .35s var(--out); } [data-theme="light"] .btn--cu:hover::after { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
 [data-theme="light"] .proof__n { animation: none; color: var(--green); }
 [data-theme="light"] .cur:not(.is-cue) .cur__ring { border-color: #1b1612; }
 [data-theme="light"] .obj { filter: drop-shadow(0 9px 8px rgba(70, 48, 20, .34)); }
@@ -423,3 +414,7 @@ html:not([data-theme="light"]) .t-l, [data-theme="light"] .t-d { display: none !
 /* phones: the pan button joins the row a moment later, so its place is kept from the first paint */
 @media (max-width: 860px) and (prefers-reduced-motion: no-preference) { .js:not(.is-still) .stage:has(> .hero__toss) .hero__cta { padding-bottom: calc(262px * 396 / 900 - 4px); } }
 @media (max-width: 380px) and (prefers-reduced-motion: no-preference) { .js:not(.is-still) .stage:has(> .hero__toss) .hero__cta { padding-bottom: calc(262px * 396 / 900 - 8px); } }
+/* the pan, stopped by a click, says how to start it again */
+.film0__hit .pz { position: absolute; left: 63%; top: 74%; width: 56px; height: 56px; margin: -28px 0 0 -28px; } .film0__hit .pz svg { width: 22px; height: 22px; }
+/* in a narrow window the small pan goes to the left, clear of the big one */
+@media (min-width: 861px) and (max-width: 1180px) { .stage > .hero__toss { right: auto; left: calc(var(--pad) - 10px); } }
