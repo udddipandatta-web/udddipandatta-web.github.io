@@ -13,3 +13,22 @@ trident/_headers
 trident/README.txt
 apps-kit
 studio-src
+# tool folders and notes that must never be public
+.env
+.env.*
+.dev.vars
+.DS_Store
+.mcp.json
+.agents
+.amp
+.claude
+.codex
+.copilot
+.cursor
+.gemini
+.opencode
+opencode.jsonc
+AUDIT.md
+*.md
+*.py
+!LICENSE.md

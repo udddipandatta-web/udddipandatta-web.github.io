@@ -64,6 +64,11 @@ export default {
     const url = new URL(request.url);
     const host = url.hostname.toLowerCase();
 
+    // Nobody reads or changes a page on the way: plain http always moves to https.
+    if (url.protocol === "http:" && host.endsWith(APEX)) {
+      return Response.redirect(`https://${host}${url.pathname}${url.search}`, 301);
+    }
+
     if (host === "www." + APEX) {
       return Response.redirect(`https://${APEX}${url.pathname}${url.search}`, 301);
     }

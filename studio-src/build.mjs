@@ -25,7 +25,8 @@ const secs = (n) => (n > 59 ? `${Math.floor(n / 60)}:${String(n % 60).padStart(2
 const logo = (light) => `<svg class="mark" viewBox="185 380 710 320" aria-hidden="true"><path fill="${light ? "#f7f6f2" : "#131215"}" d="M266.954 385H673.198L639.683 443.867H543.819L481.202 695H422.304L484.919 443.867H311.318L294.298 512.133H396.591L369.52 571H279.619L248.702 695H189.817Z"/><path fill="#ff5d37" d="M722.799 385H781.698L605.205 695H546.307Z"/><path fill="#087c55" d="M831.299 385H890.198L713.705 695H654.806Z"/></svg>`;
 const icon = { play: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15L20 12z"/></svg>`, pause: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg>` };
 
-const early = `document.documentElement.classList.add("js")`;
+/* the colour is a clock: every page and every visit joins it where it is */
+const early = `document.documentElement.classList.add("js");document.documentElement.style.setProperty("--clock",-(Date.now()%180000)+"ms")`;
 const csp = `default-src 'self'; script-src 'self' 'sha256-${createHash("sha256").update(early).digest("base64")}'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests`;
 
 const head = ({ title, desc, path, r, ld, search, og = "home", ogAlt = "A steel pan tossing a chat bubble, a QR card, a coin and a book, beside the words We build the software a business actually opens every day", index = true, pre = "" }) => `<!doctype html>
@@ -63,10 +64,10 @@ const header = (home, back = "#work") => { const h = home ? "" : LINKS || "../..
   <a class="nav__home" href="${home ? "#top" : h}" aria-label="Finely Tossed, home">${logo(true)}<span>Finely Tossed</span></a>
   <nav class="nav__links" aria-label="Sections">${sections.slice(0, 5).map(([id, t]) => `<a href="${h}#${id}">${t}</a>`).join("")}</nav>
   <a class="btn btn--cu nav__cta" href="${h}#contact">Start a project</a>
-  <button class="btn btn--line nav__menu" id="menuBtn" type="button" aria-haspopup="dialog" aria-controls="menu"><i aria-hidden="true"></i>Menu</button>
+  <button class="nav__menu" id="menuBtn" type="button" aria-haspopup="dialog" aria-controls="menu"><i aria-hidden="true"></i>Menu</button>
 </header>
 <dialog class="over" id="menu" aria-label="Menu">
-  <div class="over__bar"><a class="nav__home" href="${home ? "#top" : h}" aria-label="Finely Tossed, home">${logo(true)}<span>Finely Tossed</span></a><button class="btn btn--line" id="menuX" type="button">Close</button></div>
+  <div class="over__bar"><a class="nav__home" href="${home ? "#top" : h}" aria-label="Finely Tossed, home">${logo(true)}<span>Finely Tossed</span></a><button class="nav__menu nav__menu--x" id="menuX" type="button">Close</button></div>
   <nav aria-label="Main"><ol>${sections.map(([id, t]) => `<li><a href="${h}#${id}">${t}</a></li>`).join("")}</ol></nav>
   <p class="over__foot"><a class="lnk" href="${mail(EMAIL)}">${EMAIL}</a><a class="lnk" href="${IG}" target="_blank" rel="noopener">@finely_tossed</a></p>
 </dialog>`; };
@@ -135,18 +136,20 @@ ${header(true)}
 
 <section class="hero" id="hero" aria-labelledby="h1">
   <div class="stage">
-    <div class="film0" id="pan" data-label="Toss">
+    <div class="film0" id="pan">
       <picture>
         <source media="(prefers-reduced-motion: reduce)" srcset="studio/art/hero-air-1120.webp 1120w, studio/art/hero-air.webp 2240w" sizes="(max-width: 860px) 200vw, 100vw" />
         <img src="studio/art/hero.webp" srcset="studio/art/hero-1120.webp 1120w, studio/art/hero.webp 2240w" sizes="(max-width: 860px) 200vw, 100vw" alt="A brushed steel frying pan on black stone, tossing eleven things: a green chat bubble, a QR card, an open book, a framed painting, a rupee coin, a box of screenshots, scissors, a red menu, a game controller, a phone and a small cloche, with salt, chilli and basil." width="2240" height="1260" fetchpriority="high" />
       </picture>
       <video id="panA" data-src="studio/art/pan.mp4" data-small="studio/art/pan-m.mp4" width="1280" height="720" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+      <video id="panB" data-src="studio/art/pan-big.mp4" data-small="studio/art/pan-big-m.mp4" width="1280" height="720" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+      <button class="film0__hit" id="panPause" type="button" data-label="Pause" aria-label="Pause the pan"></button>
     </div>
     <div class="hero__txt" id="heroTxt">
       <p class="word" id="word" role="img" aria-label="Finely Tossed"><span class="word__l" aria-hidden="true">Finely</span><span class="word__l word__l--2" aria-hidden="true">Tossed<i>.</i></span></p>
       <div class="hero__cta"><a class="btn btn--cu" href="#work">See live work</a><a class="btn btn--cu" href="${WHATSAPP ? `https://wa.me/${WHATSAPP}?text=Hello%20Finely%20Tossed` : "#contact"}">Start a project</a></div>
     </div>
-    <div class="hero__toss"><button class="lnk" id="panPause" type="button">Pause</button><button class="btn btn--line" id="toss" type="button">Toss the pan</button></div>
+    <div class="hero__toss"><button class="btn btn--line" id="toss" type="button">Toss the pan</button></div>
     <div class="hero__story" id="heroStory">
       <h1 id="h1">We build the software a business actually opens every day.</h1>
       <p class="hero__sub">We design and build apps, websites, automations, launch films and games for people who would rather be running their business than wrestling with software. The menu a guest scans, the booking page a client taps, the system that chases a missing document so a person doesn't have to.</p>
