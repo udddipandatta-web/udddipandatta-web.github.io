@@ -48,3 +48,6 @@ html[data-theme=dark] .quickadd{background:rgba(255,255,255,.13)}
 html[data-theme=dark] .sheet{background:#1f2448}
 /* on a phone the bottom bar must stay above the cards; it was behind them and could not be pressed */
 @media (max-width:900px){.side nav{z-index:20}}
+/* header button keeps its margin on phones; budget names get the full card on tablets */
+@media (max-width:560px){.nav{gap:10px}.nav .btn{padding:0 13px;min-height:42px;font-size:14px;white-space:nowrap}}@media (max-width:380px){.nav .mark{font-size:20px;gap:6px}}
+@media (max-width:1000px){.split{grid-template-columns:1fr;justify-items:center}.split>:not(.donut){width:100%}}

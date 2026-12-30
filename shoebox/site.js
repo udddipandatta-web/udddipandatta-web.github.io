@@ -5,7 +5,7 @@
   const order = groups.flatMap(([g, ks]) => ks.map((k) => [g, k]));
   const all = order.concat(order); // two of each so the pile looks real
   tilesBox.innerHTML = all.map(([, k]) => `<img src="samples/${k}.jpg" alt="">`).join("");
-  labelsBox.innerHTML = groups.map(([g, ks]) => `<span>${g}<small>${ks.length * 2} screenshots</small></span>`).join("");
+  labelsBox.innerHTML = groups.map(([g, ks]) => `<span>${g}<small>${ks.length * 2}<i> screenshots</i></small></span>`).join("");
   const imgs = [...tilesBox.children], labels = [...labelsBox.children];
 
   function layout() {

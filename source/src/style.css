@@ -13,7 +13,7 @@
   --mood-ink: color-mix(in srgb, var(--mood) 60%, #1d1d1f);
   --radius: 28px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --font: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "FT Sans", "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --gutter: max(22px, 5vw);
   --maxw: 1180px;
 }
@@ -498,19 +498,18 @@ svg { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2
 .footer__legal a { text-decoration: underline; text-underline-offset: 3px; }
 
 /* =====================================================================
-   Finish (30 Dec 2026). Small text in Sansita, a hand-cut kitchen-sign
-   letter; headlines keep SF Pro / Inter. Hairlines are see-through ink,
+   Finish (30 Dec 2026). All text in the Apple system font; devices
+   without it get FT Sans, Inter 4.1 tuned to match SF Pro. Hairlines are see-through ink,
    inner corners follow outer ones, colours blend through oklch, rows fade
    at the edge, and changing words go out of focus and back.
    ===================================================================== */
-@font-face { font-family: "Sansita"; src: url("/fonts/sansita.woff2") format("woff2"); font-weight: 400 550; font-display: swap; size-adjust: 107%; }
-@font-face { font-family: "Sansita"; src: url("/fonts/sansita-700.woff2") format("woff2"); font-weight: 551 800; font-display: swap; size-adjust: 107%; }
+@font-face { font-family: "FT Sans"; src: url("/fonts/sans.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 96.85%; ascent-override: 99.85%; descent-override: 21.8%; line-gap-override: 0%; }
 :root {
-  --small: "Sansita", var(--font);
+  --small: var(--font);
   --gray: rgba(29, 29, 31, 0.68); --gray-2: rgba(29, 29, 31, 0.64);
   --mood-ink: color-mix(in oklch, var(--mood) 58%, #1d1d1f);
 }
-body { font-family: var(--small); letter-spacing: 0; }
+body { font-family: var(--small); letter-spacing: -0.011em; }
 .eyebrow, .lede, .pill, .caption, .email-pill i, .link-cta, .hero__lede { letter-spacing: 0; }
 .display, .hero__title, .hero__dish-name, .reveal-text, .stat__num, .chapter__title, .philo__line, .philo__quote, .course__num, .course__title, .pasta__num,
 .marquee__item, .tl__role, .awards__title, .contact__title, .gnav__brand, .gnav__sheet a, .inspector__name { font-family: var(--font); }
@@ -520,7 +519,7 @@ body { font-family: var(--small); letter-spacing: 0; }
 .caption--dark, .light .lede, .craft__hint, .chapter__no, .chapter__copy, .course__kicker, .course__count, .course__blurb, .tile__short, .tl__org, .awards__note, .inspector__story, .inspector__label, .awards__list li span, .flavour__row span:last-child { color: var(--gray); }
 
 /* line icons as heavy as the letters beside them */
-svg { stroke-width: 2.2; }
+svg { stroke-width: 2; }
 
 /* outer radius minus the gap gives the inner radius */
 .tile__btn { padding: 6px; border-radius: 18px; } .tile__img { border-radius: 12px; } .tile__no { top: 10px; left: 10px; } .tile__body { padding: 16px 14px 14px; }

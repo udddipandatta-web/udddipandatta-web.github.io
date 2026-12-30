@@ -11,12 +11,8 @@ LETTERS = "U+0020-007E,U+00A0-00FF,U+0131,U+0152-0153,U+2010-2015,U+2018-201E,U+
 JOBS = [
     ("variable-martian-grotesk", "martian-grotesk-latin{}-standard-normal", {"wght": (380, 700), "wdth": 100}, "studio/fonts/small"),
     ("special-gothic-expanded-one", "special-gothic-expanded-one-latin{}-400-normal", {}, "studio/fonts/label"),
-    ("sansita", "sansita-latin{}-400-normal", {}, "source/public/fonts/sansita"),
-    ("sansita", "sansita-latin{}-700-normal", {}, "source/public/fonts/sansita-700"),
-    ("variable-anybody", "anybody-latin{}-standard-normal", {"wght": (400, 700), "wdth": 100}, "momentum/fonts/anybody"),
     ("variable-reem-kufi", "reem-kufi-latin{}-wght-normal", {}, "vitrine/fonts/reemkufi"),
     ("variable-stack-sans-notch", "stack-sans-notch-latin{}-wght-normal", {"wght": (350, 700)}, "folio/fonts/notch"),
-    ("variable-winky-sans", "winky-sans-latin{}-wght-normal", {"wght": (400, 800)}, "shoebox/fonts/winky"),
 ]
 src = sys.argv[1]
 for pack, name, axes, out in JOBS:

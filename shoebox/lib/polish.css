@@ -33,4 +33,4 @@ body{font-family:var(--font-small,var(--font-body))}
 .demo{border-radius:28px;padding:14px}.demo-bar input{border-radius:14px}.ds-img{border-radius:14px}
 .album{border-radius:22px;padding:12px}.album .stack img{border-radius:10px}.text{border-radius:16px}
 .demo,.ds-img,.shot img,.detail img{border-color:rgba(0,0,0,.09)}
-@media (max-width:760px){.labels small{font-size:11px}.labels span{font-size:16px}}
+@media (max-width:760px){.labels small{font-size:11px}.labels span{font-size:16px}.labels small i{display:none}}

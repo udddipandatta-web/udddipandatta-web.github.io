@@ -102,4 +102,4 @@ It is under the same licence, the SIL Open Font License, Version 1.1, printed ab
 -----------------------------------------------------------
 small.woff2: Martian Grotesk, by Roman Shamin and Evil Martians. label.woff2: Special Gothic Expanded One, by Alistair McCready.
 Both under the SIL Open Font License 1.1, the same terms as above. Cut down to the letters this site uses.
-The app sites use, under the same licence: Anybody (Momentum), Reem Kufi (Vitrine), Stack Sans Notch (Folio), Winky Sans (Shoebox), Sansita (Uddipan Cooks).
+The app sites use, under the same licence: Reem Kufi (Vitrine), Stack Sans Notch (Folio). Momentum, Shoebox and Uddipan Cooks use the Apple system font, with Inter elsewhere.
