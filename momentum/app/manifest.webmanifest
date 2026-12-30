@@ -3,8 +3,8 @@
  "short_name": "Momentum",
  "start_url": "./",
  "display": "standalone",
- "background_color": "#f1efe7",
- "theme_color": "#f1efe7",
+ "background_color": "#dfeafb",
+ "theme_color": "#dfeafb",
  "icons": [
   {
    "src": "../favicon.svg",

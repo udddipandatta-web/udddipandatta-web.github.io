@@ -12,7 +12,7 @@
 <meta property="og:url" content="https://folio.finelytossed.com/">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#f4eee1">
+<meta name="theme-color" content="#0c0d0d">
 <link rel="icon" href="favicon.svg">
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="lib/base.css">
@@ -28,10 +28,18 @@
 
 <main id="main">
   <section class="hero wrap">
-    <p class="kick" data-reveal>Book page scanner · free</p>
-    <h1 data-reveal="lines">Scan a book. Keep the words.</h1>
-    <p class="lede" data-reveal data-delay=".2">Photograph a page or a whole spread. Folio finds the edges, flattens the curve, reads the text on your phone and stitches the pages into a PDF.</p>
-    <div class="btn-row" data-reveal data-delay=".3"><a class="btn" href="app/">Open Folio</a><a class="btn ghost" href="#film">Watch the film</a></div>
+    <div class="hero-copy">
+      <p class="mono-k">Folio · free book scanner</p>
+      <h1>Point your phone at a page. Get the words.</h1>
+      <p class="lede">Folio straightens the photo, reads every line on your phone and stitches the pages into a PDF you can search and copy.</p>
+      <div class="btn-row"><a class="btn" href="app/">Open Folio</a><a class="btn ghost" href="#scan">See how it works</a></div>
+    </div>
+    <figure class="scanbed" aria-label="A book page being scanned; the text it reads appears behind the scan line">
+      <img src="samples/page-1.jpg" alt="">
+      <div class="ocr" id="ocr" aria-hidden="true"></div>
+      <i class="laser" id="laser" aria-hidden="true"></i>
+      <figcaption class="mono-k" id="scan-count">Reading line 0 of 14</figcaption>
+    </figure>
   </section>
 
   <section class="scan" id="scan">
@@ -55,7 +63,8 @@
 
   <section class="free" id="free">
     <div class="wrap">
-      <h2 data-reveal="lines">The parts other scanners charge for, free.</h2>
+      <p class="kick">03 · What’s free</p>
+      <h2 data-reveal="lines">Everything other scanners charge for.</h2>
       <ul class="list">
         <li data-reveal><b>Two pages at once</b><span>Shoot the whole spread; Folio splits it at the spine.</span></li>
         <li data-reveal><b>Text you can copy</b><span>Read on your phone, not on a server. Copy a page or the whole book.</span></li>
@@ -71,14 +80,14 @@
 
   <section class="film" id="film">
     <div class="wrap">
-      <h2 data-reveal="lines">Folio in forty seconds.</h2>
+      <p class="kick">Forty seconds</p>
       <video controls playsinline preload="none" poster="film-poster.jpg" src="folio-film.mp4"></video>
     </div>
   </section>
 
   <section class="end">
     <div class="wrap">
-      <h2 data-reveal="chars">Turn the page.</h2>
+      <h2>Turn the page.</h2>
       <a class="btn" href="app/" data-reveal>Open Folio</a>
     </div>
   </section>

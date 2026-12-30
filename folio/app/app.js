@@ -17,7 +17,7 @@
   const views = {
     home() {
       return `<div class="h"><h1>Your books</h1><button class="btn small" id="new-book" type="button">New book</button></div>
-        ${S.books.length ? `<ul class="books">${S.books.map((b) => `<li><a class="book fade" href="#/book/${b.id}"><span class="cover">${b.pages[0] ? `<img src="${b.pages[0].img}" alt="">` : ""}</span><span><b>${esc(b.title)}</b><small>${b.pages.length} page${b.pages.length === 1 ? "" : "s"}</small></span></a></li>`).join("")}</ul>`
+        ${S.books.length ? `<ul class="books">${S.books.map((b) => `<li><a class="book" href="#/book/${b.id}"><span class="cover">${b.pages[0] ? `<img src="${b.pages[0].img}" alt="">` : ""}</span><span><b>${esc(b.title)}</b><small>${b.pages.length} page${b.pages.length === 1 ? "" : "s"}</small></span></a></li>`).join("")}</ul>`
           : `<p class="empty">No books yet. Start one, then photograph its pages.</p>`}
         <div class="how"><p>How it works</p><ol><li>Photograph a page, or a whole spread.</li><li>Folio finds the edges and flattens it.</li><li>It reads the words, on this phone. Copy them, search them, or save the book as a PDF.</li></ol></div>
         ${S.sample ? `<p class="note">The Alice pages are a sample. <button class="link" id="clear" type="button">Clear the shelf</button></p>` : ""}`;
@@ -27,7 +27,7 @@
       return `<a class="back" href="#/">All books</a>
         <div class="h"><h1 class="title" contenteditable="plaintext-only" spellcheck="false" data-title="${b.id}">${esc(b.title)}</h1></div>
         <div class="actions"><button class="btn" data-scan="cam" type="button">Scan a page</button><button class="btn ghost" data-scan="pick" type="button">From photos</button></div>
-        <div class="pages">${b.pages.map((p, i) => `<a class="page fade" href="#/page/${b.id}/${p.id}"><img src="${p.img}" alt="Page ${i + 1}"><small>${i + 1}${p.text ? "" : " · reading"}</small></a>`).join("")}</div>
+        <div class="pages">${b.pages.map((p, i) => `<a class="page" href="#/page/${b.id}/${p.id}"><img src="${p.img}" alt="Page ${i + 1}"><small>${i + 1}${p.text ? "" : " · reading"}</small></a>`).join("")}</div>
         ${b.pages.length ? `<div class="actions"><button class="btn ghost" id="pdf" type="button">Save as PDF</button><button class="btn ghost" id="txt" type="button">Save text</button><button class="btn ghost" id="copy-book" type="button">Copy all text</button></div>` : `<p class="empty">No pages yet. Tap Scan a page.</p>`}
         <button class="link danger" id="del-book" type="button">Delete this book</button>`;
     },

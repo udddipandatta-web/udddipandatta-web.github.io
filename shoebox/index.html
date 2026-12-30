@@ -21,7 +21,7 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="nav wrap">
-  <a class="mark" href="./">Shoebox</a>
+  <a class="mark" href="./"><svg class="logo" viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect x="22" y="8" width="14" height="24" rx="3" fill="#0071e3" transform="rotate(-12 29 20)"/><rect x="31" y="10" width="14" height="24" rx="3" fill="#8ec5ff" transform="rotate(10 38 22)"/><path d="M8 30h48v24a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4z" fill="#1d1d1f"/><path d="M6 24l50-6 2 9-50 6z" fill="#1d1d1f"/></svg><span>Shoebox</span></a>
   <nav aria-label="Page"><a href="#sort">Sorting</a><a href="#search">Search</a><a href="#film">Film</a></nav>
   <a class="btn" href="app/">Open Shoebox</a>
 </header>
@@ -46,12 +46,11 @@
         <h2 data-reveal="lines">Search what’s inside the picture.</h2>
         <p data-reveal>Shoebox reads the text in each screenshot when you add it, so you can search for a word you remember, an amount, a flight number, a name.</p>
       </div>
-      <div class="demo">
-        <div class="demo-bar num" id="demo-bar"><span id="demo-q"></span><i class="caret"></i></div>
-        <div class="demo-hit" id="demo-hit">
-          <img src="samples/wifi.jpg" alt="">
-          <div><b>Notes · 9 Dec</b><p class="num">Password: <mark>mangoleaf42</mark></p><span class="copy">Tap to copy</span></div>
-        </div>
+      <div class="demo" id="demo">
+        <label class="demo-bar"><span class="sr">Search the sample screenshots</span><input type="search" id="demo-q" class="num" placeholder="Try: password, gate, dentist, ₹" autocomplete="off"></label>
+        <div class="demo-chips" id="demo-chips"><button type="button">password</button><button type="button">gate</button><button type="button">dentist</button><button type="button">Riya</button><button type="button">₹</button></div>
+        <div class="demo-grid" id="demo-grid"></div>
+        <p class="demo-count num" id="demo-count" aria-live="polite"></p>
       </div>
     </div>
   </section>

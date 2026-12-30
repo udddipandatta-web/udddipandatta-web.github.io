@@ -48,3 +48,25 @@ mark{background:#ffd84d;color:var(--ink);padding:0 2px;border-radius:2px}
 .fade{animation:fd .4s cubic-bezier(.2,.7,.2,1) backwards}
 @keyframes fd{from{opacity:0;transform:translateY(10px)}}
 @media (prefers-reduced-motion:reduce){.fade{animation:none}}
+
+/* Albums fan open under the pointer or finger */
+.stack img{transition:translate .5s cubic-bezier(.2,.9,.25,1.25),rotate .5s cubic-bezier(.2,.9,.25,1.25)}
+.album:hover .stack img:nth-child(1),.album:active .stack img:nth-child(1){translate:-135% 10px;rotate:-15deg}
+.album:hover .stack img:nth-child(2),.album:active .stack img:nth-child(2){translate:15% 10px;rotate:14deg}
+.album:hover .stack img:nth-child(3),.album:active .stack img:nth-child(3){translate:-60% -8px}
+@media (prefers-reduced-motion:reduce){.stack img{transition:none}}
+/* Reading progress: a scan line runs while Shoebox reads new screenshots */
+.progress:not([hidden]){position:relative;overflow:hidden}
+.progress:not([hidden])::after{content:"";position:absolute;inset:auto 0 0;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);animation:scan 1.4s cubic-bezier(.6,0,.4,1) infinite}
+@keyframes scan{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+
+/* ---- Product-page look ---- */
+body.app{background:#f5f5f7;letter-spacing:-.01em}
+.top{background:rgba(251,251,253,.8);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px)}
+.top .mark{font-weight:600}
+.btn{border-radius:99px;font-weight:400}
+.searchbar input{border-radius:12px;background:#fff;border:1px solid var(--line)}
+.album,.hit{background:#fff;border:0;border-radius:18px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.stack img{border:0;border-radius:12px}
+.h h1{font-weight:600;letter-spacing:-.03em}
+.mark{display:inline-flex!important;align-items:center;gap:9px}.mark .logo{width:26px;height:26px;flex:0 0 auto}

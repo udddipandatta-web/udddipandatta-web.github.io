@@ -4,102 +4,97 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
-<title>Momentum · know what you can spend today</title>
-<meta name="description" content="A free budget tracker that turns your month into one number: what you can spend today. No account, no bank login.">
-<meta property="og:title" content="Momentum · know what you can spend today">
-<meta property="og:description" content="A free budget tracker. One number a day, no bank login, nothing leaves your phone.">
+<title>Momentum · what can I spend today?</title>
+<meta name="description" content="A free money planner. One number a day, plus budgets, bills, goals, debts and reports. No bank login, and nothing leaves your phone.">
+<meta property="og:title" content="Momentum · what can I spend today?">
+<meta property="og:description" content="A free money planner. One number a day, no bank login, nothing leaves your phone.">
 <meta property="og:image" content="https://momentum.finelytossed.com/og.png">
 <meta property="og:url" content="https://momentum.finelytossed.com/">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#f1efe7">
+<meta name="theme-color" content="#cfe6f7">
 <link rel="icon" href="favicon.svg">
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="lib/base.css">
-<link rel="stylesheet" href="lib/phone.css">
+<link rel="stylesheet" href="lib/dots.css">
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="nav wrap">
-  <a class="mark" href="./">Momentum</a>
-  <nav aria-label="Page"><a href="#pace">Pace</a><a href="#budgets">Budgets</a><a href="#film">Film</a></nav>
+  <a class="mark" href="./"><i class="coin" aria-hidden="true"></i><span>Momentum</span></a>
+  <nav aria-label="Page"><a href="#tour">The seven screens</a><a href="#file">Your statements</a><a href="#dark">Day and night</a></nav>
   <a class="btn" href="app/">Open Momentum</a>
 </header>
 
 <main id="main">
-  <section class="hero wrap">
-    <h1 class="stretch" id="hero-h">What can I spend today?</h1>
-    <div class="answer">
-      <p class="odo num" id="odo" aria-label="₹768"></p>
-      <p class="answer-note" data-reveal data-delay=".6">Momentum splits what’s left of your month across the days that remain, after rent and bills. One number, every morning.</p>
-    </div>
-    <div class="btn-row" data-reveal data-delay=".8"><a class="btn" href="app/">Open Momentum</a><a class="btn ghost" href="#film">Watch the film</a></div>
-  </section>
-
-  <section class="pace" id="pace">
-    <div class="wrap pace-in">
-      <div class="pace-copy">
-        <p class="kicker">Pace</p>
-        <h2 data-reveal="lines">See the month bend before it breaks.</h2>
-        <p data-reveal>The gold line is what you’ve spent on everyday things. The grey line is where you’d be if you spent evenly. Above it, slow down. Below it, you’ve earned a dinner out.</p>
-        <p class="readout num" id="readout">Day 1 · on pace</p>
+  <section class="hero">
+    <div class="wrap hero-in">
+      <div class="hero-copy">
+        <h1>What can I <span id="hero-w">spend today?</span></h1>
+        <p>Momentum takes what’s in your bank, sets aside your bills, goals and debts, and splits the rest across the days to payday. You get one number.</p>
+        <div class="btn-row"><a class="btn" href="app/">Open Momentum</a><a class="btn ghost" href="#tour">Look around</a></div>
       </div>
-      <div class="pace-chart">
-        <svg viewBox="0 0 600 380" id="pace-svg" role="img" aria-label="Spending against an even pace across December">
-          <g class="grid"></g>
-          <path id="pace-line" class="pace-line" d=""/>
-          <path id="spend-line" class="spend-line" d=""/>
-          <circle id="dot" r="7" class="dot"/>
-        </svg>
+      <div class="coins"><canvas id="coins" width="1000" height="750" role="img" aria-label="Rupee coins dropping into five growing stacks while an arrow climbs above them"></canvas></div>
+      <div class="today" id="today">
+        <p>You can spend today</p>
+        <div class="today-n" id="today-n"></div>
+        <label><span>Day <b id="day-l">23</b> of the month</span><input type="range" id="day" min="1" max="30" value="23" aria-label="Day of the month"></label>
       </div>
     </div>
   </section>
 
-  <section class="budgets" id="budgets">
+  <section class="tour" id="tour" aria-label="The seven screens">
+    <div class="tour-pin">
+      <div class="wrap tour-in">
+        <div class="tour-copy" id="tour-copy" aria-live="polite"></div>
+        <div class="stage" id="stage"></div>
+        <div class="tour-tabs" id="tour-tabs" role="group" aria-label="Screens"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="things">
     <div class="wrap">
-      <h2 data-reveal="lines">Budgets that tell you before the bank does.</h2>
-      <ul class="cat-list" id="cat-list"></ul>
+      <h2 data-reveal="lines">Save for the trip. Clear the card. See both dates.</h2>
+      <ul class="obj" id="obj">
+        <li><img src="art3d/trip.webp" alt="Orange suitcase" width="420" height="420" loading="lazy"><b>Goa trip</b><span class="num">June 2027</span></li>
+        <li><img src="art3d/laptop.webp" alt="Laptop showing a chart" width="420" height="420" loading="lazy"><b>New laptop</b><span class="num">November 2027</span></li>
+        <li><img src="art3d/rainy.webp" alt="Pink and yellow umbrella" width="420" height="420" loading="lazy"><b>Rainy day</b><span class="num">April 2028</span></li>
+        <li><img src="art3d/card.webp" alt="Two bank cards" width="420" height="420" loading="lazy"><b>Credit card, gone</b><span class="num">April 2027</span></li>
+        <li><img src="art3d/car.webp" alt="Small purple car" width="420" height="420" loading="lazy"><b>Car loan, gone</b><span class="num">April 2028</span></li>
+      </ul>
     </div>
   </section>
 
-  <section class="entry">
-    <div class="wrap entry-in">
-      <div class="phone" style="--pw:290px;--screen-bg:#f1efe7">
-        <div class="screen"><div class="status"><span>9:41</span><i></i></div><div class="island"></div>
-          <div class="pad" id="pad">
-            <p class="pad-l">New entry</p>
-            <p class="pad-amt num"><span>₹</span><b id="pad-amt">0</b></p>
-            <div class="pad-keys">
-              <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>.</span><span>0</span><span>⌫</span>
-            </div>
-            <div class="pad-cats"><span>Groceries</span><span>Eating out</span><span>Travel</span></div>
-            <p class="pad-toast" id="pad-toast">Spending added</p>
-          </div><div class="home"></div></div>
-      </div>
-      <div class="entry-copy">
-        <h2 data-reveal="lines">Two taps and a number.</h2>
-        <p data-reveal>Type the amount on a keypad made for thumbs, tap a category, done. No bank login, no SMS reading, no linking anything. You’ll remember every rupee because you typed it.</p>
-      </div>
+  <section class="file" id="file">
+    <div class="wrap file-in">
+      <div><h2 data-reveal="lines">Drop in a statement. It sorts itself.</h2>
+        <p data-reveal>Add the CSV from any bank, or a screenshot of a GPay, PhonePe or Paytm payment. Momentum reads it on your phone and files every rupee, account by account. It never asks for your bank login.</p></div>
+      <ul class="sort" id="sort" aria-label="Example of a sorted statement">
+        <li><span>UPI-SWIGGY-YESB-4123</span><em style="--c:#d4267f">Eating out</em><b class="num">₹486</b></li>
+        <li><span>UPI/DR/BIGBASKET</span><em style="--c:#e8492a">Groceries</em><b class="num">₹1,241</b></li>
+        <li><span>UBER INDIA SYSTEMS</span><em style="--c:#7a3ff2">Travel</em><b class="num">₹312</b></li>
+        <li><span>AIRTEL BROADBAND</span><em style="--c:#4c5a9e">Bills</em><b class="num">₹1,299</b></li>
+        <li><span>BOOKMYSHOW TICKETS</span><em style="--c:#2f57ff">Fun</em><b class="num">₹640</b></li>
+      </ul>
     </div>
   </section>
 
-  <section class="promise">
+  <section class="dark" id="dark">
     <div class="wrap">
-      <p class="big" data-reveal="lines">Free. No account. No ads. Your numbers stay on your phone and leave only when you export them.</p>
-    </div>
-  </section>
-
-  <section class="film" id="film">
-    <div class="wrap">
-      <h2 data-reveal="lines">Momentum in forty seconds.</h2>
-      <video controls playsinline preload="none" poster="film-poster.jpg" src="momentum-film.mp4"></video>
+      <h2 data-reveal="lines">Drag to turn the lights off.</h2>
+      <div class="cmp" id="cmp" style="--x:55%">
+        <img src="shots/overview-light.webp" alt="Momentum overview in light mode" width="2304" height="1760" loading="lazy">
+        <img src="shots/overview-dark.webp" alt="Momentum overview in dark mode" width="2304" height="1760" loading="lazy" class="over">
+        <i aria-hidden="true"></i><input type="range" min="0" max="100" value="55" aria-label="Compare light and dark mode">
+      </div>
     </div>
   </section>
 
   <section class="end">
     <div class="wrap">
-      <h2 class="stretch" id="end-h">Keep your momentum.</h2>
+      <h2 id="end-h">Free. No account. Your numbers stay on your phone.</h2>
       <a class="btn" href="app/">Open Momentum</a>
     </div>
   </section>
@@ -112,9 +107,9 @@
 <script src="lib/gsap.min.js"></script>
 <script src="lib/ScrollTrigger.min.js"></script>
 <script src="lib/SplitText.min.js"></script>
-<script src="lib/DrawSVGPlugin.min.js"></script>
 <script src="lib/lenis.min.js"></script>
 <script src="lib/motion.js"></script>
+<script src="lib/dots.js"></script>
 <script src="site.js"></script>
 </body>
 </html>

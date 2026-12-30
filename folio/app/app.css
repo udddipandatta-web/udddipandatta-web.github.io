@@ -54,3 +54,29 @@ main{padding:20px}
 .fade{animation:fd .4s cubic-bezier(.2,.7,.2,1) backwards}
 @keyframes fd{from{opacity:0;transform:translateY(10px)}}
 @media (prefers-reduced-motion:reduce){.fade{animation:none}}
+
+/* ---- Paper and ink skin ---- */
+body.app{background:var(--paper)}
+.top{background:var(--paper);border-bottom:1px solid var(--line)}
+.top .mark{font:italic 400 28px/1 var(--font-display)}
+.h h1,h1{font-family:var(--font-display);font-weight:400;letter-spacing:-.02em}
+.btn{border-radius:99px}
+.book .cover,.page img{box-shadow:0 18px 30px -18px rgba(40,30,15,.5)}
+.how{background:var(--card);border-color:var(--line)}
+.how p{color:var(--vermilion)}
+body.app{background:#fff}
+.top .mark{font:600 20px/1 var(--font-body);font-style:normal;letter-spacing:-.02em}
+.h h1,h1{font-family:var(--font-body);font-weight:600;letter-spacing:-.03em}
+.how p{color:var(--muted)}
+
+/* ---- Scanner in a dark room ---- */
+body.app{background:var(--bg);color:var(--ink)}
+.top{background:var(--bg);border-bottom:1px solid var(--line)}
+.top .mark{font:700 22px/1 var(--font-body)!important;font-style:normal!important;letter-spacing:-.04em}
+.status{font-family:var(--font-mono);color:var(--accent)}
+.btn{border-radius:0;background:var(--accent);color:var(--bg);border:0}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.how{background:var(--card);border:1px solid var(--line)}
+.how p{color:var(--accent);font-family:var(--font-mono)}
+.text{font-family:var(--font-mono);background:var(--card);color:var(--ink)}
+.empty{color:var(--muted)}

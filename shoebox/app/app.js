@@ -52,7 +52,7 @@
       const used = ALBUMS.filter((a) => by(a).length);
       return `<div class="h"><h1>Albums</h1><small>${S.shots.length} screenshots</small></div>
         ${S.shots.length ? "" : `<p class="empty">Your shoebox is empty. Tap Add screenshots and pick a few from your photos. Shoebox reads the words in each one, right here on your phone.</p>`}
-        <div class="albums">${used.map((a, i) => { const ss = by(a); return `<a class="album fade" style="animation-delay:${i * 40}ms" href="#/album/${encodeURIComponent(a)}"><span class="stack">${ss.slice(0, 3).reverse().map((s) => `<img src="${s.src}" alt="">`).join("")}</span><b>${a}</b><small>${ss.length} · ${ago(ss[0].at)}</small></a>`; }).join("")}</div>
+        <div class="albums">${used.map((a, i) => { const ss = by(a); return `<a class="album" href="#/album/${encodeURIComponent(a)}"><span class="stack">${ss.slice(0, 3).reverse().map((s) => `<img src="${s.src}" alt="">`).join("")}</span><b>${a}</b><small>${ss.length} · ${ago(ss[0].at)}</small></a>`; }).join("")}</div>
         <div class="h"><h2>Recent</h2></div>
         <div class="shots">${S.shots.slice().sort((a, b) => b.at - a.at).slice(0, 9).map(thumb).join("")}</div>
         ${S.sample ? `<p style="margin-top:22px;font-size:14px;color:var(--muted)">These are sample screenshots. <button class="link" id="clear" type="button" style="border:0;background:none;color:var(--accent);text-decoration:underline;padding:0;font-weight:600">Empty the box</button></p>` : ""}`;
@@ -74,13 +74,13 @@
         <div class="row"><button class="btn" type="button" data-copy="${esc(s.text)}">Copy all text</button><button class="btn danger" id="del" type="button" data-del="${s.id}">Remove from Shoebox</button></div></div>`;
     },
   };
-  const thumb = (s, i) => `<a class="shot fade" style="animation-delay:${(i % 9) * 30}ms" href="#/shot/${s.id}"><img src="${s.src}" alt="" loading="lazy"><small>${esc((s.text.split("\n").find((l) => l.length > 3) || s.album).slice(0, 40))}</small></a>`;
+  const thumb = (s, i) => `<a class="shot" href="#/shot/${s.id}"><img src="${s.src}" alt="" loading="lazy"><small>${esc((s.text.split("\n").find((l) => l.length > 3) || s.album).slice(0, 40))}</small></a>`;
 
   function search(q) {
     const t = q.toLowerCase(), re = new RegExp(esc(q).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "ig");
     const hits = S.shots.filter((s) => s.text.toLowerCase().includes(t) || s.album.toLowerCase().includes(t));
     return `<div class="h"><h1>${hits.length} found</h1><small>for “${esc(q)}”</small></div>` + (hits.length
-      ? `<div class="shots">${hits.map((s) => { const line = s.text.split("\n").find((l) => l.toLowerCase().includes(t)) || s.text.split("\n")[0]; return `<a class="hit fade" href="#/shot/${s.id}"><img src="${s.src}" alt=""><div><b>${s.album} · ${ago(s.at)}</b><p>${esc(line).replace(re, (m) => `<mark>${m}</mark>`)}</p></div></a>`; }).join("")}</div>`
+      ? `<div class="shots">${hits.map((s) => { const line = s.text.split("\n").find((l) => l.toLowerCase().includes(t)) || s.text.split("\n")[0]; return `<a class="hit" href="#/shot/${s.id}"><img src="${s.src}" alt=""><div><b>${s.album} · ${ago(s.at)}</b><p>${esc(line).replace(re, (m) => `<mark>${m}</mark>`)}</p></div></a>`; }).join("")}</div>`
       : `<p class="empty">No screenshot mentions that. Try a name, an amount or a place.</p>`);
   }
 

@@ -1,14 +1,14 @@
-@font-face{font-family:"Archivo";font-style:normal;font-weight:400 800;font-stretch:62% 125%;font-display:swap;src:url(fonts/archivo.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:"Archivo";font-style:normal;font-weight:400 800;font-stretch:62% 125%;font-display:swap;src:url(fonts/archivo-ext.woff2) format("woff2");unicode-range:U+0100-02AF,U+20A0-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:"Plex Mono";font-weight:400;font-display:swap;src:url(fonts/plexmono-400.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2212}
-@font-face{font-family:"Plex Mono";font-weight:500;font-display:swap;src:url(fonts/plexmono-500.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2212}
-@font-face{font-family:"Plex Mono";font-weight:400;font-display:swap;src:url(fonts/plexmono-ext-400.woff2) format("woff2");unicode-range:U+0100-02AF,U+20A0-20C0}
-@font-face{font-family:"Plex Mono";font-weight:500;font-display:swap;src:url(fonts/plexmono-ext-500.woff2) format("woff2");unicode-range:U+0100-02AF,U+20A0-20C0}
+/* Momentum. Colour theory: a split set of deep jewel cards (sapphire, magenta, violet, pine) on an airy sky-to-peach wash,
+   with one electric lime for "good news" and one coral for "careful". Type: Instrument Sans; money is drawn as a dot-matrix. */
+@font-face{font-family:"Instrument Sans";font-weight:400 700;font-display:swap;src:url(fonts/instrument-ext.woff2) format("woff2");unicode-range:U+20A0-20AB,U+20AD-20C4,U+0100-02BA}
+@font-face{font-family:"Instrument Sans";font-weight:400 700;font-display:swap;src:url(fonts/instrument.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
 :root{
-  --bg:#f1efe7;--card:#f8f7f1;--ink:#14201b;--ink-soft:#33403a;--muted:#66706a;--line:#d6d6cb;
-  --accent:#14463a;--accent-deep:#0e3329;--on-accent:#eef3ea;--mint:#cfe1d4;--hi:#e8b33a;--over:#b8452c;
-  --shadow-tint:rgba(20,70,58,.35);
-  --font-display:"Archivo",system-ui,sans-serif;--font-body:"Archivo",system-ui,sans-serif;--font-mono:"Plex Mono",ui-monospace,monospace;
-  --display-weight:700;--display-track:-.025em;
+  --bg:#dfeafb;--card:rgba(255,255,255,.62);--ink:#0e1230;--ink-soft:#3a3f63;--muted:#646a8c;--line:rgba(20,26,70,.11);
+  --accent:#0e1230;--accent-deep:#262c5c;--on-accent:#fff;--lime:#c9ff8a;--coral:#ff5d3d;--over:#d93a1c;
+  --blue:#1b2fd0;--mag:#b01c6e;--vio:#5a2bc4;--pine:#12695a;--shadow-tint:rgba(24,28,90,.28);
+  --font-display:"Instrument Sans",system-ui,sans-serif;--font-body:var(--font-display);--font-mono:var(--font-display);
+  --display-weight:600;--display-track:-.035em;
+  --wash:radial-gradient(60vw 50vh at 0 0,#a8dcf0,transparent 70%),radial-gradient(70vw 60vh at 100% 20%,#e2d3fb,transparent 70%),radial-gradient(80vw 60vh at 85% 105%,#ffcfb8,transparent 70%),linear-gradient(#dcebfb,#ece4fa);
 }
-.num{font-family:var(--font-mono);font-feature-settings:"zero" 1;letter-spacing:-.02em}
+.num{font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+body{background:var(--bg)}

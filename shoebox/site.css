@@ -23,14 +23,8 @@
 .search h2{font-size:clamp(38px,5vw,72px)}
 .search-in>div>p{font-size:18px;color:var(--ink-soft);margin-top:20px;max-width:440px}
 .demo{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 30px 60px -40px var(--shadow-tint)}
-.demo-bar{display:flex;align-items:center;border:2px solid var(--accent);border-radius:10px;padding:14px 16px;font-size:22px;min-height:60px}
 .caret{display:inline-block;width:2px;height:1.1em;background:var(--accent);margin-left:2px;animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
-.demo-hit{display:grid;grid-template-columns:96px 1fr;gap:16px;margin-top:18px;align-items:start;opacity:0}
-.demo-hit img{width:96px;border-radius:10px;border:1px solid var(--line)}
-.demo-hit b{font-size:14px;color:var(--muted);font-weight:500}
-.demo-hit p{font-size:18px;margin:6px 0 10px}
-.demo-hit mark{background:#ffd84d;padding:0 3px;border-radius:2px}
 .copy{display:inline-block;border:1px solid var(--accent);color:var(--accent);border-radius:8px;padding:6px 10px;font-size:14px}
 @media (max-width:860px){.search-in{grid-template-columns:1fr}}
 
@@ -46,3 +40,45 @@
 .film video{width:100%;aspect-ratio:16/9;border-radius:14px;background:var(--line)}
 .end{padding:16svh 0 18svh;text-align:center}
 .end h2{font-size:clamp(56px,10vw,150px);margin-bottom:34px}
+
+.demo{display:grid;gap:14px}
+.demo-bar input{width:100%;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:14px 16px;font-size:18px;outline:none;transition:border-color .2s,box-shadow .2s}
+.demo-bar input:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in oklab,var(--accent) 20%,transparent)}
+.demo-chips{display:flex;flex-wrap:wrap;gap:8px}
+.demo-chips button{border:1px solid var(--line);background:transparent;border-radius:99px;padding:6px 12px;font-size:14px;color:var(--ink-soft)}
+.demo-chips button:hover{border-color:var(--ink)}
+.demo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:6px}
+.ds{margin:0;display:grid;gap:8px;align-content:start;will-change:transform}
+.ds-img{position:relative;display:block;aspect-ratio:9/14;max-height:200px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--card);box-shadow:0 14px 30px -20px var(--shadow-tint)}
+.ds-img img{width:100%;height:100%;object-fit:cover;object-position:top}
+.beam{position:absolute;left:0;right:0;top:0;height:10%;background:linear-gradient(180deg,transparent,color-mix(in oklab,var(--accent) 35%,transparent) 70%,var(--accent) 100%);opacity:0;pointer-events:none}
+.ds figcaption{font-size:13px;line-height:1.35;color:var(--ink-soft);min-height:1.35em;overflow-wrap:anywhere}
+.ds figcaption mark{background:color-mix(in oklab,var(--accent) 22%,transparent);color:inherit;border-radius:3px;padding:0 2px}
+.demo-count{font-size:14px;color:var(--muted)}
+@media (max-width:640px){.ds-img{max-height:190px}}
+
+/* ---- Product-page look ---- */
+body{font-size:17px;letter-spacing:-.01em}
+.nav{padding:14px 0}
+.mark{font-weight:600;font-size:21px;letter-spacing:-.02em}
+.btn{border-radius:99px;font-weight:400;font-size:15px;padding:.75em 1.35em}
+.btn.ghost{background:transparent;color:var(--accent);border:0}
+.btn.ghost:hover{text-decoration:underline}
+.pile{background:#f5f5f7}
+.pile-copy{text-align:center;display:grid;justify-items:center;padding-top:6svh}
+.pile h1{font-size:clamp(44px,6.4vw,96px);font-weight:600;line-height:1.05;letter-spacing:-.035em;max-width:none}
+.lede{font-size:clamp(19px,1.7vw,24px);line-height:1.35;color:var(--muted);max-width:640px;margin:18px auto 26px}
+.btn-row{justify-content:center}
+.tiles img{border:0;border-radius:18px;box-shadow:0 20px 40px -20px rgba(0,0,0,.35)}
+.labels span{font-weight:600;font-family:var(--font-display)}
+.scroll-note{left:0;right:0;text-align:center;font-family:var(--font-body);color:var(--muted)}
+.search{background:#fff}
+.search h2,.film h2,.end h2{font-weight:600;letter-spacing:-.035em}
+.facts{background:#000;color:#f5f5f7}
+.facts .big{font-weight:600;letter-spacing:-.03em}
+.facts dt{font-family:var(--font-display);font-weight:600;color:#fff}
+.facts dd{color:#a1a1a6}
+.end h2{font-size:clamp(56px,9vw,128px)}
+.film video{border-radius:28px}
+@media (max-width:760px){.pile-copy{padding-top:2svh}}
+.mark{display:inline-flex!important;align-items:center;gap:9px}.mark .logo{width:26px;height:26px;flex:0 0 auto}

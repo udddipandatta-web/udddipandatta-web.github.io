@@ -1,0 +1,5 @@
+.dots{display:inline-flex;gap:.1em;height:1em;vertical-align:top}
+.dots svg{height:1em;width:calc(var(--w) * .1429em);overflow:visible;flex:0 0 auto}
+.dots circle{fill:currentColor;transform-box:fill-box;transform-origin:center;transform:scale(0);opacity:0;transition:transform .38s cubic-bezier(.3,1.6,.5,1),opacity .2s}
+.dots circle.on{transform:none;opacity:1}
+@media (prefers-reduced-motion:reduce){.dots circle{transition:none!important}}
