@@ -13,6 +13,13 @@ const lit = (u, light = themed()) => (light ? u.replace(/(-m)?\.(mp4|webp)$/, "-
 const swaps = [], ahead = [];
 const ICON = { play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15L20 12z"/></svg>', pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg>' };
 
+/* one sign becomes another through a little blur, so the eye never sees two at once */
+const swap = (el, html) => {
+  if (el._now === html) return; const first = el._now === undefined; el._now = html; if (first || calm || !el.animate) { el.innerHTML = html; return; }
+  const run = (el._run = {}), off = { opacity: 0, filter: "blur(5px)", scale: ".9" }, on = { opacity: 1, filter: "blur(0px)", scale: "1" };
+  el.animate([on, off], { duration: 120, easing: "ease-in", fill: "forwards" }).finished.then((a) => { if (el._run === run) { el.innerHTML = html; el.animate([off, on], { duration: 240, easing: "cubic-bezier(.2, .8, .3, 1)" }); } a.cancel(); }).catch(() => (el.innerHTML = html));
+};
+
 /* Scrolling. A trackpad or a finger is already smooth, so the browser keeps it, off the page's own thread, and nothing here can
    hold it up. Only a mouse wheel that jumps in steps is evened out, from the moment one is used. */
 let lenis, rolling = 0;
@@ -160,7 +167,7 @@ const pause = $("#pause");
 if (pause) {
   /* one small round button, no words. The films themselves answer to a click too. */
   const film = $$("[data-films]");
-  const label = () => { pause.innerHTML = paused ? ICON.play : ICON.pause; pause.setAttribute("aria-label", paused ? "Play the films" : "Pause the films"); film.forEach((f) => (f.dataset.cue = paused ? "play" : "pause")); };
+  const label = () => { swap(pause, paused ? ICON.play : ICON.pause); pause.setAttribute("aria-label", paused ? "Play the films" : "Pause the films"); film.forEach((f) => (f.dataset.cue = paused ? "play" : "pause")); };
   [pause, ...film].forEach((el) => (el.onclick = () => { paused = !paused; label(); sync(); }));
   label();
 }
@@ -357,7 +364,7 @@ if (box) {
   let y = 0, from, held = false;
   const mm = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
   const paint = () => { const d = v.duration || 0, p = d ? v.currentTime / d : 0; if (!held) seek.value = Math.round(p * 1000); seek.style.setProperty("--p", `${p * 100}%`); seek.setAttribute("aria-valuetext", `${mm(v.currentTime)} of ${mm(d)}`); $("#cTime").textContent = `${mm(v.currentTime)} / ${mm(d)}`; };
-  const state = () => { btn.innerHTML = v.paused ? ICON.play : ICON.pause; btn.setAttribute("aria-label", v.paused ? "Play" : "Pause"); };
+  const state = () => { swap(btn, v.paused ? ICON.play : ICON.pause); btn.setAttribute("aria-label", v.paused ? "Play" : "Pause"); };
   const flip = () => (v.paused ? v.play().catch(() => {}) : v.pause());
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-film]");
@@ -415,111 +422,70 @@ if (order) {
     if (small) goTo($("#printer"));
     slip.focus({ preventScroll: true });
   });
-  $("#copy").onclick = async (e) => { try { await navigator.clipboard.writeText(text); e.target.textContent = "Copied"; } catch { e.target.textContent = "Couldn't copy. Select the text above."; } setTimeout(() => (e.target.textContent = "Copy the ticket"), 2200); };
+  $("#copy").onclick = async (e) => { const b = e.currentTarget, say = (t) => { b._now ??= b.innerHTML; swap(b, t); }; try { await navigator.clipboard.writeText(text); say("Copied"); } catch { say("Couldn't copy. Select the text above."); } setTimeout(() => say("Copy the ticket"), 2200); };
 }
 
-/* THE CORD. A rope with weight: pull it down, let go, and the whole site changes from daylight to night. Pull again to go back.
-   The rope is a chain of points, drawn with a picture of real three-strand cotton. It moves only when something moves it. */
+/* NIGHT AND DAY. A glass bead on a small track. On the way across, the moon slides over the sun: crescent, full eclipse, a ring of gold,
+   the first bright bead of light, then the sun with its rays. The page changes at the darkest moment, so its loading hides in the eclipse.
+   Press it, or hold the bead and draw it across yourself. */
 const meta = $('meta[name="theme-color"]');
 const remember = (v) => { try { v ? localStorage.removeItem("dark") : localStorage.setItem("dark", "1"); } catch {} };
-const paint = (light) => { if (light) root.dataset.theme = "light"; else delete root.dataset.theme; meta.content = light ? "#e4dac6" : "#0d0b0a"; knob.setAttribute("aria-checked", light); tell(); };
+const sky = document.createElement("button"); sky.type = "button"; sky.className = "sky"; sky.setAttribute("role", "switch"); sky.setAttribute("aria-label", "Daylight colours");
+sky.innerHTML = `<span class="sky__track" aria-hidden="true"><b class="sky__d">Dark</b><b class="sky__l">Light</b></span><span class="sky__bead" aria-hidden="true"><svg viewBox="-20 -20 40 40"><defs><radialGradient id="skyG"><stop offset=".38" stop-color="#ffd27a" stop-opacity=".95"/><stop offset=".52" stop-color="#ffbf5e" stop-opacity=".34"/><stop offset="1" stop-color="#ffb84d" stop-opacity="0"/></radialGradient><mask id="skyM" maskUnits="userSpaceOnUse" x="-20" y="-20" width="40" height="40"><rect x="-20" y="-20" width="40" height="40" fill="#fff"/><circle r="7.2" fill="#000"/></mask></defs><circle class="sky__glow" r="19" fill="url(#skyG)"/><circle class="sky__moon" r="7.2"/><g mask="url(#skyM)"><circle class="sky__sun" r="8"/></g><g class="sky__rays">${[0, 45, 90, 135, 180, 225, 270, 315].map((a) => `<path d="M0-8.6V-11.4" transform="rotate(${a})"/>`).join("")}</g><path class="sky__spark" d="M0-6.4 1-1 6.4 0 1 1 0 6.4-1 1-6.4 0-1-1Z"/></svg></span>`;
+$(".nav__cta").after(sky);
+const paint = (light) => { if (light) root.dataset.theme = "light"; else delete root.dataset.theme; meta.content = light ? "#e4dac6" : "#0d0b0a"; sky.setAttribute("aria-checked", light); };
 const near = (fn, ms) => Promise.race([Promise.all(fn), new Promise((ok) => setTimeout(ok, ms))]).catch(() => {});
-/* the other side's pictures, for what is on screen now, are fetched as soon as a hand reaches for the cord */
+/* the other side's pictures, for what is on screen now, are fetched as soon as a hand reaches for the switch */
 let packed;
 const pack = (light) => (packed ||= Promise.all([...$$(light ? ".t-l" : ".t-d")].map((el) => {
   const twin = light ? el.previousElementSibling : el.nextElementSibling, r = twin.getBoundingClientRect(), im = el.matches("img") ? el : $("img", el);
   if (!r.width || r.bottom < -innerHeight * 0.4 || r.top > innerHeight * 1.4) return 0;
   im.loading = "eager"; return im.decode().catch(() => {});
 }).concat(ahead.map((f) => f(light)))));
-let turning = false;
-const flip = async () => {
-  if (turning) return; turning = true;
-  const light = !themed();
-  await near([pack(light)], 1500); packed = 0;
-  remember(light);
-  const change = async () => { paint(light); await near(swaps.map((f) => f()), 700); ask(); };
-  if (calm || !document.startViewTransition) { await change(); turning = false; return; }
-  root.dataset.flip = light ? "down" : "up";
-  const vt = document.startViewTransition(change);
-  try {
-    await vt.ready;
-    /* the blind: its lower edge sags towards the cord while it moves */
-    const W = innerWidth + 40, H = innerHeight + 160, edge = (y, sag) => `path("M 0 -400 H ${W} V ${y} Q ${W * 0.66} ${y + sag} 0 ${y} Z")`;
-    const down = [{ clipPath: edge(-130, 0) }, { clipPath: edge(H * 0.42, 190), offset: 0.5 }, { clipPath: edge(H, 0) }];
-    root.animate(light ? down : down.reverse(), { duration: light ? 950 : 800, easing: "cubic-bezier(.5, 0, .3, 1)", fill: "both", pseudoElement: `::view-transition-${light ? "new" : "old"}(root)` });
-  } catch {}
-  await vt.finished.catch(() => {}); delete root.dataset.flip; turning = false;
-};
-const cord = document.createElement("aside"), knob = document.createElement("button"), rope = document.createElement("canvas"), sayIt = document.createElement("span");
-cord.className = "cord"; cord.setAttribute("aria-label", "Night or daylight"); knob.type = "button"; knob.setAttribute("role", "switch"); knob.setAttribute("aria-label", "Daylight colours"); sayIt.className = "cord__say"; sayIt.setAttribute("aria-hidden", "true"); rope.setAttribute("aria-hidden", "true");
-knob.append(sayIt); cord.append(rope, knob); nav.after(cord);
-const tell = () => (sayIt.textContent = themed() ? "Pull for the dark" : "Pull for daylight");
-paint(themed());
+/* p: 0 is night, 1 is day, .5 is the eclipse. Everything in the bead is drawn from this one number, so a finger can hold it anywhere. */
 {
-  const W = 260, H = 360, N = 13, ax = W - (small ? 13 : 23), size = small ? 0.82 : 1, thick = 9 * size, turn = 13.5 * size, kw = 30 * size, kh = 40 * size, ARM = 30;
-  const dpr = small ? Math.min(3, Math.max(2, devicePixelRatio || 1)) : 2, g = rope.getContext("2d"); rope.width = W * dpr; rope.height = H * dpr;
-  const long = () => (small ? (low ? 84 : 116) : low ? 122 : 172);
-  let L = long(), s = 1, vs = 0, on = 0, last = 0, quiet = 0, spare = 0, drag = null, auto = 0, art = 0, strip;
-  const P = Array.from({ length: N + 1 }, (_, i) => ({ x: ax, y: (L * i) / N, ox: ax, oy: (L * i) / N })), end = P[N];
-  const draw = () => {
-    knob.style.transform = `translate(${end.x.toFixed(1)}px,${end.y.toFixed(1)}px)`;
-    if (art < 2) return;
-    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-    /* the picture of the rope is laid along the curve in thin slices */
-    const pts = []; for (let i = 0; i < N; i++) { const a = P[Math.max(0, i - 1)], b = P[i], c = P[i + 1], d = P[Math.min(N, i + 2)]; for (let k = 0; k < 5; k++) { const t = k / 5, t2 = t * t, t3 = t2 * t, f = (m) => 0.5 * (2 * b[m] + (c[m] - a[m]) * t + (2 * a[m] - 5 * b[m] + 4 * c[m] - d[m]) * t2 + (3 * b[m] - a[m] - 3 * c[m] + d[m]) * t3); pts.push([f("x"), f("y")]); } } pts.push([end.x, end.y + 3]);
-    g.lineCap = g.lineJoin = "round"; g.strokeStyle = themed() ? "rgba(70, 48, 20, .07)" : "rgba(0, 0, 0, .1)"; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x - 3, y + 5) : g.moveTo(x - 3, y + 5))); [thick + 6, thick + 3, thick].forEach((w) => { g.lineWidth = w; g.stroke(); });
-    let u = 0; for (let i = 0; i < pts.length - 1; i++) { const [x, y] = pts[i], dx = pts[i + 1][0] - x, dy = pts[i + 1][1] - y, d = Math.hypot(dx, dy); if (d < 0.01) continue; const c = dx / d, q = dy / d, w = (d / s / turn) * 72; g.setTransform(dpr * c, dpr * q, -dpr * q, dpr * c, dpr * x, dpr * y); g.drawImage(strip, u % 72, 0, w, 48, -0.3, -thick / 2, d + 0.6, thick); u += w; }
-    const e = P[N - 2], r = Math.atan2(end.x - e.x, end.y - e.y); g.setTransform(dpr * Math.cos(r), -dpr * Math.sin(r), dpr * Math.sin(r), dpr * Math.cos(r), dpr * end.x, dpr * end.y); g.shadowColor = themed() ? "rgba(70, 48, 20, .3)" : "rgba(0, 0, 0, .35)"; g.shadowBlur = 5 * dpr; g.shadowOffsetX = -3 * dpr; g.shadowOffsetY = 5 * dpr; g.drawImage(pull, -kw / 2, -1, kw, kh); g.shadowColor = "transparent";
+  let at = themed() ? 1 : 0;
+  const part = (a, b, p = at) => { const t = Math.min(1, Math.max(0, (p - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const cut = $("mask circle", sky), sun = $(".sky__sun", sky), moon = $(".sky__moon", sky), glow = $(".sky__glow", sky), rays = $(".sky__rays", sky), spark = $(".sky__spark", sky), bead = $(".sky__bead", sky);
+  const draw = (p) => {
+    at = p; const a = part(0, 0.4), b = part(0.6, 0.86), full = part(0.3, 0.44) * (1 - part(0.6, 0.76)), day = part(0.74, 1);
+    const x = 5.2 * (1 - a) - 15 * b, y = -3.4 * (1 - a) + 12 * b;
+    [cut, moon].forEach((c) => { c.setAttribute("cx", x); c.setAttribute("cy", y); }); moon.style.opacity = full;
+    sun.setAttribute("r", 8 - 2.8 * day); glow.style.opacity = full; rays.style.opacity = part(0.82, 0.96); rays.setAttribute("transform", `rotate(${-50 * (1 - day)}) scale(${0.6 + 0.4 * day})`);
+    const s = part(0.5, 0.6) * (1 - part(0.62, 0.74)); spark.style.opacity = s; spark.setAttribute("transform", `translate(5.4 -5.4) rotate(${40 * p}) scale(${0.3 + 0.8 * s})`);
+    sky.style.setProperty("--x", p); sky.style.setProperty("--gold", full.toFixed(3));
+    sky.style.setProperty("--d", (1 - part(0, 0.24)).toFixed(3)); sky.style.setProperty("--l", part(0.76, 1).toFixed(3));
   };
-  const step = (dt) => {
-    const len = long(); L += (len - L) * Math.min(1, dt * 7);
-    if (drag) { const dx = drag.x - ax, dy = drag.y, d = Math.hypot(dx, dy) || 1, far = d > L ? L + 92 * (1 - Math.exp(-(d - L) / 92)) : d; end.x = ax + (dx / d) * far; end.y = Math.max(8, (dy / d) * far); s = Math.max(1, far / L); vs = 0; } else { vs += (-520 * (s - 1) - 30 * vs) * dt; s += vs * dt; }
-    const keep = Math.exp(-2.3 * dt), seg = (L * s) / N;
-    P.forEach((p, i) => { if (!i || (drag && i === N)) { p.ox = p.x; p.oy = p.y; return; } let vx = (p.x - p.ox) * keep, vy = Math.max(-260 * dt, (p.y - p.oy) * keep); const v = Math.hypot(vx, vy) / dt; if (v > 560) { vx *= 560 / v; vy *= 560 / v; } p.ox = p.x; p.oy = p.y; p.x += vx; p.y += vy + 2400 * dt * dt; });
-    for (let n = 0; n < 14; n++) for (let i = 0; i < N; i++) { const a = P[i], b = P[i + 1], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, k = (d - seg) / d, wa = i ? 1 : 0, wb = i + 1 === N ? (drag ? 0 : 0.18) : 1, w = wa + wb || 1; a.x += dx * k * (wa / w); a.y += dy * k * (wa / w); b.x -= dx * k * (wb / w); b.y -= dy * k * (wb / w); }
+  /* one run towards an end. A frame that comes late counts as a short one, so a busy moment slows it and never makes it jump. */
+  let turning = false, frame = 0, grab = null, moved = false;
+  const run = (to, ms) => new Promise((ok) => {
+    cancelAnimationFrame(frame); const from = at, len = Math.abs(to - from) * ms; let gone = 0, last = 0; if (len < 1) { draw(to); return ok(); }
+    const go = (t) => { if (last) gone += Math.min(34, t - last); last = t; const k = Math.min(1, gone / len), e = k < 0.5 ? 2 * k * k : 1 - 2 * (1 - k) ** 2; draw(from + (to - from) * e); if (k < 1) frame = requestAnimationFrame(go); else ok(); };
+    frame = requestAnimationFrame(go);
+  });
+  const flip = async (light = !themed()) => {
+    if (turning) return; turning = true;
+    try {
+      const change = async () => { paint(light); await near(swaps.map((f) => f()), 600); ask(); };
+      if (calm) { remember(light); draw(light ? 1 : 0); await near([pack(light)], 1500); await change(); return; }
+      await Promise.all([run(0.5, 1150), near([pack(light)], 1500)]);
+      remember(light);
+      if (document.startViewTransition) { root.dataset.flip = light ? "day" : "night"; const vt = document.startViewTransition(change); await vt.ready.catch(() => {}); await Promise.all([run(light ? 1 : 0, 1500), vt.finished.catch(() => {})]); delete root.dataset.flip; }
+      else { await change(); await run(light ? 1 : 0, 1500); }
+    } finally { packed = 0; turning = false; }
   };
-  const loop = (t) => {
-    spare = Math.min(0.04, spare + (t - last) / 1000); last = t; const x = end.x, y = end.y, m = P[N >> 1].x;
-    for (; spare >= 1 / 120; spare -= 1 / 120) step(1 / 120);
-    draw();
-    quiet = !drag && Math.abs(end.x - x) + Math.abs(end.y - y) + Math.abs(P[N >> 1].x - m) < 0.03 && Math.abs(L - long()) < 0.3 ? quiet + 1 : 0;
-    on = quiet > 20 ? 0 : requestAnimationFrame(loop);
-  };
-  const wake = () => { quiet = 0; if (!on && !calm) { last = performance.now(); on = requestAnimationFrame(loop); } };
-  const rest = () => { L = long(); P.forEach((p, i) => { p.x = p.ox = ax; p.y = p.oy = (L * i) / N; }); draw(); };
-  const push = (vx, from = 1) => { P.forEach((p, i) => { if (i >= from) p.ox -= (vx * i) / N; }); wake(); };
-  /* pressed instead of pulled: the cord does the pulling by itself */
-  const byItself = () => {
-    if (calm) return flip(); if (auto || turning) return; auto = 1; const y = end.y, x = end.x, t0 = performance.now(); pack(!themed());
-    const go = (t) => { const p = Math.min(1, (t - t0) / 230); drag = { x: x - 10 * p, y: y + 84 * (1 - (1 - p) ** 3) }; wake(); if (p < 1) requestAnimationFrame(go); else setTimeout(() => { drag = null; auto = 0; wake(); flip(); }, 70); };
-    requestAnimationFrame(go);
-  };
-  let grab = null, moved = false;
-  const at = (e) => { const r = cord.getBoundingClientRect(); return { x: e.clientX - r.left - grab.x, y: e.clientY - r.top - grab.y }; };
-  ["pointerenter", "focus"].forEach((e) => knob.addEventListener(e, () => { if (!turning) pack(!themed()); }));
-  knob.addEventListener("pointerleave", () => { if (!grab) packed = 0; });
-  knob.addEventListener("pointerdown", (e) => { if (e.button || auto) return; const r = cord.getBoundingClientRect(); grab = { x: e.clientX - r.left - end.x, y: e.clientY - r.top - end.y, sx: e.clientX, sy: e.clientY }; moved = false; knob.setPointerCapture(e.pointerId); pack(!themed()); });
-  knob.addEventListener("pointermove", (e) => { if (!grab) return; if (!moved && Math.hypot(e.clientX - grab.sx, e.clientY - grab.sy) < 5) return; moved = true; hush(); if (calm) return; drag = at(e); cord.classList.add("is-held"); wake(); });
-  const drop = (e) => { if (!grab) return; const far = moved && (calm ? e.clientY - grab.sy > ARM : s * L - L > ARM * 0.62); grab = drag = null; cord.classList.remove("is-held"); wake(); if (far && e.type === "pointerup") flip(); };
-  knob.addEventListener("pointerup", drop); knob.addEventListener("pointercancel", drop);
-  knob.addEventListener("click", () => { hush(); if (moved) return void (moved = false); byItself(); });
-  knob.addEventListener("dragstart", (e) => e.preventDefault());
-  /* it hangs in the same air as you: scrolling sways it, a passing cursor brushes it */
-  if (!calm) {
-    let y0 = scrollY; addEventListener("scroll", () => { const d = Math.max(-50, Math.min(50, scrollY - y0)); y0 = scrollY; if (Math.abs(d) > 3) push(d * 0.012); else if (Math.abs(L - long()) > 0.5) wake(); }, { passive: true });
-    if (mouse) addEventListener("pointermove", (e) => { if (grab || auto || e.clientY > end.y + kh || e.clientX < innerWidth - 90) return; const x = e.clientX - cord.getBoundingClientRect().left, i = Math.max(1, Math.min(N, Math.round((e.clientY / end.y) * N))), p = P[i]; if (Math.abs(x - p.x) < 16 && Math.abs(e.movementX) > 1) { p.ox -= Math.max(-3, Math.min(3, e.movementX * 0.22)); wake(); } }, { passive: true });
-  } else addEventListener("scroll", () => { if (Math.abs(L - long()) > 1) rest(); }, { passive: true });
-  /* the first time, it says what it is for */
-  let told = 0; try { told = localStorage.getItem("cord"); } catch {}
-  const hush = () => { cord.classList.remove("is-hint"); if (!told) { told = 1; try { localStorage.setItem("cord", "1"); } catch {} } };
-  if (!told) setTimeout(() => { if (told || scrollY > heroEnd) return; cord.classList.add("is-hint"); if (!calm) push(2.4); setTimeout(() => cord.classList.remove("is-hint"), 6500); }, 2600);
-  const base = import.meta.url, tex = new Image(), pull = new Image(), got = () => { if (++art < 2) return; strip = document.createElement("canvas"); strip.width = 288; strip.height = 48; const c = strip.getContext("2d"); for (let i = 0; i < 4; i++) c.drawImage(tex, i * 72, 0, 72, 48); draw(); };
-  tex.onload = pull.onload = got; tex.src = new URL("art/rope.webp", base).href; pull.src = new URL("art/pull.webp", base).href;
-  draw();
+  ["pointerenter", "focus"].forEach((e) => sky.addEventListener(e, () => { if (!turning) pack(!themed()); }));
+  sky.addEventListener("pointerleave", () => { if (!grab && !turning) packed = 0; });
+  sky.addEventListener("pointerdown", (e) => { if (e.button || turning) return; grab = { x: e.pageX, p: at }; moved = false; sky.setPointerCapture(e.pointerId); pack(!themed()); });
+  sky.addEventListener("pointermove", (e) => { if (!grab || calm) return; const d = e.pageX - grab.x; if (!moved && Math.abs(d) < 5) return; moved = true; sky.classList.add("is-held"); draw(Math.min(1, Math.max(0, grab.p - d / (sky.offsetWidth - bead.offsetWidth)))); });
+  const drop = (e) => { if (!grab) return; grab = null; sky.classList.remove("is-held"); if (!moved) return; const light = at > 0.5; if (e.type === "pointerup" && light !== themed()) flip(light); else run(themed() ? 1 : 0, 900); };
+  sky.addEventListener("pointerup", drop); sky.addEventListener("pointercancel", drop);
+  sky.addEventListener("click", () => { if (moved) return void (moved = false); flip(); });
+  paint(themed()); draw(at);
+  /* another tab, or a page kept in memory, may have changed it meanwhile */
+  const agree = () => { let v = themed(); try { v = !localStorage.getItem("dark"); } catch {} if (v !== themed() && !turning) { paint(v); draw(v ? 1 : 0); swaps.forEach((f) => f()); } };
+  addEventListener("storage", (e) => { if (e.key === "dark") agree(); }); addEventListener("pageshow", (e) => { if (e.persisted) agree(); });
 }
-/* another tab, or a page kept in memory, may have pulled the cord meanwhile */
-const agree = () => { let v = themed(); try { v = !localStorage.getItem("dark"); } catch {} if (v !== themed()) { paint(v); swaps.forEach((f) => f()); } };
-addEventListener("storage", (e) => { if (e.key === "dark") agree(); }); addEventListener("pageshow", (e) => { if (e.persisted) agree(); });
 
 /* everything that changes colour changes together: one step every second and a half, and no work in between */
 const born = -parseFloat(root.style.getPropertyValue("--clock")) || 0;
@@ -546,7 +512,7 @@ if (mouse && !calm) {
     on = Math.abs(tx - x) + Math.abs(ty - y) + far > 0.3 ? requestAnimationFrame(frame) : 0;
   };
   const look = (el) => {
-    const cue = el?.closest?.("[data-cue]"), lab = cue ? null : el?.closest?.("[data-label]"), btn = lab || cue ? null : el?.closest?.(".btn, .back, .nav__menu, .filters button, .ctl__b, .cord:not(.is-held) button");
+    const cue = el?.closest?.("[data-cue]"), lab = cue ? null : el?.closest?.("[data-label]"), btn = lab || cue ? null : el?.closest?.(".btn, .back, .nav__menu, .filters button, .ctl__b, .sky:not(.is-held)");
     cur.classList.toggle("is-cue", !!cue); if (cue && sign.dataset.is !== cue.dataset.cue) { sign.dataset.is = cue.dataset.cue; sign.innerHTML = ICON[cue.dataset.cue]; }
     hold = btn; root.classList.toggle("on-cue", !!cue); cur.classList.toggle("is-pull", !!btn); cur.classList.toggle("is-say", !!lab); if (lab) say.textContent = lab.dataset.label;
   };

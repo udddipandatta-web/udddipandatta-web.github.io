@@ -1,0 +1,36 @@
+/* The finishing layer shared by Momentum, Vitrine, Folio and Shoebox. Loaded last, copied into each site's lib/ by polish.mjs.
+   Each site gives --font-small in its fonts.css; headlines keep the site's own face. */
+body{font-family:var(--font-small,var(--font-body))}
+.btn,.st,.st .num,.lede,.nav nav,.labels small,.scroll-note,.demo-count,.top .status{font-family:var(--font-small,var(--font-body))}
+
+/* Presses answer at once and settle softly */
+:root{--settle:cubic-bezier(.2,.8,.2,1)}
+.btn,.link,.chip,.sort li,.demo-chips button,.seg button,.kind button,.catpick button,.artpick button,.tour-tabs button,.tools button,.side nav button,.quickadd button,.found button{
+  transition:background-color .3s var(--settle),color .3s var(--settle),border-color .3s var(--settle),box-shadow .3s var(--settle),scale .5s var(--settle);-webkit-tap-highlight-color:transparent}
+:is(.btn,.chip,.demo-chips button,.seg button,.kind button,.catpick button,.artpick button,.tour-tabs button,.tools button,.side nav button,.quickadd button,.found button):active:not([disabled]){scale:.96;transition-duration:.1s}
+
+/* A label or icon that changes goes out of focus and comes back as the new one (polish.js) */
+.sw{display:inline-flex;align-items:center;justify-content:center;gap:inherit;transition:opacity .13s ease-in,filter .13s ease-in,scale .13s ease-in}
+.sw.out{opacity:0;filter:blur(5px);scale:.86}
+.sw.in{animation:sw-in .3s var(--settle)}
+@keyframes sw-in{from{opacity:0;filter:blur(5px);scale:.86}}
+.toast{filter:blur(6px);transition:opacity .25s,visibility .25s,filter .35s var(--settle),translate .5s var(--settle)!important}
+.toast.on{filter:none}
+
+/* Rows that slide sideways fade out only on the side that has more */
+@property --fl{syntax:"<length>";inherits:false;initial-value:0px}
+@property --fr{syntax:"<length>";inherits:false;initial-value:0px}
+.edge{-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--fl),#000 calc(100% - var(--fr)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--fl),#000 calc(100% - var(--fr)),transparent);transition:--fl .35s,--fr .35s}
+.edge.more-l{--fl:36px}.edge.more-r{--fr:36px}
+
+@media (prefers-reduced-motion:reduce){.sw,.sw.in,.edge,.toast,.btn,.chip{transition:none!important;animation:none!important}.sw.out{filter:none;scale:none}}
+
+/* Shoebox */
+.btn,.chip{font-weight:500}
+.btn,.lede,.nav nav,.foot,.toast{letter-spacing:0}
+.facts dd,.search-in>div>p,.album small,.shot small,.demo-chips button,.demo-bar input,.searchbar input{font-family:var(--font-small);letter-spacing:0}
+/* corners share one centre: 28 outside, 14 of gap, 14 inside */
+.demo{border-radius:28px;padding:14px}.demo-bar input{border-radius:14px}.ds-img{border-radius:14px}
+.album{border-radius:22px;padding:12px}.album .stack img{border-radius:10px}.text{border-radius:16px}
+.demo,.ds-img,.shot img,.detail img{border-color:rgba(0,0,0,.09)}
+@media (max-width:760px){.labels small{font-size:11px}.labels span{font-size:16px}}

@@ -113,7 +113,7 @@
   $("#q").addEventListener("input", (e) => { filter = e.target.value.trim(); route(); });
   document.addEventListener("click", async (e) => {
     const b = e.target.closest("button"); if (!b) return;
-    if (b.dataset.copy !== undefined) { try { await navigator.clipboard.writeText(b.dataset.copy); toast("Copied"); } catch { toast("Couldn't copy here"); } }
+    if (b.dataset.copy !== undefined) { try { await navigator.clipboard.writeText(b.dataset.copy); Polish.say(b, "Copied"); } catch { toast("Couldn't copy here"); } }
     else if (b.dataset.del) { S.shots = S.shots.filter((s) => s.id !== b.dataset.del); save(); location.hash = "#/"; toast("Removed"); }
     else if (b.id === "clear") { S = { shots: [] }; save(); route(); }
   });

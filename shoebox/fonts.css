@@ -1,9 +1,12 @@
 /* Shoebox: product-page look. System fonts, near-white, near-black, one blue. */
+/* Small text: Winky Sans. Headlines stay SF Pro; phones without it get FT Sans (Inter 4.1, tuned to match). */
+@font-face{font-family:"Winky Sans";font-weight:400 800;font-display:swap;size-adjust:102%;src:url(fonts/winky.woff2) format("woff2")}
+@font-face{font-family:"FT Sans";font-weight:400 800;font-display:swap;size-adjust:96.85%;ascent-override:99.85%;descent-override:21.8%;line-gap-override:0%;src:url(fonts/sans.woff2) format("woff2")}
 :root{
-  --bg:#fbfbfd;--card:#ffffff;--ink:#1d1d1f;--ink-soft:#424245;--muted:#6e6e73;--line:#d2d2d7;
+  --bg:#fbfbfd;--card:#ffffff;--ink:#1d1d1f;--ink-soft:#424245;--muted:#6e6e73;--line:rgba(0,0,0,.14);
   --accent:#0071e3;--accent-deep:#0062c4;--on-accent:#ffffff;--shadow-tint:rgba(0,0,0,.18);
-  --font-display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Helvetica,Arial,sans-serif;
-  --font-body:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;
-  --font-mono:ui-monospace,"SF Mono",Menlo,monospace;
+  --font-display:-apple-system,BlinkMacSystemFont,"SF Pro Display","FT Sans","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --font-body:-apple-system,BlinkMacSystemFont,"SF Pro Text","FT Sans","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --font-small:"Winky Sans",var(--font-body);--font-mono:var(--font-small);
   --display-weight:600;--display-track:-.025em;
 }

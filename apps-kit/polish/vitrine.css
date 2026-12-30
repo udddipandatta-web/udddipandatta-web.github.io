@@ -1,0 +1,7 @@
+
+/* Vitrine */
+.plaque,.toast,.tabs a{font-family:var(--font-small)}
+.btn,.link,.top-r a{font-weight:600}
+/* the sheet and the message sit above the room, so they are a lighter navy */
+dialog.sheet{background:#1a3155}
+body,button{word-spacing:.09em;letter-spacing:.008em}h1,h2,h3{word-spacing:0;letter-spacing:0}

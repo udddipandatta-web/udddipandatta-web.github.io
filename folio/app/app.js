@@ -124,8 +124,8 @@
     else if (b.id === "sc-cancel") { queue = []; closeScanner(); }
     else if (b.id === "pdf") { status("Making the PDF…"); download(await Scan.pdf(current.pages, current.title), fileName(current, "pdf")); status(""); }
     else if (b.id === "txt") download(new Blob([current.pages.map((p, i) => `Page ${i + 1}\n\n${p.text}`).join("\n\n")], { type: "text/plain" }), fileName(current, "txt"));
-    else if (b.id === "copy-book") { await navigator.clipboard.writeText(current.pages.map((p) => p.text).join("\n\n")).catch(() => {}); toast("Copied the whole book"); }
-    else if (b.dataset.copy) { const p = current.pages.find((x) => x.id === b.dataset.copy); await navigator.clipboard.writeText(p.text).catch(() => {}); toast("Copied"); }
+    else if (b.id === "copy-book") { try { await navigator.clipboard.writeText(current.pages.map((p) => p.text).join("\n\n")); Polish.say(b, "Copied"); } catch { toast("Couldn’t copy here"); } }
+    else if (b.dataset.copy) { const p = current.pages.find((x) => x.id === b.dataset.copy); try { await navigator.clipboard.writeText(p.text); Polish.say(b, "Copied"); } catch { toast("Couldn’t copy here"); } }
     else if (b.dataset.delpage) { current.pages = current.pages.filter((x) => x.id !== b.dataset.delpage); await save(); location.hash = `#/book/${current.id}`; toast("Page removed"); }
     else if (b.id === "del-book") { S.books = S.books.filter((x) => x !== current); await save(); location.hash = "#/"; toast("Book deleted"); }
     else if (b.id === "clear") { S = { books: [] }; await save(); route(); }

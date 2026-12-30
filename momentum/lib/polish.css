@@ -1,0 +1,50 @@
+/* The finishing layer shared by Momentum, Vitrine, Folio and Shoebox. Loaded last, copied into each site's lib/ by polish.mjs.
+   Each site gives --font-small in its fonts.css; headlines keep the site's own face. */
+body{font-family:var(--font-small,var(--font-body))}
+.btn,.st,.st .num,.lede,.nav nav,.labels small,.scroll-note,.demo-count,.top .status{font-family:var(--font-small,var(--font-body))}
+
+/* Presses answer at once and settle softly */
+:root{--settle:cubic-bezier(.2,.8,.2,1)}
+.btn,.link,.chip,.sort li,.demo-chips button,.seg button,.kind button,.catpick button,.artpick button,.tour-tabs button,.tools button,.side nav button,.quickadd button,.found button{
+  transition:background-color .3s var(--settle),color .3s var(--settle),border-color .3s var(--settle),box-shadow .3s var(--settle),scale .5s var(--settle);-webkit-tap-highlight-color:transparent}
+:is(.btn,.chip,.demo-chips button,.seg button,.kind button,.catpick button,.artpick button,.tour-tabs button,.tools button,.side nav button,.quickadd button,.found button):active:not([disabled]){scale:.96;transition-duration:.1s}
+
+/* A label or icon that changes goes out of focus and comes back as the new one (polish.js) */
+.sw{display:inline-flex;align-items:center;justify-content:center;gap:inherit;transition:opacity .13s ease-in,filter .13s ease-in,scale .13s ease-in}
+.sw.out{opacity:0;filter:blur(5px);scale:.86}
+.sw.in{animation:sw-in .3s var(--settle)}
+@keyframes sw-in{from{opacity:0;filter:blur(5px);scale:.86}}
+.toast{filter:blur(6px);transition:opacity .25s,visibility .25s,filter .35s var(--settle),translate .5s var(--settle)!important}
+.toast.on{filter:none}
+
+/* Rows that slide sideways fade out only on the side that has more */
+@property --fl{syntax:"<length>";inherits:false;initial-value:0px}
+@property --fr{syntax:"<length>";inherits:false;initial-value:0px}
+.edge{-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--fl),#000 calc(100% - var(--fr)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--fl),#000 calc(100% - var(--fr)),transparent);transition:--fl .35s,--fr .35s}
+.edge.more-l{--fl:36px}.edge.more-r{--fr:36px}
+
+@media (prefers-reduced-motion:reduce){.sw,.sw.in,.edge,.toast,.btn,.chip{transition:none!important;animation:none!important}.sw.out{filter:none;scale:none}}
+
+/* Momentum */
+.card h2,.tag,.date,.toast{font-family:var(--font-small)}
+.big,.amount,.today-n,.mark,.owe em,.accs em,.glist .nm b,.obj b{font-family:var(--font-display)}
+.nav nav a{font-weight:500}.card h2{letter-spacing:0}
+/* line icons as heavy as the words beside them */
+.ic{stroke-width:2}
+/* inner corners follow the outer ones: outer radius minus the gap */
+.quickadd button,.quickadd input{border-radius:12px}.kind button{border-radius:10px}
+.obj img{transition:transform .7s cubic-bezier(.2,1.2,.3,1)}
+/* colours blend through oklch, so the middle of a card stays rich and never goes grey */
+@supports (background:linear-gradient(in oklch,red,blue)){
+  .blue,.today{background:linear-gradient(175deg in oklch,oklch(.27 .13 272),oklch(.41 .2 268) 60%,oklch(.5 .24 266))}
+  .mag{background:radial-gradient(90% 90% at 75% 5% in oklch,oklch(.65 .23 352),oklch(.65 .23 352/0) 65%),linear-gradient(160deg in oklch,oklch(.5 .19 352),oklch(.33 .13 345))}
+  .vio{background:radial-gradient(80% 90% at 90% 0 in oklch,oklch(.59 .22 295),oklch(.59 .22 295/0) 65%),linear-gradient(165deg in oklch,oklch(.44 .22 290),oklch(.31 .16 288))}
+  .pine{background:radial-gradient(90% 80% at 100% 100% in oklch,oklch(.59 .11 172),oklch(.59 .11 172/0) 70%),linear-gradient(170deg in oklch,oklch(.29 .04 195),oklch(.4 .08 180))}
+  .file{background:radial-gradient(60% 80% at 85% 0 in oklch,oklch(.65 .23 352),oklch(.65 .23 352/0) 65%),linear-gradient(160deg in oklch,oklch(.5 .19 352),oklch(.29 .1 345))}
+}
+/* at night a raised thing is lighter, not shadowed */
+html[data-theme=dark] :is(.card,.quickadd,.side,.side nav){box-shadow:none}
+html[data-theme=dark] .quickadd{background:rgba(255,255,255,.13)}
+html[data-theme=dark] .sheet{background:#1f2448}
+/* on a phone the bottom bar must stay above the cards; it was behind them and could not be pressed */
+@media (max-width:900px){.side nav{z-index:20}}

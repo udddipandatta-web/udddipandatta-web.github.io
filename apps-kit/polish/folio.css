@@ -1,0 +1,9 @@
+
+/* Folio: one machine, square corners all through */
+.photo img,.words,.film video{border-radius:0}
+.hero{padding-block:8svh}
+.list span,.quote .src,.foot,.toast,.how li,.empty,.book small,.page small,.back,.link,.seg button{font-family:var(--font-small)}
+.seg button{border-radius:7px}
+.scan{background:#1f2222}
+/* every line of the quote starts on the edge; a hanging mark was cut off by the reveal */
+.hang,.hang *{text-indent:0}

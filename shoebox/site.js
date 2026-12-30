@@ -77,7 +77,7 @@
       gsap.to(c, { y: state === "hit" ? -10 : state === "miss" ? 10 : 0, scale: state === "hit" ? 1.04 : state === "miss" ? 0.94 : 1, opacity: state === "miss" ? 0.22 : 1, filter: state === "miss" ? "grayscale(1)" : "grayscale(0)", duration: 0.6, ease: "expo.out", delay: (i % 3) * 0.03 });
       if (state === "hit") gsap.fromTo(c.querySelector(".beam"), { yPercent: -10, opacity: 1 }, { yPercent: 1000, opacity: 0, duration: 0.9, ease: "power2.inOut" });
     });
-    countEl.textContent = t ? (n ? `${n} screenshot${n > 1 ? "s" : ""} mention “${raw.trim()}”` : `Nothing mentions “${raw.trim()}”`) : "Nine screenshots in the box";
+    countEl.textContent = t ? (n ? `${n} screenshot${n > 1 ? "s mention" : " mentions"} “${raw.trim()}”` : `Nothing mentions “${raw.trim()}”`) : "Nine screenshots in the box";
   }
   search("");
   qIn.addEventListener("input", () => { typing && typing.kill(); search(qIn.value); });

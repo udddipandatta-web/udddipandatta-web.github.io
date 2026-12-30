@@ -2,12 +2,15 @@
    Everything small stays quiet in Schibsted Grotesk. Titles in other scripts fall back to the phone's own serif. */
 @font-face{font-family:"Basteleur";font-weight:400;font-display:swap;src:url(fonts/basteleur.woff2) format("woff2")}
 @font-face{font-family:"Schibsted Grotesk";font-weight:400 800;font-display:swap;src:url(fonts/schibsted.woff2) format("woff2")}
+/* Small text: Reem Kufi, drawn after old Kufic lettering */
+@font-face{font-family:"Reem Kufi";font-weight:400 700;font-display:swap;size-adjust:108%;src:url(fonts/reemkufi.woff2) format("woff2")}
+@font-face{font-family:"Reem Kufi";font-weight:400 700;font-display:swap;size-adjust:108%;src:url(fonts/reemkufi-rs.woff2) format("woff2");unicode-range:U+20B9}
 /* Midnight and navy walls, ivory text, brushed gold as the one accent. */
 :root{
   --deep:#0a1628;--navy:#13294b;--ivory:#f4efe6;--gold:#d9bd84;--brass:#b8975a;--ink-dark:#0a1628;
-  --bg:#0a1628;--card:#13294b;--ink:#f4efe6;--ink-soft:#d9d4ca;--muted:#a9b4c6;--line:#22395f;
+  --bg:#0a1628;--card:#13294b;--ink:#f4efe6;--ink-soft:#d9d4ca;--muted:#a9b4c6;--line:rgba(169,190,226,.2);
   --accent:#d9bd84;--accent-deep:#e6cf9e;--on-accent:#0a1628;--btn-radius:26px;
   --font-display:"Basteleur","Kohinoor Devanagari","Nirmala UI","Noto Serif Devanagari",Georgia,serif;
-  --font-body:"Schibsted Grotesk","Kohinoor Devanagari","Nirmala UI",system-ui,sans-serif;--font-mono:var(--font-body);
+  --font-body:"Schibsted Grotesk","Kohinoor Devanagari","Nirmala UI",system-ui,sans-serif;--font-mono:var(--font-body);--font-small:"Reem Kufi",var(--font-body);
   --display-weight:400;--display-track:0;
 }

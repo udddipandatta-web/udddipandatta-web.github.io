@@ -280,6 +280,10 @@ function setSeg(i) {
 segBtns.forEach((b) => b.addEventListener('click', () => lenis.scrollTo(`#${b.dataset.target}`, { offset: -120, duration: 1.4 })));
 $$('.course').forEach((c, i) => ScrollTrigger.create({ trigger: c, start: 'top 55%', end: 'bottom 55%', onToggle: (s) => s.isActive && setSeg(i) }));
 setSeg(0);
+const segEdge = () => { const max = seg.scrollWidth - seg.clientWidth; seg.classList.toggle('more-l', max > 4 && seg.scrollLeft > 4); seg.classList.toggle('more-r', max > 4 && seg.scrollLeft < max - 4); };
+seg.addEventListener('scroll', segEdge, { passive: true });
+new ResizeObserver(segEdge).observe(seg);
+document.fonts?.ready.then(() => { setSeg(Math.max(0, segBtns.findIndex((b) => b.classList.contains('on')))); segEdge(); ScrollTrigger.refresh(); });
 window.addEventListener('resize', () => setSeg(Math.max(0, segBtns.findIndex((b) => b.classList.contains('on')))));
 gsap.fromTo('#segbar', { opacity: 0, y: 20 }, { opacity: 1, y: 0, scrollTrigger: { trigger: '#courses', start: 'top 85%', end: 'top 70%', scrub: true } });
 ScrollTrigger.create({ trigger: '#courses', start: 'bottom 30%', onEnter: () => gsap.to('#segbar', { opacity: 0, duration: 0.3 }), onLeaveBack: () => gsap.to('#segbar', { opacity: 1, duration: 0.3 }) });
@@ -351,11 +355,19 @@ lenis.on('scroll', ({ velocity }) => {
 gsap.fromTo('.contact__bg', { scale: 1.25 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '#contact', start: 'top bottom', end: 'bottom bottom', scrub: true } });
 gsap.from('.contact__title', { y: 100, opacity: 0, duration: 1.6, ease: 'expo.out', scrollTrigger: { trigger: '.contact__title', start: 'top 85%' } });
 gsap.from('.contact__links li', { y: 40, opacity: 0, stagger: 0.08, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: '.contact__links', start: 'top 95%' } });
+// a word that changes goes out of focus, is swapped, and comes back
+function swapText(el, text) {
+  if (!el.firstElementChild) el.innerHTML = `<span class="sw">${el.textContent}</span>`;
+  const s = el.firstElementChild;
+  s.classList.remove('in'); s.classList.add('out');
+  setTimeout(() => { s.textContent = text; s.classList.replace('out', 'in'); }, reduce ? 0 : 140);
+}
 $('#copyEmail').addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText('udddipandatta@gmail.com');
-    $('#copyIcon').textContent = 'Copied';
-    setTimeout(() => ($('#copyIcon').textContent = 'Copy'), 1800);
+    swapText($('#copyIcon'), 'Copied');
+    clearTimeout(swapText.back);
+    swapText.back = setTimeout(() => swapText($('#copyIcon'), 'Copy'), 1800);
   } catch { location.href = 'mailto:udddipandatta@gmail.com'; }
 });
 $('#year').textContent = new Date().getFullYear();

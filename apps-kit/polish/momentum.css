@@ -1,0 +1,24 @@
+
+/* Momentum */
+.card h2,.tag,.date,.toast{font-family:var(--font-small)}
+.big,.amount,.today-n,.mark,.owe em,.accs em,.glist .nm b,.obj b{font-family:var(--font-display)}
+.nav nav a{font-weight:500}.card h2{letter-spacing:0}
+/* line icons as heavy as the words beside them */
+.ic{stroke-width:2}
+/* inner corners follow the outer ones: outer radius minus the gap */
+.quickadd button,.quickadd input{border-radius:12px}.kind button{border-radius:10px}
+.obj img{transition:transform .7s cubic-bezier(.2,1.2,.3,1)}
+/* colours blend through oklch, so the middle of a card stays rich and never goes grey */
+@supports (background:linear-gradient(in oklch,red,blue)){
+  .blue,.today{background:linear-gradient(175deg in oklch,oklch(.27 .13 272),oklch(.41 .2 268) 60%,oklch(.5 .24 266))}
+  .mag{background:radial-gradient(90% 90% at 75% 5% in oklch,oklch(.65 .23 352),oklch(.65 .23 352/0) 65%),linear-gradient(160deg in oklch,oklch(.5 .19 352),oklch(.33 .13 345))}
+  .vio{background:radial-gradient(80% 90% at 90% 0 in oklch,oklch(.59 .22 295),oklch(.59 .22 295/0) 65%),linear-gradient(165deg in oklch,oklch(.44 .22 290),oklch(.31 .16 288))}
+  .pine{background:radial-gradient(90% 80% at 100% 100% in oklch,oklch(.59 .11 172),oklch(.59 .11 172/0) 70%),linear-gradient(170deg in oklch,oklch(.29 .04 195),oklch(.4 .08 180))}
+  .file{background:radial-gradient(60% 80% at 85% 0 in oklch,oklch(.65 .23 352),oklch(.65 .23 352/0) 65%),linear-gradient(160deg in oklch,oklch(.5 .19 352),oklch(.29 .1 345))}
+}
+/* at night a raised thing is lighter, not shadowed */
+html[data-theme=dark] :is(.card,.quickadd,.side,.side nav){box-shadow:none}
+html[data-theme=dark] .quickadd{background:rgba(255,255,255,.13)}
+html[data-theme=dark] .sheet{background:#1f2448}
+/* on a phone the bottom bar must stay above the cards; it was behind them and could not be pressed */
+@media (max-width:900px){.side nav{z-index:20}}

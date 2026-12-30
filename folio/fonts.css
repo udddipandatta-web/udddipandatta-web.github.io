@@ -2,12 +2,15 @@
 @font-face{font-family:"Schibsted Grotesk";font-weight:400 800;font-display:swap;src:url(fonts/schibsted.woff2) format("woff2")}
 @font-face{font-family:"Plex Mono";font-weight:400;font-display:swap;src:url(fonts/plexmono.woff2) format("woff2")}
 @font-face{font-family:"Plex Mono";font-weight:500;font-display:swap;src:url(fonts/plexmono-500.woff2) format("woff2")}
+/* Small text: Stack Sans Notch, every joint nicked like a cut stencil */
+@font-face{font-family:"Stack Sans Notch";font-weight:350 700;font-display:swap;size-adjust:97%;src:url(fonts/notch.woff2) format("woff2")}
+@font-face{font-family:"Stack Sans Notch";font-weight:350 700;font-display:swap;size-adjust:97%;src:url(fonts/notch-rs.woff2) format("woff2");unicode-range:U+20B9}
 /* Colour: graphite and soot, paper-white type, and the cyan of a scanner's laser as the only colour */
 :root{
   --soot:#0c0d0d;--graphite:#1a1c1c;--steel:#2a2d2d;--paper-w:#ececea;--laser:#34e1ff;
   --paper:#0c0d0d;--vellum:#1a1c1c;--vermilion:#34e1ff;--ink-black:#ececea;
-  --bg:#0c0d0d;--card:#1a1c1c;--ink:#ececea;--ink-soft:#c2c4c2;--muted:#8a8e8d;--line:#2a2d2d;
+  --bg:#0c0d0d;--card:#1a1c1c;--ink:#ececea;--ink-soft:#c2c4c2;--muted:#8a8e8d;--line:rgba(236,236,234,.13);
   --accent:#34e1ff;--accent-deep:#6aeaff;--on-accent:#0c0d0d;--scan:#34e1ff;--shadow-tint:rgba(0,0,0,.6);
-  --font-display:"Schibsted Grotesk",system-ui,sans-serif;--font-body:"Schibsted Grotesk",system-ui,sans-serif;--font-mono:"Plex Mono",ui-monospace,monospace;
+  --font-display:"Schibsted Grotesk",system-ui,sans-serif;--font-body:"Schibsted Grotesk",system-ui,sans-serif;--font-small:"Stack Sans Notch",var(--font-body);--font-mono:"Plex Mono",ui-monospace,monospace;
   --display-weight:700;--display-track:-.04em;
 }

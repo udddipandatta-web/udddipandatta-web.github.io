@@ -496,3 +496,61 @@ svg { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2
 /* footer legal links */
 .footer__legal { display: inline-flex; gap: 18px; }
 .footer__legal a { text-decoration: underline; text-underline-offset: 3px; }
+
+/* =====================================================================
+   Finish (30 Dec 2026). Small text in Sansita, a hand-cut kitchen-sign
+   letter; headlines keep SF Pro / Inter. Hairlines are see-through ink,
+   inner corners follow outer ones, colours blend through oklch, rows fade
+   at the edge, and changing words go out of focus and back.
+   ===================================================================== */
+@font-face { font-family: "Sansita"; src: url("/fonts/sansita.woff2") format("woff2"); font-weight: 400 550; font-display: swap; size-adjust: 107%; }
+@font-face { font-family: "Sansita"; src: url("/fonts/sansita-700.woff2") format("woff2"); font-weight: 551 800; font-display: swap; size-adjust: 107%; }
+:root {
+  --small: "Sansita", var(--font);
+  --gray: rgba(29, 29, 31, 0.68); --gray-2: rgba(29, 29, 31, 0.64);
+  --mood-ink: color-mix(in oklch, var(--mood) 58%, #1d1d1f);
+}
+body { font-family: var(--small); letter-spacing: 0; }
+.eyebrow, .lede, .pill, .caption, .email-pill i, .link-cta, .hero__lede { letter-spacing: 0; }
+.display, .hero__title, .hero__dish-name, .reveal-text, .stat__num, .chapter__title, .philo__line, .philo__quote, .course__num, .course__title, .pasta__num,
+.marquee__item, .tl__role, .awards__title, .contact__title, .gnav__brand, .gnav__sheet a, .inspector__name { font-family: var(--font); }
+.gnav__links { font-size: 15px; } .gnav__links a { opacity: 1; color: var(--gray); transition: color 0.3s; } .gnav__links a:hover, .gnav__links a.is-active { color: var(--ink); }
+.pill--sm { height: 34px; font-size: 15px; } .hero__hint, .footer { font-size: 14px; color: var(--gray); } .tile__no, .reel__badge, .card figcaption { font-size: 13.5px; }
+.tile__name, .principle__t, .reel__title { font-weight: 700; letter-spacing: 0; } .awards__list li { letter-spacing: 0; }
+.caption--dark, .light .lede, .craft__hint, .chapter__no, .chapter__copy, .course__kicker, .course__count, .course__blurb, .tile__short, .tl__org, .awards__note, .inspector__story, .inspector__label, .awards__list li span, .flavour__row span:last-child { color: var(--gray); }
+
+/* line icons as heavy as the letters beside them */
+svg { stroke-width: 2.2; }
+
+/* outer radius minus the gap gives the inner radius */
+.tile__btn { padding: 6px; border-radius: 18px; } .tile__img { border-radius: 12px; } .tile__no { top: 10px; left: 10px; } .tile__body { padding: 16px 14px 14px; }
+
+/* shades over photos ease out instead of stopping on a line */
+@supports (background: linear-gradient(in oklch, red, blue)) {
+  .reel::after { background: linear-gradient(0deg in oklab, rgb(0 0 0 / 0.78), rgb(0 0 0 / 0.5) 18%, rgb(0 0 0 / 0.16) 36%, rgb(0 0 0 / 0) 52%); }
+  .expand__shade { background: linear-gradient(0deg in oklab, rgb(0 0 0 / 0.78), rgb(0 0 0 / 0.46) 24%, rgb(0 0 0 / 0.14) 46%, rgb(0 0 0 / 0.04) 62%); }
+}
+
+/* words that change: out of focus, swapped, back in focus */
+.hero__dish-meta > * { transition: opacity 0.3s var(--ease), filter 0.35s var(--ease), transform 0.5s var(--ease); }
+.hero__dish-meta.swap > * { opacity: 0; filter: blur(7px); transform: translateY(6px); }
+.sw { transition: opacity 0.14s ease-in, filter 0.14s ease-in; } .sw.out { opacity: 0; filter: blur(5px); } .sw.in { animation: sw-in 0.32s var(--ease); }
+@keyframes sw-in { from { opacity: 0; filter: blur(5px); } }
+.email-pill i { min-width: 86px; font-weight: 700; font-size: 15px; }
+
+/* the course picker fades on the side that has more */
+@property --fl { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --fr { syntax: "<length>"; inherits: false; initial-value: 0px; }
+.seg { -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--fl), #000 calc(100% - var(--fr)), transparent); mask-image: linear-gradient(90deg, transparent, #000 var(--fl), #000 calc(100% - var(--fr)), transparent); transition: --fl 0.35s, --fr 0.35s; }
+.seg.more-l { --fl: 40px; } .seg.more-r { --fr: 40px; } .seg button { font-size: 15px; font-weight: 400; }
+
+/* heights that hold still when a phone's address bar slides away */
+.hero { height: 260svh; } .expand { height: 240svh; } .expand__copy { bottom: 9svh; }
+@media (min-width: 1024px) { .chapter { height: 74svh; } .card { height: 64svh; } .card--b { height: 52svh; margin-top: 4svh; } }
+.inspector__sheet { max-height: calc(100dvh - 48px); } @media (max-width: 1023px) { .inspector__sheet { max-height: 92dvh; border-radius: 22px 22px 0 0; } }
+
+/* presses answer at once */
+.pill, .round-btn, .tile__btn, .contact__links a, .email-pill { transition: scale 0.5s var(--ease), background-color 0.35s var(--ease), opacity 0.35s, color 0.35s; -webkit-tap-highlight-color: transparent; }
+.pill:active, .round-btn:active, .email-pill:active { transform: none; scale: 0.96; } .tile__btn:active, .contact__links a:active { scale: 0.985; }
+:focus-visible { outline: 2px solid var(--mood-ink); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .sw.in { animation: none; } .hero__dish-meta.swap > *, .sw.out { filter: none; transform: none; } }
